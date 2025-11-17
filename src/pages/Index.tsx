@@ -1,435 +1,93 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ZapOff, RefreshCw, AlertTriangle, TrendingUp, Compass, Workflow, Check, X, Play, ShieldCheck, Instagram, Facebook } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import heroImage from "@/assets/hero-bg.jpg";
+import { Card } from "@/components/ui/card";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const Index = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const heroRef = useRef<HTMLDivElement>(null);
-  const benefitsRef = useRef<HTMLDivElement>(null);
+  const gradientRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Hero parallax effect
-    if (heroRef.current) {
-      gsap.to(heroRef.current.querySelector(".hero-bg"), {
-        yPercent: 30,
-        ease: "none",
-        scrollTrigger: {
-          trigger: heroRef.current,
-          start: "top top",
-          end: "bottom top",
-          scrub: true,
-        },
-      });
-
-      gsap.from(heroRef.current.querySelector(".hero-content"), {
-        opacity: 0,
-        y: 50,
-        duration: 1,
-        delay: 0.3,
-      });
+    if (gradientRef.current) {
+      gsap.to(gradientRef.current, { backgroundPosition: "200% 50%", duration: 20, repeat: -1, ease: "none" });
     }
-
-    // Benefits fade-in animation
-    if (benefitsRef.current) {
-      const benefits = benefitsRef.current.querySelectorAll(".benefit-card");
-      benefits.forEach((benefit, index) => {
-        gsap.from(benefit, {
-          opacity: 0,
-          y: 50,
-          duration: 0.8,
-          delay: index * 0.2,
-          scrollTrigger: {
-            trigger: benefit,
-            start: "top 80%",
-            end: "top 50%",
-            toggleActions: "play none none reverse",
-          },
-        });
-      });
-    }
-
-    // Smooth scroll for navigation
-    const links = document.querySelectorAll('a[href^="#"]');
-    links.forEach((link) => {
-      link.addEventListener("click", (e) => {
-        e.preventDefault();
-        const target = document.querySelector(
-          link.getAttribute("href") || ""
-        );
-        if (target) {
-          target.scrollIntoView({ behavior: "smooth" });
-        }
-      });
+    document.querySelectorAll(".reveal-section").forEach((section) => {
+      gsap.fromTo(section, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", scrollTrigger: { trigger: section, start: "top 80%" } });
+    });
+    document.querySelectorAll(".card-reveal").forEach((card, i) => {
+      gsap.fromTo(card, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, delay: i * 0.1, ease: "power2.out", scrollTrigger: { trigger: card, start: "top 85%" } });
     });
   }, []);
 
-  const testimonials = [
-    {
-      name: "Anna Kowalska",
-      text: "Po 15 latach palenia wreszcie się uwolniłam! Metoda małych kroków naprawdę działa.",
-      rating: 5,
-    },
-    {
-      name: "Marcin Nowak",
-      text: "Próbowałem wiele razy, ale dopiero ten kurs pomógł mi zrozumieć WHY i JAK. Polecam!",
-      rating: 5,
-    },
-    {
-      name: "Ewa Wiśniewska",
-      text: "Świetna inwestycja. Podejście oparte na ikigai i kaizen sprawiło, że było łatwiej niż myślałam.",
-      rating: 5,
-    },
-  ];
+  const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="fixed top-0 w-full bg-background/80 backdrop-blur-md z-50 border-b border-border shadow-soft">
-        <nav className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="text-2xl font-bold bg-gradient-hero bg-clip-text text-transparent">
-              ZeroDymu
-            </div>
-            
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex gap-8">
-              <a href="#home" className="text-foreground hover:text-primary transition-colors">
-                Home
-              </a>
-              <a href="#o-kursie" className="text-foreground hover:text-primary transition-colors">
-                O kursie
-              </a>
-              <a href="#opinie" className="text-foreground hover:text-primary transition-colors">
-                Opinie
-              </a>
-              <a href="#kup" className="text-foreground hover:text-primary transition-colors">
-                Kup
-              </a>
-            </div>
-
-            {/* Mobile Menu Button */}
-            <button
-              className="md:hidden text-foreground"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-            >
-              <i className={`fas ${isMenuOpen ? "fa-times" : "fa-bars"} text-xl`}></i>
-            </button>
-          </div>
-
-          {/* Mobile Navigation */}
-          {isMenuOpen && (
-            <div className="md:hidden mt-4 flex flex-col gap-4 pb-4">
-              <a
-                href="#home"
-                className="text-foreground hover:text-primary transition-colors"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Home
-              </a>
-              <a
-                href="#o-kursie"
-                className="text-foreground hover:text-primary transition-colors"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                O kursie
-              </a>
-              <a
-                href="#opinie"
-                className="text-foreground hover:text-primary transition-colors"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Opinie
-              </a>
-              <a
-                href="#kup"
-                className="text-foreground hover:text-primary transition-colors"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Kup
-              </a>
-            </div>
-          )}
-        </nav>
+      <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-lg">
+        <div className="container mx-auto px-6 py-4 flex items-center justify-between">
+          <div className="text-2xl font-bold">ZeroDymu</div>
+          <nav className="hidden md:flex items-center gap-8">
+            {[['method','Metoda'],['modules','Moduły'],['testimonials','Opinie'],['faq','FAQ']].map(([id,name])=><button key={id} onClick={()=>scrollTo(id)} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">{name}</button>)}
+            <Button onClick={()=>scrollTo("purchase")} size="sm">Zacznij teraz</Button>
+          </nav>
+        </div>
       </header>
 
-      {/* Hero Section */}
-      <section
-        id="home"
-        ref={heroRef}
-        className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20"
-      >
-        <div className="hero-bg absolute inset-0 w-full h-[120%] -top-[10%]">
-          <img
-            src={heroImage}
-            alt="Hero background"
-            className="w-full h-full object-cover opacity-30"
-          />
-          <div className="absolute inset-0 bg-gradient-hero opacity-50"></div>
-        </div>
-
-        <div className="hero-content container mx-auto px-4 relative z-10 text-center">
-          <h1 className="text-5xl md:text-7xl font-bold mb-6 text-foreground">
-            Opanuj metodę <br />
-            <span className="bg-gradient-hero bg-clip-text text-transparent">
-              ikigai i kaizen
-            </span>
-          </h1>
-          <p className="text-xl md:text-2xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Skończ z nałogiem palenia małymi krokami. Odkryj skuteczną metodę,
-            która zmieni Twoje życie na zawsze.
-          </p>
-          <Button
-            size="lg"
-            className="text-lg px-8 py-6 bg-primary hover:bg-primary/90 text-primary-foreground shadow-glow transition-all duration-300 hover:scale-105"
-          >
-            <a href="#kup">Kup teraz za 97 zł</a>
-          </Button>
-        </div>
-
-        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce">
-          <i className="fas fa-chevron-down text-3xl text-primary"></i>
+      <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden">
+        <div ref={gradientRef} className="absolute inset-0 bg-gradient-subtle opacity-50" style={{backgroundSize:"200% 200%",backgroundPosition:"0% 50%"}}/>
+        <div className="container mx-auto px-6 text-center relative z-10 max-w-5xl py-20">
+          <h1 className="text-6xl md:text-8xl font-black mb-8 tracking-tight leading-[0.95]">System, nie siła woli.</h1>
+          <p className="text-xl md:text-2xl text-muted-foreground mb-12 max-w-3xl mx-auto font-medium">Opanuj metodę kaizen i ikigai, by rzucić palenie metodą małych kroków. Bez wstrząsów, bez powrotu do nałogu.</p>
+          <Button onClick={()=>scrollTo("purchase")} size="lg" className="h-14 px-10 font-bold shadow-premium-lg">Kup teraz za 97 zł</Button>
+          <div className="mt-20 max-w-4xl mx-auto">
+            <div className="relative aspect-video bg-accent border rounded-2xl flex items-center justify-center group cursor-pointer hover:border-primary transition-all shadow-premium-lg">
+              <div className="absolute inset-0 bg-gradient-subtle rounded-2xl"/>
+              <div className="relative w-20 h-20 rounded-full bg-primary flex items-center justify-center group-hover:scale-110 transition-transform"><Play className="w-8 h-8 text-primary-foreground ml-1" fill="currentColor"/></div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Benefits Section */}
-      <section
-        id="o-kursie"
-        ref={benefitsRef}
-        className="py-20 bg-gradient-subtle"
-      >
-        <div className="container mx-auto px-4">
-          <h2 className="text-4xl md:text-5xl font-bold text-center mb-16 text-foreground">
-            Co zyskasz?
-          </h2>
+      <section className="py-24 bg-gray-50 reveal-section">
+        <p className="text-center text-sm font-semibold text-muted-foreground mb-12 uppercase tracking-wider">Metoda oparta na badaniach polecanych przez:</p>
+        <div className="container mx-auto px-6 grid grid-cols-2 md:grid-cols-6 gap-8 items-center justify-items-center max-w-5xl">
+          {['Psychology Today','Forbes','Men\'s Health','WebMD','Onet','Newsweek'].map(b=><div key={b} className="text-gray-400 hover:text-foreground transition-colors font-bold text-lg opacity-50 hover:opacity-100">{b}</div>)}
+        </div>
+      </section>
+
+      <section id="method" className="py-32 reveal-section">
+        <div className="container mx-auto px-6 max-w-7xl">
+          <h2 className="text-5xl md:text-6xl font-black text-center mb-20 tracking-tight">Dlaczego 'silna wola' zawsze zawodzi?</h2>
           <div className="grid md:grid-cols-3 gap-8">
-            <Card className="benefit-card shadow-soft border-border bg-card hover:shadow-glow transition-all duration-300">
-              <CardContent className="p-8 text-center">
-                <div className="w-20 h-20 mx-auto mb-6 bg-gradient-hero rounded-full flex items-center justify-center">
-                  <i className="fas fa-brain text-3xl text-primary-foreground"></i>
-                </div>
-                <h3 className="text-2xl font-bold mb-4 text-card-foreground">
-                  Metoda ikigai
-                </h3>
-                <p className="text-muted-foreground">
-                  Odkryj swoje WHY i znajdź głęboką motywację do zmiany. Zrozumiesz,
-                  dlaczego warto żyć bez dymu.
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card className="benefit-card shadow-soft border-border bg-card hover:shadow-glow transition-all duration-300">
-              <CardContent className="p-8 text-center">
-                <div className="w-20 h-20 mx-auto mb-6 bg-gradient-hero rounded-full flex items-center justify-center">
-                  <i className="fas fa-chart-line text-3xl text-primary-foreground"></i>
-                </div>
-                <h3 className="text-2xl font-bold mb-4 text-card-foreground">
-                  Filozofia kaizen
-                </h3>
-                <p className="text-muted-foreground">
-                  Małe kroki, wielkie zmiany. Systematyczne podejście, które eliminuje
-                  stres i zwiększa skuteczność.
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card className="benefit-card shadow-soft border-border bg-card hover:shadow-glow transition-all duration-300">
-              <CardContent className="p-8 text-center">
-                <div className="w-20 h-20 mx-auto mb-6 bg-gradient-hero rounded-full flex items-center justify-center">
-                  <i className="fas fa-shield-alt text-3xl text-primary-foreground"></i>
-                </div>
-                <h3 className="text-2xl font-bold mb-4 text-card-foreground">
-                  Trwałe efekty
-                </h3>
-                <p className="text-muted-foreground">
-                  Nie tylko rzucisz palenie, ale zmienisz sposób myślenia. Zyskasz
-                  narzędzia na całe życie.
-                </p>
-              </CardContent>
-            </Card>
+            {[{I:ZapOff,t:"Plastry i gumy",d:"Leczysz objaw, nie przyczynę."},{I:RefreshCw,t:"E-papierosy",d:"Zamieniasz jeden nałóg na drugi."},{I:AlertTriangle,t:"Metoda 'z dnia na dzień'",d:"Opierasz zmianę na zasobie, który się wyczerpuje."}].map(({I,t,d})=><Card key={t} className="card-reveal p-10 hover:border-primary hover:shadow-premium-lg transition-all group"><I className="w-12 h-12 text-primary mb-6 group-hover:scale-110 transition-transform"/><h3 className="text-2xl font-bold mb-4">{t}</h3><p className="text-muted-foreground text-lg">{d}</p></Card>)}
           </div>
         </div>
       </section>
 
-      {/* Testimonials Section */}
-      <section id="opinie" className="py-20 bg-background">
-        <div className="container mx-auto px-4">
-          <h2 className="text-4xl md:text-5xl font-bold text-center mb-16 text-foreground">
-            Co mówią absolwenci?
-          </h2>
-          <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {testimonials.map((testimonial, index) => (
-              <Card
-                key={index}
-                className="shadow-soft border-border bg-card hover:shadow-glow transition-all duration-300"
-              >
-                <CardContent className="p-8">
-                  <div className="flex mb-4">
-                    {[...Array(testimonial.rating)].map((_, i) => (
-                      <i key={i} className="fas fa-star text-primary"></i>
-                    ))}
-                  </div>
-                  <p className="text-muted-foreground mb-4 italic">
-                    "{testimonial.text}"
-                  </p>
-                  <p className="font-bold text-card-foreground">
-                    - {testimonial.name}
-                  </p>
-                </CardContent>
-              </Card>
-            ))}
+      <section className="py-32 bg-gray-50 reveal-section">
+        <div className="container mx-auto px-6 max-w-7xl">
+          <h2 className="text-5xl md:text-6xl font-black text-center mb-8 tracking-tight">ZeroDymu to system. Nie "cudowny" lek.</h2>
+          <p className="text-center text-xl text-muted-foreground mb-20 max-w-3xl mx-auto">Trzy filary, które zmieniają sposób, w jaki podchodzisz do rzucania palenia.</p>
+          <div className="grid md:grid-cols-3 gap-8">
+            {[{I:TrendingUp,t:"Metoda Kaizen",s:"Małe Kroki",d:"Uczysz się dekonstruować nałóg na małe, zarządzalne elementy. Zamiast walczyć, po prostu ulepszasz."},{I:Compass,t:"Filozofia Ikigai",s:"Twój Cel",d:"Odnajdujesz swój powód do życia bez dymu. Wypełniasz pustkę po nałogu celem, a nie substytutem."},{I:Workflow,t:"Inżynieria Nawyków",s:"System Automatyzacji",d:"Budujesz środowisko i automatyzmy, które wspierają Twoją wolność, a nie z nią walczą."}].map(({I,t,s,d})=><Card key={t} className="card-reveal p-12 hover:border-primary hover:shadow-premium-lg transition-all group bg-background"><I className="w-14 h-14 text-primary mb-8 group-hover:scale-110 transition-transform"/><h3 className="text-3xl font-bold mb-6">{t}</h3><p className="text-lg font-semibold mb-4">{s}</p><p className="text-muted-foreground text-lg">{d}</p></Card>)}
           </div>
         </div>
       </section>
 
-      {/* Purchase Section */}
-      <section id="kup" className="py-20 bg-gradient-subtle">
-        <div className="container mx-auto px-4">
-          <div className="max-w-2xl mx-auto">
-            <Card className="shadow-glow border-border bg-card">
-              <CardContent className="p-8 md:p-12">
-                <h2 className="text-4xl font-bold text-center mb-6 text-card-foreground">
-                  Zacznij swoją zmianę dzisiaj
-                </h2>
-                <p className="text-center text-muted-foreground mb-8">
-                  Dołącz do setek osób, które pożegnały się z nałogiem dzięki
-                  metodzie ZeroDymu
-                </p>
+      <section id="modules" className="py-32 reveal-section"><div className="container mx-auto px-6 max-w-4xl"><h2 className="text-5xl md:text-6xl font-black text-center mb-8 tracking-tight">Co znajdziesz w środku?</h2><p className="text-center text-xl text-muted-foreground mb-20">Kompletny program krok po kroku.</p><Accordion type="single" collapsible className="space-y-4">{[["De-konstrukcja nałogu","Zrozum swojego wroga. Poznasz mechanizmy psychologiczne i fizjologiczne uzależnienia."],["Fundamenty Kaizen","Twój pierwszy mały krok. Nauczysz się, jak dzielić wielką zmianę na mikro-kroki."],["Odkrywanie Ikigai","Po co rzucasz? Zdefiniujesz swoje głębokie \"dlaczego\"."],["Inżynieria Nawyków","Jak \"zaprojektować\" rzucanie. Stworzysz środowisko i rutyny."],["Radzenie sobie z głodem","Narzędzia mentalne. Praktyczne techniki na chwile kryzysu."],["Życie po \"ZeroDymu\"","Strategia długoterminowa, która chroni Cię przed powrotem."]].map(([t,d],i)=><AccordionItem key={i} value={`m${i}`} className="border rounded-lg px-8 bg-card"><AccordionTrigger className="text-xl font-bold hover:no-underline py-6">Moduł {i+1}: {t}</AccordionTrigger><AccordionContent className="text-lg text-muted-foreground pb-6">{d}</AccordionContent></AccordionItem>)}</Accordion></div></section>
 
-                <form className="space-y-6">
-                  <div>
-                    <label className="block text-sm font-medium mb-2 text-card-foreground">
-                      Imię
-                    </label>
-                    <Input
-                      type="text"
-                      placeholder="Wpisz swoje imię"
-                      className="w-full"
-                      required
-                    />
-                  </div>
+      <section className="py-32 bg-gray-50 reveal-section"><div className="container mx-auto px-6 text-center max-w-3xl"><h2 className="text-5xl md:text-6xl font-black mb-6 tracking-tight">Gotowy na życie bez dymu?</h2><p className="text-xl text-muted-foreground mb-10">Zacznij transformację dzisiaj. Masz 30 dni na przetestowanie kursu bez ryzyka.</p><Button onClick={()=>scrollTo("purchase")} size="lg" className="h-14 px-10 font-bold shadow-premium-lg">Dołącz do kursu za 97 zł</Button></div></section>
 
-                  <div>
-                    <label className="block text-sm font-medium mb-2 text-card-foreground">
-                      Email
-                    </label>
-                    <Input
-                      type="email"
-                      placeholder="twoj@email.pl"
-                      className="w-full"
-                      required
-                    />
-                  </div>
+      <section id="testimonials" className="py-32 reveal-section"><div className="container mx-auto px-6 max-w-7xl"><h2 className="text-5xl md:text-6xl font-black text-center mb-8 tracking-tight">Nie wierz nam na słowo.</h2><p className="text-center text-xl text-muted-foreground mb-20">Zobacz, co mówią absolwenci.</p><div className="grid md:grid-cols-3 gap-8">{[[12,"Marek J.","8 miesięcy","Próbowałem wszystkiego. To jedyna metoda, która zadziałała.","4 800 zł oszczędzone, lepsze zdrowie, więcej energii."],[45,"Anna K.","5 miesięcy","Małe kroki zmieniły wszystko. Bez stresu, bez dramatu.","Metoda Kaizen pokazała mi, że nie muszę walczyć sama ze sobą."],[33,"Tomasz W.","rok","Najlepsza inwestycja w siebie. Bez przesady.","Paliłem 20 lat. Myślałem, że już zawsze będę."]].map(([img,n,t,q,d])=><Card key={n} className="card-reveal p-10 bg-card"><div className="flex items-center gap-4 mb-6"><img src={`https://i.pravatar.cc/150?img=${img}`} alt={n as string} className="w-16 h-16 rounded-full"/><div><div className="font-bold text-lg">{n}</div><div className="text-sm text-primary font-semibold">Nie palę od {t}</div></div></div><p className="text-2xl mb-6 font-medium">"{q}"</p><p className="text-muted-foreground">{d}</p></Card>)}</div></div></section>
 
-                  <div className="bg-secondary p-6 rounded-lg">
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="text-lg font-medium text-secondary-foreground">
-                        Kurs ZeroDymu
-                      </span>
-                      <span className="text-3xl font-bold text-primary">97 zł</span>
-                    </div>
-                    <ul className="space-y-2 text-sm text-muted-foreground mb-4">
-                      <li className="flex items-center gap-2">
-                        <i className="fas fa-check text-primary"></i>
-                        Dostęp do wszystkich modułów
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <i className="fas fa-check text-primary"></i>
-                        Materiały do pobrania
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <i className="fas fa-check text-primary"></i>
-                        Wsparcie społeczności
-                      </li>
-                    </ul>
-                  </div>
+      <section id="purchase" className="py-32 bg-gray-50 reveal-section"><div className="container mx-auto px-6 max-w-6xl"><h2 className="text-5xl md:text-6xl font-black text-center mb-20 tracking-tight">Odzyskaj wolność. Zacznij teraz.</h2><Card className="card-reveal p-12 shadow-premium-lg bg-background"><div className="grid md:grid-cols-2 gap-12"><div><h3 className="text-3xl font-bold mb-8">Co otrzymujesz:</h3><ul className="space-y-6">{["Dożywotni dostęp do kursu","Wszystkie przyszłe aktualizacje","Dostęp do zamkniętej społeczności","Arkusze ćwiczeń (PDF)","30-dniowa gwarancja satysfakcji"].map(t=><li key={t} className="flex items-start gap-4"><Check className="w-6 h-6 text-primary flex-shrink-0 mt-1"/><span className="text-lg">{t}</span></li>)}</ul></div><div><div className="mb-8"><div className="flex items-baseline gap-3 mb-2"><span className="text-5xl font-black">97 zł</span><span className="text-2xl text-muted-foreground line-through">197 zł</span></div><p className="text-sm text-primary font-semibold">Oferta limitowana - oszczędzasz 100 zł</p></div><form className="space-y-6"><div><label className="block text-sm font-semibold mb-2">Imię</label><Input type="text" placeholder="Jan Kowalski" className="h-12"/></div><div><label className="block text-sm font-semibold mb-2">Adres e-mail</label><Input type="email" placeholder="jan@example.com" className="h-12"/></div><div className="border-2 border-dashed rounded-lg p-8 text-center bg-accent"><p className="text-sm font-semibold text-muted-foreground">Tutaj znajdzie się Stripe Payment Element</p></div><Button type="submit" size="lg" className="w-full h-14 font-bold shadow-premium-lg">Kupuję i odzyskuję wolność (97 zł)</Button><div className="flex items-center justify-center gap-2 text-sm text-muted-foreground"><ShieldCheck className="w-5 h-5 text-primary"/><span>Bezpieczna płatność SSL. 30-dniowa gwarancja zwrotu.</span></div></form></div></div></Card></div></section>
 
-                  {/* Stripe Payment Integration Placeholder */}
-                  <div className="border-2 border-dashed border-border p-6 rounded-lg text-center">
-                    <i className="fas fa-credit-card text-4xl text-muted-foreground mb-3"></i>
-                    <p className="text-muted-foreground text-sm">
-                      Integracja płatności Stripe
-                      <br />
-                      <code className="text-xs bg-muted px-2 py-1 rounded mt-2 inline-block">
-                        {`// Stripe.js integration here`}
-                      </code>
-                    </p>
-                  </div>
-
-                  <Button
-                    type="submit"
-                    size="lg"
-                    className="w-full text-lg py-6 bg-primary hover:bg-primary/90 text-primary-foreground shadow-glow transition-all duration-300 hover:scale-105"
-                  >
-                    Kup teraz i zacznij zmianę
-                  </Button>
-                </form>
-
-                <div className="mt-8 p-6 bg-accent rounded-lg text-center">
-                  <i className="fas fa-shield-alt text-3xl text-accent-foreground mb-3"></i>
-                  <p className="font-bold text-accent-foreground mb-2">
-                    Gwarancja zwrotu pieniędzy
-                  </p>
-                  <p className="text-sm text-accent-foreground/80">
-                    Jeśli w ciągu 30 dni nie będziesz zadowolony, zwrócimy Ci każdą
-                    złotówkę. Bez pytań.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="bg-foreground text-background py-12">
-        <div className="container mx-auto px-4">
-          <div className="flex flex-col md:flex-row items-center justify-between">
-            <div className="mb-6 md:mb-0">
-              <div className="text-2xl font-bold mb-2">ZeroDymu</div>
-              <p className="text-sm opacity-80">
-                © 2024 ZeroDymu. Wszelkie prawa zastrzeżone.
-              </p>
-            </div>
-
-            <div className="flex gap-6">
-              <a
-                href="#"
-                className="text-2xl hover:text-primary transition-colors"
-                aria-label="Facebook"
-              >
-                <i className="fab fa-facebook"></i>
-              </a>
-              <a
-                href="#"
-                className="text-2xl hover:text-primary transition-colors"
-                aria-label="Instagram"
-              >
-                <i className="fab fa-instagram"></i>
-              </a>
-              <a
-                href="#"
-                className="text-2xl hover:text-primary transition-colors"
-                aria-label="Twitter"
-              >
-                <i className="fab fa-twitter"></i>
-              </a>
-              <a
-                href="#"
-                className="text-2xl hover:text-primary transition-colors"
-                aria-label="LinkedIn"
-              >
-                <i className="fab fa-linkedin"></i>
-              </a>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <footer className="py-16 border-t"><div className="container mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6"><div className="text-sm text-muted-foreground">© 2024 ZeroDymu. Wszystkie prawa zastrzeżone.</div><div className="flex gap-6"><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Regulamin</a><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Polityka Prywatności</a></div><div className="flex gap-4"><Instagram className="w-5 h-5 text-muted-foreground hover:text-foreground cursor-pointer transition-colors"/><Facebook className="w-5 h-5 text-muted-foreground hover:text-foreground cursor-pointer transition-colors"/></div></div></footer>
     </div>
   );
 };
