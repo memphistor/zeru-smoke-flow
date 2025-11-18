@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ZapOff, RefreshCw, AlertTriangle, TrendingUp, Compass, Workflow, Check, X, Play, ShieldCheck, Instagram, Facebook } from "lucide-react";
+import { ZapOff, RefreshCw, AlertTriangle, TrendingUp, Compass, Workflow, Check, X, Play, ShieldCheck, Instagram, Facebook, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -11,6 +12,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const Index = () => {
   const gradientRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (gradientRef.current) {
@@ -33,6 +35,10 @@ const Index = () => {
           <div className="text-2xl font-bold">ZeroDymu</div>
           <nav className="hidden md:flex items-center gap-8">
             {[['method','Metoda'],['modules','Moduły'],['testimonials','Opinie'],['faq','FAQ']].map(([id,name])=><button key={id} onClick={()=>scrollTo(id)} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">{name}</button>)}
+            <Button onClick={()=>navigate("/dashboard")} variant="outline" size="sm" className="gap-2">
+              <User className="h-4 w-4" />
+              Dashboard
+            </Button>
             <Button onClick={()=>scrollTo("purchase")} size="sm">Zacznij teraz</Button>
           </nav>
         </div>
