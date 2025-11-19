@@ -17,6 +17,11 @@ import {
   PlayCircle
 } from "lucide-react";
 import { User } from "@supabase/supabase-js";
+import { StreakCounter } from "@/components/dashboard/StreakCounter";
+import { CigaretteTracker } from "@/components/dashboard/CigaretteTracker";
+import { HabitsTracker } from "@/components/dashboard/HabitsTracker";
+import { AchievementsList } from "@/components/dashboard/AchievementsList";
+import { HealthTimeline } from "@/components/dashboard/HealthTimeline";
 
 interface Module {
   id: string;
@@ -36,6 +41,11 @@ export default function Dashboard() {
   const [modules, setModules] = useState<Module[]>([]);
   const [progress, setProgress] = useState<UserProgress[]>([]);
   const [loading, setLoading] = useState(true);
+  const [currentStreak, setCurrentStreak] = useState(0);
+  const [longestStreak, setLongestStreak] = useState(0);
+  const [todayLog, setTodayLog] = useState<any>(null);
+  const [habits, setHabits] = useState<any[]>([]);
+  const [achievements, setAchievements] = useState<any[]>([]);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -85,6 +95,45 @@ export default function Dashboard() {
 
       if (progressError) throw progressError;
 
+      // Fetch streak data
+      const { data: activitiesData } = await supabase
+        .from("daily_activities")
+        .select("*")
+        .eq("user_id", user?.id)
+        .order("activity_date", { ascending: false });
+
+      calculateStreak(activitiesData || []);
+
+      // Fetch today's cigarette log
+      const today = new Date().toISOString().split('T')[0];
+      const { data: todayLogData } = await supabase
+        .from("cigarette_logs")
+        .select("*")
+        .eq("user_id", user?.id)
+        .eq("log_date", today)
+        .maybeSingle();
+
+      setTodayLog(todayLogData);
+
+      // Fetch habits
+      const { data: habitsData } = await supabase
+        .from("user_habits")
+        .select("*")
+        .eq("user_id", user?.id)
+        .eq("is_active", true)
+        .order("created_at", { ascending: false });
+
+      setHabits(habitsData || []);
+
+      // Fetch achievements
+      const { data: achievementsData } = await supabase
+        .from("user_achievements")
+        .select("*")
+        .eq("user_id", user?.id)
+        .order("earned_at", { ascending: false });
+
+      setAchievements(achievementsData || []);
+
       setModules(modulesData || []);
       setProgress(progressData || []);
     } catch (error: any) {
@@ -96,6 +145,61 @@ export default function Dashboard() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const calculateStreak = (activities: any[]) => {
+    if (activities.length === 0) {
+      setCurrentStreak(0);
+      setLongestStreak(0);
+      return;
+    }
+
+    let current = 1;
+    let longest = 1;
+    let temp = 1;
+
+    // Sort by date descending
+    const sorted = [...activities].sort((a, b) => 
+      new Date(b.activity_date).getTime() - new Date(a.activity_date).getTime()
+    );
+
+    // Check if today has activity
+    const today = new Date().toISOString().split('T')[0];
+    const hasToday = sorted[0]?.activity_date === today;
+
+    if (!hasToday) {
+      current = 0;
+    } else {
+      // Calculate current streak
+      for (let i = 0; i < sorted.length - 1; i++) {
+        const currentDate = new Date(sorted[i].activity_date);
+        const nextDate = new Date(sorted[i + 1].activity_date);
+        const diffDays = Math.floor((currentDate.getTime() - nextDate.getTime()) / (1000 * 60 * 60 * 24));
+
+        if (diffDays === 1) {
+          current++;
+        } else {
+          break;
+        }
+      }
+    }
+
+    // Calculate longest streak
+    for (let i = 0; i < sorted.length - 1; i++) {
+      const currentDate = new Date(sorted[i].activity_date);
+      const nextDate = new Date(sorted[i + 1].activity_date);
+      const diffDays = Math.floor((currentDate.getTime() - nextDate.getTime()) / (1000 * 60 * 60 * 24));
+
+      if (diffDays === 1) {
+        temp++;
+        longest = Math.max(longest, temp);
+      } else {
+        temp = 1;
+      }
+    }
+
+    setCurrentStreak(current);
+    setLongestStreak(Math.max(longest, current));
   };
 
   const toggleModuleCompletion = async (moduleId: string, currentStatus: boolean) => {
@@ -126,11 +230,26 @@ export default function Dashboard() {
         if (error) throw error;
       }
 
+      // Update daily activity for streak tracking
+      if (!currentStatus) {
+        const today = new Date().toISOString().split('T')[0];
+        await supabase
+          .from("daily_activities")
+          .upsert({
+            user_id: user?.id,
+            activity_date: today,
+            modules_completed: 1,
+          }, {
+            onConflict: 'user_id,activity_date',
+            ignoreDuplicates: false,
+          });
+      }
+
       await fetchData();
       
       toast({
         title: !currentStatus ? "Ukończono moduł!" : "Cofnięto ukończenie",
-        description: !currentStatus ? "Świetna robota!" : "",
+        description: !currentStatus ? "Świetna robota! Twoja seria trwa." : "",
       });
     } catch (error: any) {
       toast({
@@ -195,7 +314,7 @@ export default function Dashboard() {
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           <Card className="border-border/50 shadow-lg">
             <CardHeader className="pb-3">
               <CardDescription className="text-xs uppercase tracking-wide font-semibold">
@@ -229,7 +348,7 @@ export default function Dashboard() {
           <Card className="border-border/50 shadow-lg">
             <CardHeader className="pb-3">
               <CardDescription className="text-xs uppercase tracking-wide font-semibold">
-                Dni aktywności
+                Dni w kursie
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -240,19 +359,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="border-border/50 shadow-lg">
-            <CardHeader className="pb-3">
-              <CardDescription className="text-xs uppercase tracking-wide font-semibold">
-                Osiągnięcia
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-3">
-                <Award className="h-8 w-8 text-primary" />
-                <div className="text-3xl font-black">{completedCount}</div>
-              </div>
-            </CardContent>
-          </Card>
+          <StreakCounter currentStreak={currentStreak} longestStreak={longestStreak} />
         </div>
 
         {/* Overall Progress */}
@@ -260,7 +367,7 @@ export default function Dashboard() {
           <CardHeader>
             <CardTitle className="text-2xl font-black flex items-center gap-2">
               <TrendingUp className="h-6 w-6 text-primary" />
-              Twój postęp
+              Twój postęp w kursie
             </CardTitle>
             <CardDescription>
               Ukończyłeś {completedCount} z {totalModules} modułów
@@ -270,6 +377,37 @@ export default function Dashboard() {
             <Progress value={progressPercentage} className="h-3" />
           </CardContent>
         </Card>
+
+        {/* Two Column Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+          {/* Cigarette Tracker */}
+          <CigaretteTracker 
+            userId={user?.id!} 
+            todayLog={todayLog}
+            onUpdate={fetchData}
+          />
+
+          {/* Habits Tracker */}
+          <HabitsTracker 
+            userId={user?.id!} 
+            habits={habits}
+            onUpdate={fetchData}
+          />
+        </div>
+
+        {/* Achievements */}
+        <div className="mb-8">
+          <AchievementsList 
+            achievements={achievements}
+            completedModules={completedCount}
+            currentStreak={currentStreak}
+          />
+        </div>
+
+        {/* Health Timeline */}
+        <div className="mb-8">
+          <HealthTimeline daysQuit={daysActive} />
+        </div>
 
         {/* Modules List */}
         <Card className="border-border/50 shadow-lg">
