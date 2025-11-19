@@ -13,7 +13,8 @@ import {
   TrendingUp,
   Calendar,
   Award,
-  Target
+  Target,
+  PlayCircle
 } from "lucide-react";
 import { User } from "@supabase/supabase-js";
 
@@ -278,7 +279,7 @@ export default function Dashboard() {
               Moduły kursu
             </CardTitle>
             <CardDescription>
-              Kliknij, aby oznaczyć moduł jako ukończony
+              Rozpocznij naukę lub oznacz moduł jako ukończony
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -289,10 +290,12 @@ export default function Dashboard() {
               return (
                 <div
                   key={module.id}
-                  className="flex items-center gap-4 p-4 rounded-lg border border-border/50 hover:border-primary/50 transition-all cursor-pointer group"
-                  onClick={() => toggleModuleCompletion(module.id, isCompleted)}
+                  className="flex items-center gap-4 p-4 rounded-lg border border-border/50 hover:border-primary/50 transition-all group"
                 >
-                  <div className="flex-shrink-0">
+                  <div 
+                    className="flex-shrink-0 cursor-pointer"
+                    onClick={() => toggleModuleCompletion(module.id, isCompleted)}
+                  >
                     {isCompleted ? (
                       <CheckCircle2 className="h-8 w-8 text-primary" />
                     ) : (
@@ -313,6 +316,15 @@ export default function Dashboard() {
                     <h3 className="text-lg font-bold mb-1">{module.title}</h3>
                     <p className="text-sm text-muted-foreground">{module.description}</p>
                   </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => navigate(`/course/module/${module.module_number}`)}
+                    className="gap-2"
+                  >
+                    <PlayCircle className="h-4 w-4" />
+                    Rozpocznij
+                  </Button>
                 </div>
               );
             })}
