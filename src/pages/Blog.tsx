@@ -1,0 +1,143 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { ArrowLeft, Clock, Calendar } from "lucide-react";
+import { format } from "date-fns";
+import { pl } from "date-fns/locale";
+
+interface BlogPost {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  author_name: string;
+  published_at: string;
+  reading_time: number;
+  category: string;
+}
+
+const Blog = () => {
+  const navigate = useNavigate();
+  const [posts, setPosts] = useState<BlogPost[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchPosts();
+  }, []);
+
+  const fetchPosts = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("blog_posts")
+        .select("*")
+        .order("published_at", { ascending: false });
+
+      if (error) throw error;
+      setPosts(data || []);
+    } catch (error) {
+      console.error("Error fetching blog posts:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="sticky top-0 z-50 backdrop-blur-lg bg-background/80 border-b border-border">
+        <div className="container mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <Button variant="ghost" onClick={() => navigate("/")}>
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Strona główna
+            </Button>
+            <Button onClick={() => navigate("/dashboard")}>
+              Panel użytkownika
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* Hero Section */}
+      <section className="py-20 border-b border-border">
+        <div className="container mx-auto px-4 max-w-4xl text-center">
+          <h1 className="text-5xl md:text-6xl font-black mb-6">
+            Blog ZeroDymu
+          </h1>
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+            Odkryj praktyczne porady, inspiracje i naukowe podstawy metody małych kroków
+            w rzucaniu palenia.
+          </p>
+        </div>
+      </section>
+
+      {/* Blog Posts Grid */}
+      <section className="py-20">
+        <div className="container mx-auto px-4 max-w-6xl">
+          {loading ? (
+            <div className="text-center text-muted-foreground">
+              Ładowanie artykułów...
+            </div>
+          ) : posts.length === 0 ? (
+            <div className="text-center text-muted-foreground">
+              Brak artykułów do wyświetlenia.
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-2 gap-8">
+              {posts.map((post) => (
+                <Link key={post.id} to={`/blog/${post.slug}`}>
+                  <Card className="h-full hover:shadow-lg transition-all hover:border-primary/50">
+                    <CardHeader>
+                      <div className="flex items-center gap-2 mb-3">
+                        <Badge variant="secondary">{post.category}</Badge>
+                        <div className="flex items-center text-sm text-muted-foreground">
+                          <Clock className="h-3 w-3 mr-1" />
+                          {post.reading_time} min
+                        </div>
+                      </div>
+                      <CardTitle className="text-2xl hover:text-primary transition-colors">
+                        {post.title}
+                      </CardTitle>
+                      <CardDescription className="text-base mt-2">
+                        {post.excerpt}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="flex items-center justify-between text-sm text-muted-foreground">
+                        <span>{post.author_name}</span>
+                        <div className="flex items-center">
+                          <Calendar className="h-3 w-3 mr-1" />
+                          {format(new Date(post.published_at), "d MMM yyyy", { locale: pl })}
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-20 border-t border-border">
+        <div className="container mx-auto px-4 max-w-3xl text-center">
+          <h2 className="text-4xl font-bold mb-6">
+            Gotowy na pierwsze kroki?
+          </h2>
+          <p className="text-xl text-muted-foreground mb-8">
+            Poznaj pełny system ZeroDymu i zacznij swoją drogę do wolności od nałogu.
+          </p>
+          <Button size="lg" onClick={() => navigate("/#offer")}>
+            Sprawdź kurs ZeroDymu
+          </Button>
+        </div>
+      </section>
+    </div>
+  );
+};
+
+export default Blog;
