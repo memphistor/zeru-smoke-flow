@@ -9,6 +9,7 @@ import Dashboard from "./pages/Dashboard";
 import CourseModule from "./pages/CourseModule";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
+import PaymentSuccess from "./pages/PaymentSuccess";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -26,6 +27,7 @@ const App = () => (
           <Route path="/course/module/:moduleNumber" element={<CourseModule />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
+          <Route path="/payment-success" element={<PaymentSuccess />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
