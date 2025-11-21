@@ -7,6 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ModuleQuiz } from "@/components/course/ModuleQuiz";
 
 interface Module {
   id: string;
@@ -29,6 +30,7 @@ const CourseModule = () => {
   const [module, setModule] = useState<Module | null>(null);
   const [progress, setProgress] = useState<UserProgress | null>(null);
   const [loading, setLoading] = useState(true);
+  const [quizCompleted, setQuizCompleted] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -91,6 +93,16 @@ const CourseModule = () => {
       } else {
         setProgress(progressData);
       }
+
+      // Check quiz completion
+      const { data: quizAttempt } = await supabase
+        .from("user_quiz_attempts")
+        .select("*")
+        .eq("user_id", user.id)
+        .eq("module_id", moduleData.id)
+        .maybeSingle();
+
+      setQuizCompleted(quizAttempt?.completed || false);
     } catch (error: any) {
       toast({
         title: "Błąd",
@@ -264,6 +276,15 @@ const CourseModule = () => {
           </CardContent>
         </Card>
 
+        {/* Quiz Section */}
+        <div className="mb-8">
+          <ModuleQuiz
+            moduleId={module.id}
+            userId={user.id}
+            onQuizComplete={() => setQuizCompleted(true)}
+          />
+        </div>
+
         {/* Navigation */}
         <div className="flex items-center justify-between">
           <Button
@@ -276,12 +297,17 @@ const CourseModule = () => {
           </Button>
           <Button
             onClick={goToNextModule}
-            disabled={parseInt(moduleNumber!) === 6}
+            disabled={parseInt(moduleNumber!) === 6 || !quizCompleted}
           >
             Następny moduł
             <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </div>
+        {!quizCompleted && parseInt(moduleNumber!) < 6 && (
+          <p className="text-center text-sm text-muted-foreground mt-4">
+            Ukończ quiz, aby przejść do kolejnego modułu
+          </p>
+        )}
       </main>
     </div>
   );
