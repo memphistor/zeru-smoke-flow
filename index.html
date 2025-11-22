@@ -30,6 +30,75 @@
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
       })(window, document, "clarity", "script", "nr1s8g9kq7");
     </script>
+
+    <!-- Google Analytics 4 - Full Tracking Setup -->
+    <!-- Replace G-XXXXXXXXXX with your actual Measurement ID from analytics.google.com -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      
+      // Enhanced measurement configuration
+      gtag('config', 'G-XXXXXXXXXX', {
+        'send_page_view': true,
+        'allow_google_signals': true,
+        'allow_ad_personalization_signals': true,
+        'cookie_flags': 'SameSite=None;Secure'
+      });
+
+      // Custom event tracking
+      document.addEventListener('DOMContentLoaded', function() {
+        // Track CTA button clicks
+        document.querySelectorAll('a[href*="kup"], button[type="submit"]').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            gtag('event', 'cta_click', {
+              'event_category': 'engagement',
+              'event_label': this.innerText || 'CTA Button',
+              'value': 1
+            });
+          });
+        });
+
+        // Track scroll depth
+        var scrollDepth = 0;
+        window.addEventListener('scroll', function() {
+          var currentDepth = Math.round((window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100);
+          if (currentDepth > scrollDepth && currentDepth % 25 === 0) {
+            scrollDepth = currentDepth;
+            gtag('event', 'scroll', {
+              'event_category': 'engagement',
+              'event_label': scrollDepth + '% scrolled',
+              'value': scrollDepth
+            });
+          }
+        });
+
+        // Track form submissions
+        document.querySelectorAll('form').forEach(function(form) {
+          form.addEventListener('submit', function(e) {
+            gtag('event', 'form_submit', {
+              'event_category': 'conversion',
+              'event_label': 'Purchase Form',
+              'value': 97
+            });
+          });
+        });
+
+        // Track outbound links
+        document.querySelectorAll('a[href^="http"]').forEach(function(link) {
+          if (!link.href.includes(window.location.hostname)) {
+            link.addEventListener('click', function() {
+              gtag('event', 'click', {
+                'event_category': 'outbound',
+                'event_label': this.href,
+                'transport_type': 'beacon'
+              });
+            });
+          }
+        });
+      });
+    </script>
   </head>
 
   <body>
