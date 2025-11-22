@@ -1,0 +1,306 @@
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Check, Download, Lock, ShieldCheck, User } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { z } from "zod";
+import ebookCover from "@/assets/ebook-cover.jpg";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const formSchema = z.object({
+  full_name: z.string().trim().min(2, "Imię musi mieć co najmniej 2 znaki").max(100, "Imię nie może przekraczać 100 znaków"),
+  email: z.string().trim().email("Nieprawidłowy adres email").max(255, "Email nie może przekraczać 255 znaków"),
+});
+
+const EbookLanding = () => {
+  const gradientRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (gradientRef.current) {
+      gsap.to(gradientRef.current, { backgroundPosition: "200% 50%", duration: 20, repeat: -1, ease: "none" });
+    }
+    document.querySelectorAll(".reveal-section").forEach((section) => {
+      gsap.fromTo(section, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", scrollTrigger: { trigger: section, start: "top 80%" } });
+    });
+    document.querySelectorAll(".card-reveal").forEach((card, i) => {
+      gsap.fromTo(card, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, delay: i * 0.1, ease: "power2.out", scrollTrigger: { trigger: card, start: "top 85%" } });
+    });
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    try {
+      const validated = formSchema.parse({ full_name: fullName, email });
+      setIsSubmitting(true);
+
+      const { error } = await supabase.from("ebook_downloads").insert({
+        email: validated.email,
+        full_name: validated.full_name,
+      });
+
+      if (error) throw error;
+
+      // Track in Google Analytics
+      if (typeof window !== 'undefined' && (window as any).gtag) {
+        (window as any).gtag('event', 'ebook_download', {
+          'event_category': 'conversion',
+          'event_label': 'Darmowy Ebook',
+          'value': 0
+        });
+      }
+
+      toast.success("Świetnie! Przekierowuję Cię do ebooka...");
+      setTimeout(() => navigate("/ebook/pobierz"), 1500);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        toast.error(err.errors[0].message);
+      } else {
+        toast.error("Wystąpił błąd. Spróbuj ponownie.");
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-lg">
+        <div className="container mx-auto px-6 py-4 flex items-center justify-between">
+          <button onClick={() => navigate("/")} className="text-2xl font-bold cursor-pointer hover:text-primary transition-colors">
+            ZeroDymu
+          </button>
+          <nav className="hidden md:flex items-center gap-8">
+            <button onClick={() => navigate("/blog")} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+              Blog
+            </button>
+            <Button onClick={() => navigate("/dashboard")} variant="outline" size="sm" className="gap-2">
+              <User className="h-4 w-4" />
+              Dashboard
+            </Button>
+            <Button onClick={() => navigate("/")} size="sm">Kurs główny</Button>
+          </nav>
+        </div>
+      </header>
+
+      <section className="relative min-h-[80vh] flex items-center justify-center overflow-hidden">
+        <div ref={gradientRef} className="absolute inset-0 bg-gradient-subtle opacity-50" style={{ backgroundSize: "200% 200%", backgroundPosition: "0% 50%" }} />
+        <div className="container mx-auto px-6 relative z-10 max-w-6xl py-20">
+          <div className="grid md:grid-cols-2 gap-16 items-center">
+            <div>
+              <div className="inline-block px-4 py-2 bg-primary/10 text-primary rounded-full text-sm font-bold mb-6 uppercase tracking-wider">
+                Darmowy ebook
+              </div>
+              <h1 className="text-5xl md:text-7xl font-black mb-6 tracking-tight leading-[0.95]">
+                5 Kluczowych Kroków do Rzucenia Palenia
+              </h1>
+              <p className="text-xl text-muted-foreground mb-8 font-medium">
+                Odkryj sprawdzone metody, które pomogły tysiącom osób uwolnić się od nałogu. Bez gum, plastrów i siły woli.
+              </p>
+              <div className="space-y-4 mb-10">
+                {[
+                  "Zrozum psychologię nałogu nikotynowego",
+                  "Poznaj metodę małych kroków (Kaizen)",
+                  "Odkryj swoje głębokie \"dlaczego\"",
+                  "Naucz się radzić z głodem nikotynowym",
+                  "Strategia na pierwsze 30 dni bez papierosów"
+                ].map((benefit) => (
+                  <div key={benefit} className="flex items-start gap-3">
+                    <Check className="w-6 h-6 text-primary flex-shrink-0 mt-0.5" />
+                    <span className="text-lg">{benefit}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            <div className="card-reveal">
+              <Card className="p-8 bg-card shadow-premium-lg">
+                <div className="mb-8">
+                  <img 
+                    src={ebookCover} 
+                    alt="Okładka ebooka - Przewodnik po rzucaniu palenia" 
+                    className="w-full rounded-lg shadow-premium-lg"
+                  />
+                </div>
+                
+                <h3 className="text-2xl font-bold mb-4 text-center">Pobierz za darmo</h3>
+                <p className="text-muted-foreground text-center mb-6">
+                  Podaj swój email, a ebook trafi do Ciebie natychmiast.
+                </p>
+                
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div>
+                    <label htmlFor="name" className="block text-sm font-medium mb-2">
+                      Imię
+                    </label>
+                    <Input
+                      id="name"
+                      type="text"
+                      placeholder="Jan Kowalski"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      required
+                      maxLength={100}
+                      className="h-12"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label htmlFor="email" className="block text-sm font-medium mb-2">
+                      Email
+                    </label>
+                    <Input
+                      id="email"
+                      type="email"
+                      placeholder="jan@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                      maxLength={255}
+                      className="h-12"
+                    />
+                  </div>
+                  
+                  <Button 
+                    type="submit" 
+                    className="w-full h-12 font-bold gap-2" 
+                    disabled={isSubmitting}
+                  >
+                    <Download className="w-5 h-5" />
+                    {isSubmitting ? "Wysyłanie..." : "Pobierz darmowego ebooka"}
+                  </Button>
+                  
+                  <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground pt-2">
+                    <Lock className="w-4 h-4" />
+                    <span>Twoje dane są bezpieczne. Nie spamujemy.</span>
+                  </div>
+                </form>
+              </Card>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-24 bg-gray-50 reveal-section">
+        <div className="container mx-auto px-6 max-w-4xl text-center">
+          <h2 className="text-4xl md:text-5xl font-black mb-8 tracking-tight">Co znajdziesz w ebooku?</h2>
+          <p className="text-xl text-muted-foreground mb-16">32 strony konkretnej wiedzy, bez wody.</p>
+          
+          <div className="grid md:grid-cols-3 gap-8">
+            {[
+              {
+                title: "Rozdział 1",
+                subtitle: "Psychologia nałogu",
+                description: "Dlaczego plastry i gumy nie działają? Poznaj prawdziwe źródło uzależnienia."
+              },
+              {
+                title: "Rozdział 2",
+                subtitle: "Metoda Kaizen",
+                description: "Jak małe kroki prowadzą do wielkich zmian. System zamiast siły woli."
+              },
+              {
+                title: "Rozdział 3",
+                subtitle: "Pierwsze 30 dni",
+                description: "Kompletny plan działania na pierwszy miesiąc. Dzień po dniu."
+              }
+            ].map((chapter, i) => (
+              <Card key={i} className="card-reveal p-8 text-left bg-background hover:border-primary hover:shadow-premium-lg transition-all">
+                <div className="text-primary font-black text-3xl mb-2">{chapter.title}</div>
+                <h3 className="text-xl font-bold mb-3">{chapter.subtitle}</h3>
+                <p className="text-muted-foreground">{chapter.description}</p>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-24 reveal-section">
+        <div className="container mx-auto px-6 max-w-5xl">
+          <div className="bg-primary/5 rounded-2xl p-12 text-center border border-primary/20">
+            <h2 className="text-4xl md:text-5xl font-black mb-6 tracking-tight">
+              Chcesz pełen program?
+            </h2>
+            <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+              Ten ebook to dopiero początek. Kurs ZeroDymu to kompletny, 90-dniowy program z quizami, śledzeniem postępów i wsparciem społeczności.
+            </p>
+            <Button onClick={() => navigate("/")} size="lg" className="h-14 px-10 font-bold shadow-premium-lg">
+              Zobacz kurs główny (97 zł)
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-24 bg-gray-50 reveal-section">
+        <div className="container mx-auto px-6 max-w-4xl">
+          <h2 className="text-4xl md:text-5xl font-black mb-16 text-center tracking-tight">Zaufali nam</h2>
+          
+          <div className="space-y-8">
+            {[
+              {
+                name: "Katarzyna M.",
+                result: "3 miesiące bez dymu",
+                quote: "Ten ebook otworzył mi oczy. Nigdy nie rozumiałam, dlaczego ciągle wracam do papierosów. Teraz wiem.",
+                img: 47
+              },
+              {
+                name: "Piotr K.",
+                result: "6 miesięcy wolności",
+                quote: "Przeczytałem ebook w weekend, zapisałem się na kurs w poniedziałek. Najlepsza decyzja w życiu.",
+                img: 52
+              }
+            ].map((testimonial, i) => (
+              <Card key={i} className="card-reveal p-8 bg-background">
+                <div className="flex items-start gap-6">
+                  <img 
+                    src={`https://i.pravatar.cc/80?img=${testimonial.img}`} 
+                    alt={testimonial.name}
+                    className="w-16 h-16 rounded-full flex-shrink-0"
+                  />
+                  <div>
+                    <div className="font-bold text-lg mb-1">{testimonial.name}</div>
+                    <div className="text-primary text-sm font-semibold mb-3">{testimonial.result}</div>
+                    <blockquote className="text-muted-foreground italic">"{testimonial.quote}"</blockquote>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <footer className="py-16 border-t border-border">
+        <div className="container mx-auto px-6 text-center">
+          <div className="text-2xl font-bold mb-6">ZeroDymu</div>
+          <div className="flex items-center justify-center gap-8 text-sm text-muted-foreground mb-4">
+            <button onClick={() => navigate("/")} className="hover:text-foreground transition-colors">
+              Strona główna
+            </button>
+            <button onClick={() => navigate("/blog")} className="hover:text-foreground transition-colors">
+              Blog
+            </button>
+            <button onClick={() => navigate("/dashboard")} className="hover:text-foreground transition-colors">
+              Dashboard
+            </button>
+          </div>
+          <div className="flex items-center justify-center gap-4 text-muted-foreground">
+            <ShieldCheck className="w-4 h-4" />
+            <span className="text-sm">SSL Secure • 30-dniowa gwarancja zwrotu pieniędzy</span>
+          </div>
+          <p className="text-sm text-muted-foreground mt-6">© 2024 ZeroDymu. Wszystkie prawa zastrzeżone.</p>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default EbookLanding;

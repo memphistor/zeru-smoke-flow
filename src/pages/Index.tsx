@@ -36,6 +36,7 @@ const Index = () => {
           <nav className="hidden md:flex items-center gap-8">
             {[['method','Metoda'],['modules','Moduły'],['testimonials','Opinie'],['faq','FAQ']].map(([id,name])=><button key={id} onClick={()=>scrollTo(id)} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">{name}</button>)}
             <button onClick={()=>navigate("/blog")} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Blog</button>
+            <button onClick={()=>navigate("/darmowy-ebook")} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Darmowy ebook</button>
             <Button onClick={()=>navigate("/dashboard")} variant="outline" size="sm" className="gap-2">
               <User className="h-4 w-4" />
               Dashboard
