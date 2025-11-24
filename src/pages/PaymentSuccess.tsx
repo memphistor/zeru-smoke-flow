@@ -12,20 +12,48 @@ const PaymentSuccess = () => {
   const [countdown, setCountdown] = useState(5);
 
   useEffect(() => {
-    // Check if user is authenticated
-    const checkAuth = async () => {
+    // Check if user is authenticated and save purchase
+    const checkAuthAndSavePurchase = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       
       if (!session) {
         navigate("/auth");
         return;
       }
+
+      const sessionId = searchParams.get("session_id");
+      
+      if (sessionId) {
+        try {
+          // Check if purchase already exists
+          const { data: existingPurchase } = await supabase
+            .from("purchases")
+            .select("id")
+            .eq("stripe_checkout_session_id", sessionId)
+            .maybeSingle();
+
+          if (!existingPurchase) {
+            // Save purchase record
+            await supabase.from("purchases").insert({
+              user_id: session.user.id,
+              stripe_checkout_session_id: sessionId,
+              amount: 9700,
+              currency: "pln",
+              status: "completed",
+              product_name: "ZeroDymu: Kurs rzucania palenia",
+              purchased_at: new Date().toISOString(),
+            });
+          }
+        } catch (error) {
+          console.error("Error saving purchase:", error);
+        }
+      }
       
       setLoading(false);
     };
 
-    checkAuth();
-  }, [navigate]);
+    checkAuthAndSavePurchase();
+  }, [navigate, searchParams]);
 
   useEffect(() => {
     if (!loading && countdown > 0) {

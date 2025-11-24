@@ -22,6 +22,7 @@ import { CigaretteTracker } from "@/components/dashboard/CigaretteTracker";
 import { HabitsTracker } from "@/components/dashboard/HabitsTracker";
 import { AchievementsList } from "@/components/dashboard/AchievementsList";
 import { HealthTimeline } from "@/components/dashboard/HealthTimeline";
+import { ModuleUnlockStatus } from "@/components/dashboard/ModuleUnlockStatus";
 
 interface Module {
   id: string;
@@ -409,7 +410,7 @@ export default function Dashboard() {
           <HealthTimeline daysQuit={daysActive} />
         </div>
 
-        {/* Modules List */}
+        {/* Modules List with Unlock Status */}
         <Card className="border-border/50 shadow-lg">
           <CardHeader>
             <CardTitle className="text-2xl font-black flex items-center gap-2">
@@ -417,55 +418,11 @@ export default function Dashboard() {
               Moduły kursu
             </CardTitle>
             <CardDescription>
-              Rozpocznij naukę lub oznacz moduł jako ukończony
+              Każdy moduł odblokowuje się dzień po dniu od daty zakupu
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            {modules.map((module) => {
-              const moduleProgress = progress.find((p) => p.module_id === module.id);
-              const isCompleted = moduleProgress?.completed || false;
-
-              return (
-                <div
-                  key={module.id}
-                  className="flex items-center gap-4 p-4 rounded-lg border border-border/50 hover:border-primary/50 transition-all group"
-                >
-                  <div 
-                    className="flex-shrink-0 cursor-pointer"
-                    onClick={() => toggleModuleCompletion(module.id, isCompleted)}
-                  >
-                    {isCompleted ? (
-                      <CheckCircle2 className="h-8 w-8 text-primary" />
-                    ) : (
-                      <Circle className="h-8 w-8 text-muted-foreground group-hover:text-primary transition-colors" />
-                    )}
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                        Moduł {module.module_number}
-                      </span>
-                      {isCompleted && (
-                        <span className="text-xs font-semibold text-primary uppercase tracking-wide">
-                          ✓ Ukończono
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="text-lg font-bold mb-1">{module.title}</h3>
-                    <p className="text-sm text-muted-foreground">{module.description}</p>
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => navigate(`/course/module/${module.module_number}`)}
-                    className="gap-2"
-                  >
-                    <PlayCircle className="h-4 w-4" />
-                    Rozpocznij
-                  </Button>
-                </div>
-              );
-            })}
+          <CardContent>
+            <ModuleUnlockStatus />
           </CardContent>
         </Card>
       </main>

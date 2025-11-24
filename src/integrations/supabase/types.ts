@@ -430,7 +430,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_days_since_purchase: {
+        Args: { user_id_param: string }
+        Returns: number
+      }
+      user_has_module_access: {
+        Args: { module_num: number; user_id_param: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
