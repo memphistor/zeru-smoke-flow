@@ -101,61 +101,80 @@ const BlogPost = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="sticky top-0 z-50 backdrop-blur-lg bg-background/80 border-b border-border">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <Button variant="ghost" onClick={() => navigate("/blog")}>
+      <header className="sticky top-0 z-50 backdrop-blur-lg bg-background/80 border-b border-border/50">
+        <div className="container mx-auto px-6 py-5">
+          <div className="flex items-center justify-between max-w-4xl mx-auto">
+            <Button 
+              variant="ghost" 
+              onClick={() => navigate("/blog")}
+              className="hover:bg-muted/50 transition-all"
+            >
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Wszystkie artykuły
+              <span className="font-medium">Wszystkie artykuły</span>
             </Button>
-            <Button variant="outline" size="sm" onClick={handleShare}>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              onClick={handleShare}
+              className="hover:bg-muted/50 transition-all"
+            >
               <Share2 className="h-4 w-4" />
             </Button>
           </div>
         </div>
       </header>
 
-      {/* Article Header */}
-      <article className="py-12">
-        <div className="container mx-auto px-4 max-w-3xl">
-          <div className="mb-8">
-            <div className="flex items-center gap-3 mb-4">
-              <Badge variant="secondary" className="text-sm">
+      {/* Article */}
+      <article className="py-16 md:py-24">
+        <div className="container mx-auto px-6 max-w-4xl">
+          {/* Article Header */}
+          <header className="mb-16">
+            <div className="flex items-center gap-4 mb-6">
+              <Badge variant="secondary" className="text-xs font-medium tracking-wide uppercase">
                 {post.category}
               </Badge>
-              <div className="flex items-center text-sm text-muted-foreground">
-                <Clock className="h-4 w-4 mr-1" />
-                {post.reading_time} min czytania
+              <div className="flex items-center text-sm text-muted-foreground/80 font-medium">
+                <Clock className="h-3.5 w-3.5 mr-1.5" />
+                {post.reading_time} min
               </div>
             </div>
 
-            <h1 className="text-5xl font-black mb-6 leading-tight">
+            <h1 className="text-4xl md:text-6xl font-black mb-8 leading-[1.1] tracking-tight text-foreground">
               {post.title}
             </h1>
 
-            <p className="text-xl text-muted-foreground mb-6">
+            <p className="text-xl md:text-2xl text-muted-foreground/90 mb-10 leading-relaxed font-light">
               {post.excerpt}
             </p>
 
-            <div className="flex items-center gap-4 text-sm text-muted-foreground pb-6 border-b border-border">
-              <span className="font-medium">{post.author_name}</span>
-              <div className="flex items-center">
-                <Calendar className="h-4 w-4 mr-1" />
+            <div className="flex items-center gap-6 text-sm text-muted-foreground/70 pt-8 border-t border-border/50">
+              <span className="font-semibold text-foreground">{post.author_name}</span>
+              <div className="flex items-center font-medium">
+                <Calendar className="h-3.5 w-3.5 mr-1.5" />
                 {format(new Date(post.published_at), "d MMMM yyyy", { locale: pl })}
               </div>
             </div>
-          </div>
+          </header>
 
           {/* Article Content */}
           <div 
-            className="prose prose-lg dark:prose-invert max-w-none
-              prose-headings:font-bold prose-headings:tracking-tight
-              prose-h2:text-3xl prose-h2:mt-12 prose-h2:mb-6
-              prose-h3:text-2xl prose-h3:mt-8 prose-h3:mb-4
-              prose-p:text-foreground/90 prose-p:leading-relaxed
-              prose-ul:my-6 prose-li:my-2
-              prose-strong:text-foreground prose-strong:font-semibold
-              prose-a:text-primary prose-a:no-underline hover:prose-a:underline"
+            className="prose prose-lg md:prose-xl dark:prose-invert max-w-none
+              prose-headings:font-black prose-headings:tracking-tight prose-headings:text-foreground
+              prose-h2:text-3xl md:prose-h2:text-4xl prose-h2:mt-16 prose-h2:mb-6 prose-h2:leading-tight
+              prose-h3:text-2xl md:prose-h3:text-3xl prose-h3:mt-12 prose-h3:mb-5 prose-h3:leading-snug
+              prose-h4:text-xl md:prose-h4:text-2xl prose-h4:mt-8 prose-h4:mb-4
+              prose-p:text-foreground/85 prose-p:leading-relaxed prose-p:mb-6 prose-p:font-normal
+              prose-ul:my-8 prose-ul:space-y-3 
+              prose-li:text-foreground/85 prose-li:leading-relaxed prose-li:pl-2
+              prose-li:marker:text-primary
+              prose-strong:text-foreground prose-strong:font-bold
+              prose-a:text-primary prose-a:no-underline prose-a:font-medium 
+              hover:prose-a:underline prose-a:underline-offset-4
+              prose-blockquote:border-l-4 prose-blockquote:border-primary 
+              prose-blockquote:pl-6 prose-blockquote:italic prose-blockquote:text-foreground/70
+              prose-code:text-primary prose-code:bg-muted/50 prose-code:px-1.5 prose-code:py-0.5 
+              prose-code:rounded prose-code:font-mono prose-code:text-sm prose-code:font-normal
+              prose-pre:bg-muted/30 prose-pre:border prose-pre:border-border/50"
             dangerouslySetInnerHTML={{ 
               __html: post.content
                 .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
@@ -169,16 +188,20 @@ const BlogPost = () => {
             }} 
           />
 
-          {/* CTA Card at the end */}
-          <Card className="mt-12 p-8 bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
-            <h3 className="text-2xl font-bold mb-4">
+          {/* CTA Card */}
+          <Card className="mt-20 p-10 md:p-12 bg-gradient-to-br from-primary/[0.03] to-primary/[0.08] border-primary/10 backdrop-blur-sm">
+            <h3 className="text-2xl md:text-3xl font-black mb-4 tracking-tight text-foreground">
               Podobał Ci się ten artykuł?
             </h3>
-            <p className="text-muted-foreground mb-6">
+            <p className="text-lg text-muted-foreground/80 mb-8 leading-relaxed font-light">
               Poznaj pełny kurs ZeroDymu i zacznij swoją drogę do wolności od nałogu
               metodą małych kroków.
             </p>
-            <Button size="lg" onClick={() => navigate("/#offer")}>
+            <Button 
+              size="lg" 
+              onClick={() => navigate("/#offer")}
+              className="font-semibold text-base px-8 py-6 shadow-lg hover:shadow-xl transition-all"
+            >
               Sprawdź kurs ZeroDymu
             </Button>
           </Card>
