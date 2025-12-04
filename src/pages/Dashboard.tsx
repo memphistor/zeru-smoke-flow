@@ -15,7 +15,8 @@ import {
   Award,
   Target,
   PlayCircle,
-  HelpCircle
+  HelpCircle,
+  FolderOpen
 } from "lucide-react";
 import { User } from "@supabase/supabase-js";
 import { StreakCounter } from "@/components/dashboard/StreakCounter";
@@ -294,6 +295,14 @@ export default function Dashboard() {
             <h1 className="text-xl font-black">ZeroDymu Dashboard</h1>
           </div>
           <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => navigate("/materialy")}
+              title="Dodatkowe materiały"
+            >
+              <FolderOpen className="h-5 w-5" />
+            </Button>
             <Button
               variant="ghost"
               size="icon"

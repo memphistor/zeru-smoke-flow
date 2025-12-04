@@ -13,6 +13,7 @@ import PaymentSuccess from "./pages/PaymentSuccess";
 import EbookLanding from "./pages/EbookLanding";
 import EbookDownload from "./pages/EbookDownload";
 import Help from "./pages/Help";
+import Materials from "./pages/Materials";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -34,6 +35,7 @@ const App = () => (
           <Route path="/darmowy-ebook" element={<EbookLanding />} />
           <Route path="/ebook/pobierz" element={<EbookDownload />} />
           <Route path="/pomoc" element={<Help />} />
+          <Route path="/materialy" element={<Materials />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
