@@ -189,12 +189,12 @@ const CourseModule = () => {
       <header className="sticky top-0 z-50 backdrop-blur-lg bg-background/80 border-b border-border">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <Button variant="ghost" onClick={() => navigate("/dashboard")}>
+            <Button variant="ghost" onClick={() => navigate("/dashboard")} className="text-muted-foreground hover:text-foreground">
               <ArrowLeft className="mr-2 h-4 w-4" />
               Dashboard
             </Button>
             <div className="flex items-center gap-4">
-              <span className="text-sm text-muted-foreground">
+              <span className="text-sm text-muted-foreground font-medium">
                 Moduł {module.module_number} z 6
               </span>
               <Progress value={(module.module_number / 6) * 100} className="w-32" />
@@ -204,93 +204,126 @@ const CourseModule = () => {
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 py-12 max-w-4xl">
-        <Card className="mb-8">
-          <CardHeader>
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground mb-2">Moduł {module.module_number}</p>
-                <CardTitle className="text-4xl mb-4">{module.title}</CardTitle>
-                <CardDescription className="text-lg">{module.description}</CardDescription>
-              </div>
-              {progress && (
-                <Button
-                  variant={progress.completed ? "default" : "outline"}
-                  onClick={toggleCompletion}
-                  className="shrink-0"
-                >
-                  {progress.completed ? (
-                    <>
-                      <Check className="mr-2 h-4 w-4" />
-                      Ukończono
-                    </>
-                  ) : (
-                    "Oznacz jako ukończone"
-                  )}
-                </Button>
-              )}
-            </div>
-          </CardHeader>
-        </Card>
+      <main className="container mx-auto px-4 py-16 max-w-3xl">
+        {/* Module Header */}
+        <header className="mb-16">
+          <div className="flex items-center gap-3 mb-6">
+            <span className="text-xs font-semibold uppercase tracking-wider text-primary bg-primary/10 px-3 py-1 rounded-full">
+              Moduł {module.module_number}
+            </span>
+            {progress?.completed && (
+              <span className="text-xs font-semibold uppercase tracking-wider text-emerald-600 bg-emerald-500/10 px-3 py-1 rounded-full flex items-center gap-1">
+                <Check className="h-3 w-3" />
+                Ukończono
+              </span>
+            )}
+          </div>
+          
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-6 leading-tight">
+            {module.title}
+          </h1>
+          
+          <p className="text-xl text-muted-foreground leading-relaxed mb-8">
+            {module.description}
+          </p>
+
+          {progress && !progress.completed && (
+            <Button
+              onClick={toggleCompletion}
+              variant="outline"
+              size="lg"
+              className="border-primary/20 hover:bg-primary/5"
+            >
+              Oznacz jako ukończone
+            </Button>
+          )}
+        </header>
 
         {/* Course Content */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle>Zawartość modułu</CardTitle>
-          </CardHeader>
-          <CardContent className="prose prose-slate max-w-none">
-            <h3>Wprowadzenie</h3>
+        <article className="mb-16">
+          <div className="prose prose-lg max-w-none
+            prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-foreground
+            prose-h2:text-2xl prose-h2:mt-16 prose-h2:mb-6 prose-h2:pb-4 prose-h2:border-b prose-h2:border-border
+            prose-h3:text-xl prose-h3:mt-10 prose-h3:mb-4
+            prose-p:text-muted-foreground prose-p:leading-relaxed prose-p:mb-6
+            prose-li:text-muted-foreground prose-li:leading-relaxed
+            prose-ul:my-6 prose-ul:space-y-2
+            prose-strong:text-foreground prose-strong:font-semibold
+            prose-a:text-primary prose-a:no-underline hover:prose-a:underline
+          ">
+            <h2>Wprowadzenie</h2>
             <p>
-              Witaj w pierwszym module kursu ZeroDymu. To początek Twojej drogi do wolności od nałogu.
-              W tym module poznasz podstawy metody małych kroków i zrozumiesz, dlaczego tradycyjne
+              Witaj w module kursu ZeroDymu. To kolejny krok na Twojej drodze do wolności od nałogu.
+              W tym module poznasz kluczowe elementy metody małych kroków i zrozumiesz, dlaczego tradycyjne
               podejścia często zawodzą.
             </p>
 
-            <h3>Kluczowe zagadnienia</h3>
-            <ul>
-              <li>Zrozumienie mechanizmów nałogu nikotynowego</li>
-              <li>Dlaczego siła woli nie wystarcza</li>
-              <li>Wprowadzenie do metody Kaizen</li>
-              <li>Pierwsze małe kroki w kierunku wolności</li>
+            <h2>Kluczowe zagadnienia</h2>
+            <ul className="space-y-3">
+              <li className="flex items-start gap-3">
+                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-sm font-medium shrink-0 mt-0.5">1</span>
+                <span>Zrozumienie mechanizmów nałogu nikotynowego</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-sm font-medium shrink-0 mt-0.5">2</span>
+                <span>Dlaczego siła woli nie wystarcza</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-sm font-medium shrink-0 mt-0.5">3</span>
+                <span>Wprowadzenie do metody Kaizen</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-sm font-medium shrink-0 mt-0.5">4</span>
+                <span>Pierwsze małe kroki w kierunku wolności</span>
+              </li>
             </ul>
 
-            <h3>Ćwiczenia praktyczne</h3>
+            <h2>Ćwiczenia praktyczne</h2>
             <p>
               W tym tygodniu Twoim zadaniem jest obserwacja własnych nawyków związanych z paleniem.
               Zapisuj w dzienniku: kiedy palisz, co się wtedy dzieje, jak się czujesz przed i po.
             </p>
 
-            <div className="bg-muted p-6 rounded-lg my-6">
-              <p className="font-semibold mb-2">💡 Wskazówka</p>
-              <p className="mb-0">
-                Nie próbuj jeszcze ograniczać palenia. Po prostu obserwuj i notuj. To fundament
-                dla kolejnych kroków.
-              </p>
+            <div className="not-prose my-10 p-8 bg-gradient-to-br from-primary/5 via-primary/3 to-transparent border border-primary/10 rounded-2xl">
+              <div className="flex items-start gap-4">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                  <span className="text-xl">💡</span>
+                </div>
+                <div>
+                  <p className="font-semibold text-foreground mb-2">Wskazówka</p>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Nie próbuj jeszcze ograniczać palenia. Po prostu obserwuj i notuj. To fundament
+                    dla kolejnych kroków.
+                  </p>
+                </div>
+              </div>
             </div>
 
-            <h3>Podsumowanie</h3>
+            <h2>Podsumowanie</h2>
             <p>
-              Ukończenie tego modułu to pierwszy krok na drodze do wolności. Pamiętaj: małe kroki,
+              Ukończenie tego modułu to kolejny krok na drodze do wolności. Pamiętaj: małe kroki,
               konsekwencja, zrozumienie siebie.
             </p>
-          </CardContent>
-        </Card>
+          </div>
+        </article>
 
         {/* Quiz Section */}
-        <div className="mb-8">
+        <section className="mb-16 p-8 bg-muted/30 border border-border rounded-2xl">
+          <h2 className="text-2xl font-bold text-foreground mb-6">Quiz sprawdzający</h2>
           <ModuleQuiz
             moduleId={module.id}
             userId={user.id}
             onQuizComplete={() => setQuizCompleted(true)}
           />
-        </div>
+        </section>
 
         {/* Navigation */}
-        <div className="flex items-center justify-between">
+        <nav className="flex items-center justify-between pt-8 border-t border-border">
           <Button
-            variant="outline"
+            variant="ghost"
             onClick={goToPreviousModule}
             disabled={parseInt(moduleNumber!) === 1}
+            className="text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
             Poprzedni moduł
@@ -298,13 +331,15 @@ const CourseModule = () => {
           <Button
             onClick={goToNextModule}
             disabled={parseInt(moduleNumber!) === 6 || !quizCompleted}
+            className="bg-primary hover:bg-primary/90"
           >
             Następny moduł
             <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
-        </div>
+        </nav>
+        
         {!quizCompleted && parseInt(moduleNumber!) < 6 && (
-          <p className="text-center text-sm text-muted-foreground mt-4">
+          <p className="text-center text-sm text-muted-foreground mt-6">
             Ukończ quiz, aby przejść do kolejnego modułu
           </p>
         )}
