@@ -23,6 +23,7 @@ import { HabitsTracker } from "@/components/dashboard/HabitsTracker";
 import { AchievementsList } from "@/components/dashboard/AchievementsList";
 import { HealthTimeline } from "@/components/dashboard/HealthTimeline";
 import { ModuleUnlockStatus } from "@/components/dashboard/ModuleUnlockStatus";
+import { MyCourses } from "@/components/dashboard/MyCourses";
 
 interface Module {
   id: string;
@@ -312,6 +313,11 @@ export default function Dashboard() {
           <p className="text-muted-foreground text-lg">
             Kontynuuj swoją podróż do życia bez dymu
           </p>
+        </div>
+
+        {/* My Courses Section */}
+        <div className="mb-10">
+          <MyCourses userId={user?.id!} />
         </div>
 
         {/* Stats Grid */}
