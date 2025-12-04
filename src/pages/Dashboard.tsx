@@ -14,7 +14,8 @@ import {
   Calendar,
   Award,
   Target,
-  PlayCircle
+  PlayCircle,
+  HelpCircle
 } from "lucide-react";
 import { User } from "@supabase/supabase-js";
 import { StreakCounter } from "@/components/dashboard/StreakCounter";
@@ -292,14 +293,24 @@ export default function Dashboard() {
             <BookOpen className="h-6 w-6 text-primary" />
             <h1 className="text-xl font-black">ZeroDymu Dashboard</h1>
           </div>
-          <Button
-            variant="outline"
-            onClick={handleLogout}
-            className="gap-2"
-          >
-            <LogOut className="h-4 w-4" />
-            Wyloguj
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => navigate("/pomoc")}
+              title="Pomoc"
+            >
+              <HelpCircle className="h-5 w-5" />
+            </Button>
+            <Button
+              variant="outline"
+              onClick={handleLogout}
+              className="gap-2"
+            >
+              <LogOut className="h-4 w-4" />
+              Wyloguj
+            </Button>
+          </div>
         </div>
       </header>
 
