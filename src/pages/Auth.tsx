@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { LogIn, UserPlus } from "lucide-react";
+import { LogIn, UserPlus, ArrowLeft } from "lucide-react";
 
 export default function Auth() {
   const [isLogin, setIsLogin] = useState(true);
@@ -79,8 +79,14 @@ export default function Auth() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-secondary/10 px-4">
       <Card className="w-full max-w-md shadow-2xl border-border/50">
         <CardHeader className="space-y-1">
+          <Link to="/" className="flex items-center justify-center gap-2 group mb-2">
+            <ArrowLeft className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+            <span className="text-sm text-muted-foreground group-hover:text-foreground transition-colors">Powrót</span>
+          </Link>
           <CardTitle className="text-3xl font-black text-center">
-            ZeroDymu
+            <Link to="/" className="hover:text-primary transition-colors">
+              ZeroDymu
+            </Link>
           </CardTitle>
           <CardDescription className="text-center text-base">
             {isLogin ? "Zaloguj się do swojego konta" : "Stwórz nowe konto"}
