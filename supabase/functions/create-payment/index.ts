@@ -21,42 +21,40 @@ serve(async (req) => {
   try {
     console.log("[CREATE-PAYMENT] Function started");
 
-    // Retrieve authenticated user
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      throw new Error("No authorization header");
-    }
-
-    const token = authHeader.replace("Bearer ", "");
-    const { data } = await supabaseClient.auth.getUser(token);
-    const user = data.user;
-    
-    if (!user?.email) {
-      throw new Error("User not authenticated or email not available");
-    }
-
-    console.log("[CREATE-PAYMENT] User authenticated:", user.email);
-
     // Initialize Stripe
     const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
       apiVersion: "2025-08-27.basil",
     });
 
-    // Check if a Stripe customer record exists for this user
-    const customers = await stripe.customers.list({ email: user.email, limit: 1 });
-    let customerId;
+    // Try to get authenticated user (optional)
+    let user = null;
+    let customerId = undefined;
     
-    if (customers.data.length > 0) {
-      customerId = customers.data[0].id;
-      console.log("[CREATE-PAYMENT] Existing customer found:", customerId);
+    const authHeader = req.headers.get("Authorization");
+    if (authHeader) {
+      const token = authHeader.replace("Bearer ", "");
+      const { data } = await supabaseClient.auth.getUser(token);
+      user = data.user;
+      
+      if (user?.email) {
+        console.log("[CREATE-PAYMENT] Authenticated user:", user.email);
+        
+        // Check if a Stripe customer record exists for this user
+        const customers = await stripe.customers.list({ email: user.email, limit: 1 });
+        
+        if (customers.data.length > 0) {
+          customerId = customers.data[0].id;
+          console.log("[CREATE-PAYMENT] Existing customer found:", customerId);
+        }
+      }
     } else {
-      console.log("[CREATE-PAYMENT] No existing customer, will create one in checkout");
+      console.log("[CREATE-PAYMENT] Guest checkout - no authentication");
     }
 
     // Create a one-time payment session
-    const session = await stripe.checkout.sessions.create({
+    // For guest checkout, Stripe will collect email in the checkout form
+    const sessionConfig: Stripe.Checkout.SessionCreateParams = {
       customer: customerId,
-      customer_email: customerId ? undefined : user.email,
       line_items: [
         {
           price: "price_1SX5eFLxsJHPtak1iKYI9gYX",
@@ -66,10 +64,21 @@ serve(async (req) => {
       mode: "payment",
       success_url: `${req.headers.get("origin")}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${req.headers.get("origin")}`,
-      metadata: {
+    };
+
+    // If authenticated user, pre-fill email
+    if (user?.email && !customerId) {
+      sessionConfig.customer_email = user.email;
+    }
+
+    // Add metadata if user is authenticated
+    if (user?.id) {
+      sessionConfig.metadata = {
         user_id: user.id,
-      },
-    });
+      };
+    }
+
+    const session = await stripe.checkout.sessions.create(sessionConfig);
 
     console.log("[CREATE-PAYMENT] Checkout session created:", session.id);
 
