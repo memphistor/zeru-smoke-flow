@@ -23,18 +23,7 @@ const Index = () => {
     try {
       setIsLoading(true);
       
-      const { data: { session } } = await supabase.auth.getSession();
-      
-      if (!session) {
-        toast({
-          title: "Wymagane logowanie",
-          description: "Musisz być zalogowany, aby kupić kurs. Przekierowujemy Cię do strony logowania.",
-          variant: "destructive"
-        });
-        navigate("/auth");
-        return;
-      }
-
+      // Guest checkout - no login required
       const { data, error } = await supabase.functions.invoke("create-payment");
       
       if (error) throw error;
