@@ -1,0 +1,136 @@
+import { useState, useEffect } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { X, Gift, Clock } from "lucide-react";
+
+interface ExitIntentPopupProps {
+  onCheckout: () => void;
+}
+
+const ExitIntentPopup = ({ onCheckout }: ExitIntentPopupProps) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [hasShown, setHasShown] = useState(false);
+
+  useEffect(() => {
+    // Check if popup was already shown in this session
+    const popupShown = sessionStorage.getItem("exitPopupShown");
+    if (popupShown) {
+      setHasShown(true);
+      return;
+    }
+
+    const handleMouseLeave = (e: MouseEvent) => {
+      // Trigger when mouse leaves viewport from the top
+      if (e.clientY <= 0 && !hasShown) {
+        setIsOpen(true);
+        setHasShown(true);
+        sessionStorage.setItem("exitPopupShown", "true");
+      }
+    };
+
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (!hasShown) {
+        setIsOpen(true);
+        setHasShown(true);
+        sessionStorage.setItem("exitPopupShown", "true");
+      }
+    };
+
+    // Handle back button
+    const handlePopState = () => {
+      if (!hasShown) {
+        setIsOpen(true);
+        setHasShown(true);
+        sessionStorage.setItem("exitPopupShown", "true");
+        // Push state again to prevent actual navigation
+        window.history.pushState(null, "", window.location.href);
+      }
+    };
+
+    // Push initial state for back button detection
+    window.history.pushState(null, "", window.location.href);
+
+    document.addEventListener("mouseleave", handleMouseLeave);
+    window.addEventListener("popstate", handlePopState);
+
+    return () => {
+      document.removeEventListener("mouseleave", handleMouseLeave);
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, [hasShown]);
+
+  const handleCheckout = () => {
+    setIsOpen(false);
+    onCheckout();
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogContent className="sm:max-w-md border-primary/20 bg-background">
+        <DialogHeader className="text-center">
+          <div className="mx-auto mb-4 w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
+            <Gift className="w-8 h-8 text-primary" />
+          </div>
+          <DialogTitle className="text-2xl font-bold text-foreground">
+            Poczekaj! Mamy dla Ciebie specjalną ofertę
+          </DialogTitle>
+          <DialogDescription className="text-muted-foreground text-base mt-2">
+            Nie przegap okazji na rozpoczęcie nowego życia bez papierosów
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4 py-4">
+          <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <Clock className="w-5 h-5 text-primary" />
+              <span className="font-semibold text-foreground">Oferta ograniczona czasowo</span>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Kurs "ZeroDymu" za jedyne <span className="font-bold text-primary">97 zł</span> zamiast 
+              <span className="line-through ml-1">197 zł</span>
+            </p>
+          </div>
+
+          <ul className="space-y-2 text-sm text-muted-foreground">
+            <li className="flex items-center gap-2">
+              <span className="w-5 h-5 bg-primary/20 rounded-full flex items-center justify-center text-primary text-xs">✓</span>
+              Dożywotni dostęp do wszystkich modułów
+            </li>
+            <li className="flex items-center gap-2">
+              <span className="w-5 h-5 bg-primary/20 rounded-full flex items-center justify-center text-primary text-xs">✓</span>
+              30-dniowa gwarancja zwrotu pieniędzy
+            </li>
+            <li className="flex items-center gap-2">
+              <span className="w-5 h-5 bg-primary/20 rounded-full flex items-center justify-center text-primary text-xs">✓</span>
+              Dodatkowe materiały i ćwiczenia PDF
+            </li>
+          </ul>
+
+          <div className="flex flex-col gap-2 pt-2">
+            <Button 
+              onClick={handleCheckout}
+              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-6"
+            >
+              Tak, chcę rzucić palenie za 97 zł
+            </Button>
+            <Button 
+              variant="ghost" 
+              onClick={() => setIsOpen(false)}
+              className="w-full text-muted-foreground hover:text-foreground"
+            >
+              Nie, dziękuję
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default ExitIntentPopup;

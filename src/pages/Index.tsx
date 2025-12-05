@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import ExitIntentPopup from "@/components/ExitIntentPopup";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -198,6 +199,8 @@ const Index = () => {
       </section>
 
       <footer className="py-16 border-t"><div className="container mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6"><div className="text-sm text-muted-foreground">© 2024 ZeroDymu. Wszystkie prawa zastrzeżone.</div><div className="flex gap-6"><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Regulamin</a><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Polityka Prywatności</a></div><div className="flex gap-4"><Instagram className="w-5 h-5 text-muted-foreground hover:text-foreground cursor-pointer transition-colors"/><Facebook className="w-5 h-5 text-muted-foreground hover:text-foreground cursor-pointer transition-colors"/></div></div></footer>
+
+      <ExitIntentPopup onCheckout={handleCheckout} />
     </div>
   );
 };
