@@ -289,83 +289,85 @@ export default function Dashboard() {
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-secondary/10">
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-lg">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <BookOpen className="h-6 w-6 text-primary" />
-            <h1 className="text-xl font-black">ZeroDymu Dashboard</h1>
+        <div className="container mx-auto px-4 h-14 md:h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2 md:gap-3">
+            <BookOpen className="h-5 w-5 md:h-6 md:w-6 text-primary" />
+            <h1 className="text-lg md:text-xl font-black">ZeroDymu</h1>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 md:gap-2">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => navigate("/materialy")}
               title="Dodatkowe materiały"
+              className="h-9 w-9 md:h-10 md:w-10"
             >
-              <FolderOpen className="h-5 w-5" />
+              <FolderOpen className="h-4 w-4 md:h-5 md:w-5" />
             </Button>
             <Button
               variant="ghost"
               size="icon"
               onClick={() => navigate("/pomoc")}
               title="Pomoc"
+              className="h-9 w-9 md:h-10 md:w-10"
             >
-              <HelpCircle className="h-5 w-5" />
+              <HelpCircle className="h-4 w-4 md:h-5 md:w-5" />
             </Button>
             <Button
               variant="outline"
               onClick={handleLogout}
-              className="gap-2"
+              className="gap-1 md:gap-2 text-xs md:text-sm h-8 md:h-9 px-2 md:px-3"
             >
-              <LogOut className="h-4 w-4" />
-              Wyloguj
+              <LogOut className="h-3 w-3 md:h-4 md:w-4" />
+              <span className="hidden sm:inline">Wyloguj</span>
             </Button>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 py-8 max-w-7xl">
+      <main className="container mx-auto px-4 py-4 md:py-8 max-w-7xl">
         {/* Welcome Section */}
-        <div className="mb-8">
-          <h2 className="text-4xl font-black mb-2">
+        <div className="mb-6 md:mb-8">
+          <h2 className="text-2xl md:text-4xl font-black mb-1 md:mb-2">
             Witaj z powrotem! 👋
           </h2>
-          <p className="text-muted-foreground text-lg">
+          <p className="text-muted-foreground text-sm md:text-lg">
             Kontynuuj swoją podróż do życia bez dymu
           </p>
         </div>
 
         {/* My Courses Section */}
-        <div className="mb-10">
+        <div className="mb-6 md:mb-10">
           <MyCourses userId={user?.id!} />
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6 md:mb-8">
           <Card className="border-border/50 shadow-lg">
-            <CardHeader className="pb-3">
-              <CardDescription className="text-xs uppercase tracking-wide font-semibold">
+            <CardHeader className="pb-2 md:pb-3 p-3 md:p-6">
+              <CardDescription className="text-[10px] md:text-xs uppercase tracking-wide font-semibold">
                 Postęp kursu
               </CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-3">
-                <Target className="h-8 w-8 text-primary" />
-                <div className="text-3xl font-black">{Math.round(progressPercentage)}%</div>
+            <CardContent className="p-3 md:p-6 pt-0">
+              <div className="flex items-center gap-2 md:gap-3">
+                <Target className="h-6 w-6 md:h-8 md:w-8 text-primary" />
+                <div className="text-xl md:text-3xl font-black">{Math.round(progressPercentage)}%</div>
               </div>
             </CardContent>
           </Card>
 
           <Card className="border-border/50 shadow-lg">
-            <CardHeader className="pb-3">
-              <CardDescription className="text-xs uppercase tracking-wide font-semibold">
+            <CardHeader className="pb-2 md:pb-3 p-3 md:p-6">
+              <CardDescription className="text-[10px] md:text-xs uppercase tracking-wide font-semibold">
                 Ukończone moduły
               </CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-3">
-                <CheckCircle2 className="h-8 w-8 text-primary" />
-                <div className="text-3xl font-black">
+            <CardContent className="p-3 md:p-6 pt-0">
+              <div className="flex items-center gap-2 md:gap-3">
+                <CheckCircle2 className="h-6 w-6 md:h-8 md:w-8 text-primary" />
+                <div className="text-xl md:text-3xl font-black">
                   {completedCount}/{totalModules}
                 </div>
               </div>
@@ -373,15 +375,15 @@ export default function Dashboard() {
           </Card>
 
           <Card className="border-border/50 shadow-lg">
-            <CardHeader className="pb-3">
-              <CardDescription className="text-xs uppercase tracking-wide font-semibold">
+            <CardHeader className="pb-2 md:pb-3 p-3 md:p-6">
+              <CardDescription className="text-[10px] md:text-xs uppercase tracking-wide font-semibold">
                 Dni w kursie
               </CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-3">
-                <Calendar className="h-8 w-8 text-primary" />
-                <div className="text-3xl font-black">{daysActive}</div>
+            <CardContent className="p-3 md:p-6 pt-0">
+              <div className="flex items-center gap-2 md:gap-3">
+                <Calendar className="h-6 w-6 md:h-8 md:w-8 text-primary" />
+                <div className="text-xl md:text-3xl font-black">{daysActive}</div>
               </div>
             </CardContent>
           </Card>
@@ -390,31 +392,28 @@ export default function Dashboard() {
         </div>
 
         {/* Overall Progress */}
-        <Card className="mb-8 border-border/50 shadow-lg">
-          <CardHeader>
-            <CardTitle className="text-2xl font-black flex items-center gap-2">
-              <TrendingUp className="h-6 w-6 text-primary" />
+        <Card className="mb-6 md:mb-8 border-border/50 shadow-lg">
+          <CardHeader className="p-4 md:p-6">
+            <CardTitle className="text-lg md:text-2xl font-black flex items-center gap-2">
+              <TrendingUp className="h-5 w-5 md:h-6 md:w-6 text-primary" />
               Twój postęp w kursie
             </CardTitle>
-            <CardDescription>
+            <CardDescription className="text-xs md:text-sm">
               Ukończyłeś {completedCount} z {totalModules} modułów
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <Progress value={progressPercentage} className="h-3" />
+          <CardContent className="p-4 md:p-6 pt-0">
+            <Progress value={progressPercentage} className="h-2 md:h-3" />
           </CardContent>
         </Card>
 
         {/* Two Column Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-          {/* Cigarette Tracker */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8 mb-6 md:mb-8">
           <CigaretteTracker 
             userId={user?.id!} 
             todayLog={todayLog}
             onUpdate={fetchData}
           />
-
-          {/* Habits Tracker */}
           <HabitsTracker 
             userId={user?.id!} 
             habits={habits}
@@ -423,7 +422,7 @@ export default function Dashboard() {
         </div>
 
         {/* Achievements */}
-        <div className="mb-8">
+        <div className="mb-6 md:mb-8">
           <AchievementsList 
             achievements={achievements}
             completedModules={completedCount}
@@ -432,22 +431,22 @@ export default function Dashboard() {
         </div>
 
         {/* Health Timeline */}
-        <div className="mb-8">
+        <div className="mb-6 md:mb-8">
           <HealthTimeline daysQuit={daysActive} />
         </div>
 
         {/* Modules List with Unlock Status */}
         <Card className="border-border/50 shadow-lg">
-          <CardHeader>
-            <CardTitle className="text-2xl font-black flex items-center gap-2">
-              <BookOpen className="h-6 w-6 text-primary" />
+          <CardHeader className="p-4 md:p-6">
+            <CardTitle className="text-lg md:text-2xl font-black flex items-center gap-2">
+              <BookOpen className="h-5 w-5 md:h-6 md:w-6 text-primary" />
               Moduły kursu
             </CardTitle>
-            <CardDescription>
+            <CardDescription className="text-xs md:text-sm">
               Każdy moduł odblokowuje się dzień po dniu od daty zakupu
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-4 md:p-6 pt-0">
             <ModuleUnlockStatus />
           </CardContent>
         </Card>
