@@ -182,37 +182,37 @@ const Materials = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-50 border-b border-border/40 bg-background/80 backdrop-blur-md">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+      <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-md">
+        <div className="container mx-auto px-4 py-3 md:py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3 md:gap-4">
             <Button variant="ghost" size="icon" onClick={() => navigate("/dashboard")}>
               <ArrowLeft className="h-5 w-5" />
             </Button>
-            <h1 className="text-xl font-semibold text-foreground">Dodatkowe materiały</h1>
+            <h1 className="text-lg md:text-xl font-semibold text-foreground">Dodatkowe materiały</h1>
           </div>
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-8 max-w-5xl">
+      <main className="container mx-auto px-4 py-6 md:py-8 max-w-5xl">
         {/* Hero Section */}
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
-            <BookOpen className="h-8 w-8 text-primary" />
+        <div className="text-center mb-8 md:mb-12">
+          <div className="inline-flex items-center justify-center w-12 h-12 md:w-16 md:h-16 rounded-full bg-primary/10 mb-3 md:mb-4">
+            <BookOpen className="h-6 w-6 md:h-8 md:w-8 text-primary" />
           </div>
-          <h2 className="text-3xl font-bold text-foreground mb-4">Materiały dodatkowe</h2>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3 md:mb-4">Materiały dodatkowe</h2>
+          <p className="text-sm md:text-lg text-muted-foreground max-w-2xl mx-auto px-2">
             Pobierz worksheety, słuchaj medytacji i korzystaj z dodatkowych zasobów wspierających Twoją drogę do wolności od nałogu.
           </p>
         </div>
 
         {!hasPurchase && (
-          <Card className="mb-8 border-primary/20 bg-primary/5">
-            <CardContent className="py-4">
+          <Card className="mb-6 md:mb-8 border-primary/20 bg-primary/5">
+            <CardContent className="py-3 md:py-4 px-4">
               <div className="flex items-center gap-3">
-                <Lock className="h-5 w-5 text-primary" />
-                <p className="text-sm text-foreground">
+                <Lock className="h-4 w-4 md:h-5 md:w-5 text-primary flex-shrink-0" />
+                <p className="text-xs md:text-sm text-foreground">
                   Niektóre materiały są dostępne tylko dla kursantów. 
-                  <Button variant="link" className="px-1 h-auto" onClick={() => navigate("/")}>
+                  <Button variant="link" className="px-1 h-auto text-xs md:text-sm" onClick={() => navigate("/")}>
                     Kup kurs
                   </Button>
                   aby odblokować wszystkie zasoby.
@@ -224,9 +224,9 @@ const Materials = () => {
 
         {/* Materials by Category */}
         {categories.map((category) => (
-          <section key={category} className="mb-10">
-            <h3 className="text-lg font-semibold text-foreground mb-4">{category}</h3>
-            <div className="grid md:grid-cols-2 gap-4">
+          <section key={category} className="mb-8 md:mb-10">
+            <h3 className="text-base md:text-lg font-semibold text-foreground mb-3 md:mb-4">{category}</h3>
+            <div className="grid sm:grid-cols-2 gap-3 md:gap-4">
               {materials
                 .filter((m) => m.category === category)
                 .map((material) => {
@@ -238,18 +238,18 @@ const Materials = () => {
                         material.isLocked ? "opacity-60" : "hover:border-primary/30 hover:shadow-md"
                       }`}
                     >
-                      <CardHeader className="pb-3">
+                      <CardHeader className="pb-2 md:pb-3 p-4 md:p-6">
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex items-center gap-3">
-                            <div className={`p-2 rounded-lg ${material.isLocked ? "bg-muted" : "bg-primary/10"}`}>
+                            <div className={`p-1.5 md:p-2 rounded-lg ${material.isLocked ? "bg-muted" : "bg-primary/10"}`}>
                               {material.isLocked ? (
-                                <Lock className="h-5 w-5 text-muted-foreground" />
+                                <Lock className="h-4 w-4 md:h-5 md:w-5 text-muted-foreground" />
                               ) : (
-                                <TypeIcon className="h-5 w-5 text-primary" />
+                                <TypeIcon className="h-4 w-4 md:h-5 md:w-5 text-primary" />
                               )}
                             </div>
                             <div>
-                              <CardTitle className="text-base">{material.title}</CardTitle>
+                              <CardTitle className="text-sm md:text-base">{material.title}</CardTitle>
                               <Badge variant="secondary" className="mt-1 text-xs">
                                 {getTypeLabel(material.type)}
                               </Badge>
@@ -257,22 +257,22 @@ const Materials = () => {
                           </div>
                         </div>
                       </CardHeader>
-                      <CardContent>
-                        <CardDescription className="mb-4">{material.description}</CardDescription>
+                      <CardContent className="p-4 md:p-6 pt-0">
+                        <CardDescription className="mb-3 md:mb-4 text-xs md:text-sm">{material.description}</CardDescription>
                         <Button 
                           variant={material.isLocked ? "secondary" : "outline"} 
                           size="sm" 
-                          className="w-full gap-2"
+                          className="w-full gap-2 text-xs md:text-sm h-9 md:h-10"
                           disabled={material.isLocked}
                         >
                           {material.isLocked ? (
                             <>
-                              <Lock className="h-4 w-4" />
+                              <Lock className="h-3.5 w-3.5 md:h-4 md:w-4" />
                               Tylko dla kursantów
                             </>
                           ) : (
                             <>
-                              <Download className="h-4 w-4" />
+                              <Download className="h-3.5 w-3.5 md:h-4 md:w-4" />
                               Pobierz
                             </>
                           )}

@@ -90,43 +90,43 @@ const Help = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-50 border-b border-border/40 bg-background/80 backdrop-blur-md">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+      <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-md">
+        <div className="container mx-auto px-4 py-3 md:py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3 md:gap-4">
             <Button variant="ghost" size="icon" onClick={() => navigate("/dashboard")}>
               <ArrowLeft className="h-5 w-5" />
             </Button>
-            <h1 className="text-xl font-semibold text-foreground">Pomoc</h1>
+            <h1 className="text-lg md:text-xl font-semibold text-foreground">Pomoc</h1>
           </div>
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-8 max-w-4xl">
+      <main className="container mx-auto px-4 py-6 md:py-8 max-w-4xl">
         {/* Hero Section */}
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
-            <HelpCircle className="h-8 w-8 text-primary" />
+        <div className="text-center mb-8 md:mb-12">
+          <div className="inline-flex items-center justify-center w-12 h-12 md:w-16 md:h-16 rounded-full bg-primary/10 mb-3 md:mb-4">
+            <HelpCircle className="h-6 w-6 md:h-8 md:w-8 text-primary" />
           </div>
-          <h2 className="text-3xl font-bold text-foreground mb-4">Jak korzystać z platformy ZeroDymu?</h2>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3 md:mb-4">Jak korzystać z platformy ZeroDymu?</h2>
+          <p className="text-sm md:text-lg text-muted-foreground max-w-2xl mx-auto px-2">
             Znajdziesz tutaj odpowiedzi na najczęściej zadawane pytania oraz informacje o wszystkich funkcjach platformy.
           </p>
         </div>
 
         {/* Features Overview */}
-        <section className="mb-12">
-          <h3 className="text-xl font-semibold text-foreground mb-6">Główne funkcje platformy</h3>
-          <div className="grid md:grid-cols-3 gap-4">
+        <section className="mb-8 md:mb-12">
+          <h3 className="text-lg md:text-xl font-semibold text-foreground mb-4 md:mb-6">Główne funkcje platformy</h3>
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
             {features.map((feature, index) => (
               <Card key={index} className="bg-card border-border/50">
-                <CardContent className="pt-6">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="p-2 rounded-lg bg-primary/10">
-                      <feature.icon className="h-5 w-5 text-primary" />
+                <CardContent className="pt-4 md:pt-6 p-4 md:p-6">
+                  <div className="flex items-center gap-3 mb-2 md:mb-3">
+                    <div className="p-1.5 md:p-2 rounded-lg bg-primary/10">
+                      <feature.icon className="h-4 w-4 md:h-5 md:w-5 text-primary" />
                     </div>
-                    <h4 className="font-medium text-foreground">{feature.title}</h4>
+                    <h4 className="font-medium text-sm md:text-base text-foreground">{feature.title}</h4>
                   </div>
-                  <p className="text-sm text-muted-foreground">{feature.description}</p>
+                  <p className="text-xs md:text-sm text-muted-foreground">{feature.description}</p>
                 </CardContent>
               </Card>
             ))}
@@ -134,17 +134,17 @@ const Help = () => {
         </section>
 
         {/* FAQ Section */}
-        <section className="mb-12">
-          <h3 className="text-xl font-semibold text-foreground mb-6">Najczęściej zadawane pytania</h3>
+        <section className="mb-8 md:mb-12">
+          <h3 className="text-lg md:text-xl font-semibold text-foreground mb-4 md:mb-6">Najczęściej zadawane pytania</h3>
           <Card className="bg-card border-border/50">
-            <CardContent className="pt-6">
+            <CardContent className="pt-4 md:pt-6 p-4 md:p-6">
               <Accordion type="single" collapsible className="w-full">
                 {faqItems.map((item, index) => (
                   <AccordionItem key={index} value={`item-${index}`}>
-                    <AccordionTrigger className="text-left text-foreground hover:text-primary">
+                    <AccordionTrigger className="text-left text-sm md:text-base text-foreground hover:text-primary py-3 md:py-4">
                       {item.question}
                     </AccordionTrigger>
-                    <AccordionContent className="text-muted-foreground">
+                    <AccordionContent className="text-xs md:text-sm text-muted-foreground pb-3 md:pb-4">
                       {item.answer}
                     </AccordionContent>
                   </AccordionItem>
@@ -156,34 +156,34 @@ const Help = () => {
 
         {/* Contact Section */}
         <section>
-          <h3 className="text-xl font-semibold text-foreground mb-6">Potrzebujesz więcej pomocy?</h3>
+          <h3 className="text-lg md:text-xl font-semibold text-foreground mb-4 md:mb-6">Potrzebujesz więcej pomocy?</h3>
           <Card className="bg-card border-border/50">
-            <CardContent className="pt-6">
-              <div className="flex flex-col md:flex-row gap-6">
-                <div className="flex-1 flex items-start gap-4">
-                  <div className="p-2 rounded-lg bg-primary/10">
-                    <Mail className="h-5 w-5 text-primary" />
+            <CardContent className="pt-4 md:pt-6 p-4 md:p-6">
+              <div className="flex flex-col sm:flex-row gap-4 md:gap-6">
+                <div className="flex-1 flex items-start gap-3 md:gap-4">
+                  <div className="p-1.5 md:p-2 rounded-lg bg-primary/10">
+                    <Mail className="h-4 w-4 md:h-5 md:w-5 text-primary" />
                   </div>
                   <div>
-                    <h4 className="font-medium text-foreground mb-1">Napisz do nas</h4>
-                    <p className="text-sm text-muted-foreground mb-2">
+                    <h4 className="font-medium text-sm md:text-base text-foreground mb-1">Napisz do nas</h4>
+                    <p className="text-xs md:text-sm text-muted-foreground mb-2">
                       Masz pytanie lub problem? Skontaktuj się z nami mailowo.
                     </p>
                     <a 
                       href="mailto:pomoc@zerodymu.pl" 
-                      className="text-sm text-primary hover:underline"
+                      className="text-xs md:text-sm text-primary hover:underline"
                     >
                       pomoc@zerodymu.pl
                     </a>
                   </div>
                 </div>
-                <div className="flex-1 flex items-start gap-4">
-                  <div className="p-2 rounded-lg bg-primary/10">
-                    <MessageCircle className="h-5 w-5 text-primary" />
+                <div className="flex-1 flex items-start gap-3 md:gap-4">
+                  <div className="p-1.5 md:p-2 rounded-lg bg-primary/10">
+                    <MessageCircle className="h-4 w-4 md:h-5 md:w-5 text-primary" />
                   </div>
                   <div>
-                    <h4 className="font-medium text-foreground mb-1">Społeczność</h4>
-                    <p className="text-sm text-muted-foreground">
+                    <h4 className="font-medium text-sm md:text-base text-foreground mb-1">Społeczność</h4>
+                    <p className="text-xs md:text-sm text-muted-foreground">
                       Dołącz do naszej społeczności osób rzucających palenie i wymieniaj się doświadczeniami.
                     </p>
                   </div>
