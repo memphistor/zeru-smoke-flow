@@ -47,27 +47,29 @@ const Blog = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="sticky top-0 z-50 backdrop-blur-lg bg-background/80 border-b border-border">
-        <div className="container mx-auto px-4 py-4">
+      <header className="sticky top-0 z-50 backdrop-blur-lg bg-background/90 border-b border-border">
+        <div className="container mx-auto px-4 py-3 md:py-4">
           <div className="flex items-center justify-between">
-            <Button variant="ghost" onClick={() => navigate("/")}>
+            <Button variant="ghost" size="sm" onClick={() => navigate("/")}>
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Strona główna
+              <span className="hidden sm:inline">Strona główna</span>
+              <span className="sm:hidden">Wróć</span>
             </Button>
-            <Button onClick={() => navigate("/dashboard")}>
-              Panel użytkownika
+            <Button size="sm" onClick={() => navigate("/dashboard")}>
+              <span className="hidden sm:inline">Panel użytkownika</span>
+              <span className="sm:hidden">Panel</span>
             </Button>
           </div>
         </div>
       </header>
 
       {/* Hero Section */}
-      <section className="py-20 border-b border-border">
+      <section className="py-12 md:py-20 border-b border-border">
         <div className="container mx-auto px-4 max-w-4xl text-center">
-          <h1 className="text-5xl md:text-6xl font-black mb-6">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black mb-4 md:mb-6">
             Blog ZeroDymu
           </h1>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-base md:text-xl text-muted-foreground max-w-2xl mx-auto px-2">
             Odkryj praktyczne porady, inspiracje i naukowe podstawy metody małych kroków
             w rzucaniu palenia.
           </p>
@@ -75,10 +77,11 @@ const Blog = () => {
       </section>
 
       {/* Blog Posts Grid */}
-      <section className="py-20">
+      <section className="py-12 md:py-20">
         <div className="container mx-auto px-4 max-w-6xl">
           {loading ? (
             <div className="text-center text-muted-foreground">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
               Ładowanie artykułów...
             </div>
           ) : posts.length === 0 ? (
@@ -86,27 +89,27 @@ const Blog = () => {
               Brak artykułów do wyświetlenia.
             </div>
           ) : (
-            <div className="grid md:grid-cols-2 gap-8">
+            <div className="grid sm:grid-cols-2 gap-4 md:gap-8">
               {posts.map((post) => (
                 <Link key={post.id} to={`/blog/${post.slug}`}>
                   <Card className="h-full hover:shadow-lg transition-all hover:border-primary/50">
-                    <CardHeader>
-                      <div className="flex items-center gap-2 mb-3">
-                        <Badge variant="secondary">{post.category}</Badge>
-                        <div className="flex items-center text-sm text-muted-foreground">
+                    <CardHeader className="p-4 md:p-6">
+                      <div className="flex flex-wrap items-center gap-2 mb-2 md:mb-3">
+                        <Badge variant="secondary" className="text-xs">{post.category}</Badge>
+                        <div className="flex items-center text-xs md:text-sm text-muted-foreground">
                           <Clock className="h-3 w-3 mr-1" />
                           {post.reading_time} min
                         </div>
                       </div>
-                      <CardTitle className="text-2xl hover:text-primary transition-colors">
+                      <CardTitle className="text-lg md:text-2xl hover:text-primary transition-colors">
                         {post.title}
                       </CardTitle>
-                      <CardDescription className="text-base mt-2">
+                      <CardDescription className="text-sm md:text-base mt-2">
                         {post.excerpt}
                       </CardDescription>
                     </CardHeader>
-                    <CardContent>
-                      <div className="flex items-center justify-between text-sm text-muted-foreground">
+                    <CardContent className="p-4 md:p-6 pt-0">
+                      <div className="flex items-center justify-between text-xs md:text-sm text-muted-foreground">
                         <span>{post.author_name}</span>
                         <div className="flex items-center">
                           <Calendar className="h-3 w-3 mr-1" />
@@ -123,15 +126,15 @@ const Blog = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 border-t border-border">
+      <section className="py-12 md:py-20 border-t border-border">
         <div className="container mx-auto px-4 max-w-3xl text-center">
-          <h2 className="text-4xl font-bold mb-6">
+          <h2 className="text-2xl md:text-4xl font-bold mb-4 md:mb-6">
             Gotowy na pierwsze kroki?
           </h2>
-          <p className="text-xl text-muted-foreground mb-8">
+          <p className="text-base md:text-xl text-muted-foreground mb-6 md:mb-8 px-2">
             Poznaj pełny system ZeroDymu i zacznij swoją drogę do wolności od nałogu.
           </p>
-          <Button size="lg" onClick={() => navigate("/#offer")}>
+          <Button size="lg" onClick={() => navigate("/#offer")} className="h-12 md:h-14 px-6 md:px-10 text-sm md:text-base">
             Sprawdź kurs ZeroDymu
           </Button>
         </div>
