@@ -187,43 +187,44 @@ const CourseModule = () => {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="sticky top-0 z-50 backdrop-blur-lg bg-background/80 border-b border-border">
-        <div className="container mx-auto px-4 py-4">
+        <div className="container mx-auto px-4 py-3 md:py-4">
           <div className="flex items-center justify-between">
-            <Button variant="ghost" onClick={() => navigate("/dashboard")} className="text-muted-foreground hover:text-foreground">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Dashboard
+            <Button variant="ghost" onClick={() => navigate("/dashboard")} className="text-muted-foreground hover:text-foreground text-xs md:text-sm px-2 md:px-4">
+              <ArrowLeft className="mr-1 md:mr-2 h-3 w-3 md:h-4 md:w-4" />
+              <span className="hidden sm:inline">Dashboard</span>
+              <span className="sm:hidden">Wróć</span>
             </Button>
-            <div className="flex items-center gap-4">
-              <span className="text-sm text-muted-foreground font-medium">
-                Moduł {module.module_number} z 6
+            <div className="flex items-center gap-2 md:gap-4">
+              <span className="text-xs md:text-sm text-muted-foreground font-medium">
+                <span className="hidden sm:inline">Moduł </span>{module.module_number}/6
               </span>
-              <Progress value={(module.module_number / 6) * 100} className="w-32" />
+              <Progress value={(module.module_number / 6) * 100} className="w-16 md:w-32" />
             </div>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 py-16 max-w-3xl">
+      <main className="container mx-auto px-4 py-8 md:py-16 max-w-3xl">
         {/* Module Header */}
-        <header className="mb-16">
-          <div className="flex items-center gap-3 mb-6">
-            <span className="text-xs font-semibold uppercase tracking-wider text-primary bg-primary/10 px-3 py-1 rounded-full">
+        <header className="mb-8 md:mb-16">
+          <div className="flex flex-wrap items-center gap-2 md:gap-3 mb-4 md:mb-6">
+            <span className="text-[10px] md:text-xs font-semibold uppercase tracking-wider text-primary bg-primary/10 px-2 md:px-3 py-1 rounded-full">
               Moduł {module.module_number}
             </span>
             {progress?.completed && (
-              <span className="text-xs font-semibold uppercase tracking-wider text-emerald-600 bg-emerald-500/10 px-3 py-1 rounded-full flex items-center gap-1">
+              <span className="text-[10px] md:text-xs font-semibold uppercase tracking-wider text-emerald-600 bg-emerald-500/10 px-2 md:px-3 py-1 rounded-full flex items-center gap-1">
                 <Check className="h-3 w-3" />
                 Ukończono
               </span>
             )}
           </div>
           
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-6 leading-tight">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-foreground mb-4 md:mb-6 leading-tight">
             {module.title}
           </h1>
           
-          <p className="text-xl text-muted-foreground leading-relaxed mb-8">
+          <p className="text-base md:text-xl text-muted-foreground leading-relaxed mb-6 md:mb-8">
             {module.description}
           </p>
 
@@ -231,8 +232,8 @@ const CourseModule = () => {
             <Button
               onClick={toggleCompletion}
               variant="outline"
-              size="lg"
-              className="border-primary/20 hover:bg-primary/5"
+              size="default"
+              className="border-primary/20 hover:bg-primary/5 text-sm md:text-base"
             >
               Oznacz jako ukończone
             </Button>
@@ -240,14 +241,14 @@ const CourseModule = () => {
         </header>
 
         {/* Course Content */}
-        <article className="mb-16">
-          <div className="prose prose-lg max-w-none
+        <article className="mb-8 md:mb-16">
+          <div className="prose prose-sm md:prose-lg max-w-none
             prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-foreground
-            prose-h2:text-2xl prose-h2:mt-16 prose-h2:mb-6 prose-h2:pb-4 prose-h2:border-b prose-h2:border-border
-            prose-h3:text-xl prose-h3:mt-10 prose-h3:mb-4
-            prose-p:text-muted-foreground prose-p:leading-relaxed prose-p:mb-6
-            prose-li:text-muted-foreground prose-li:leading-relaxed
-            prose-ul:my-6 prose-ul:space-y-2
+            prose-h2:text-lg prose-h2:md:text-2xl prose-h2:mt-8 prose-h2:md:mt-16 prose-h2:mb-4 prose-h2:md:mb-6 prose-h2:pb-3 prose-h2:md:pb-4 prose-h2:border-b prose-h2:border-border
+            prose-h3:text-base prose-h3:md:text-xl prose-h3:mt-6 prose-h3:md:mt-10 prose-h3:mb-3 prose-h3:md:mb-4
+            prose-p:text-muted-foreground prose-p:leading-relaxed prose-p:mb-4 prose-p:md:mb-6 prose-p:text-sm prose-p:md:text-base
+            prose-li:text-muted-foreground prose-li:leading-relaxed prose-li:text-sm prose-li:md:text-base
+            prose-ul:my-4 prose-ul:md:my-6 prose-ul:space-y-2
             prose-strong:text-foreground prose-strong:font-semibold
             prose-a:text-primary prose-a:no-underline hover:prose-a:underline
           ">
@@ -284,14 +285,14 @@ const CourseModule = () => {
               Zapisuj w dzienniku: kiedy palisz, co się wtedy dzieje, jak się czujesz przed i po.
             </p>
 
-            <div className="not-prose my-10 p-8 bg-gradient-to-br from-primary/5 via-primary/3 to-transparent border border-primary/10 rounded-2xl">
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                  <span className="text-xl">💡</span>
+            <div className="not-prose my-6 md:my-10 p-4 md:p-8 bg-gradient-to-br from-primary/5 via-primary/3 to-transparent border border-primary/10 rounded-xl md:rounded-2xl">
+              <div className="flex items-start gap-3 md:gap-4">
+                <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg md:rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                  <span className="text-base md:text-xl">💡</span>
                 </div>
                 <div>
-                  <p className="font-semibold text-foreground mb-2">Wskazówka</p>
-                  <p className="text-muted-foreground leading-relaxed">
+                  <p className="font-semibold text-foreground mb-1 md:mb-2 text-sm md:text-base">Wskazówka</p>
+                  <p className="text-muted-foreground leading-relaxed text-xs md:text-base">
                     Nie próbuj jeszcze ograniczać palenia. Po prostu obserwuj i notuj. To fundament
                     dla kolejnych kroków.
                   </p>
@@ -308,8 +309,8 @@ const CourseModule = () => {
         </article>
 
         {/* Quiz Section */}
-        <section className="mb-16 p-8 bg-muted/30 border border-border rounded-2xl">
-          <h2 className="text-2xl font-bold text-foreground mb-6">Quiz sprawdzający</h2>
+        <section className="mb-8 md:mb-16 p-4 md:p-8 bg-muted/30 border border-border rounded-xl md:rounded-2xl">
+          <h2 className="text-lg md:text-2xl font-bold text-foreground mb-4 md:mb-6">Quiz sprawdzający</h2>
           <ModuleQuiz
             moduleId={module.id}
             userId={user.id}
@@ -318,28 +319,30 @@ const CourseModule = () => {
         </section>
 
         {/* Navigation */}
-        <nav className="flex items-center justify-between pt-8 border-t border-border">
+        <nav className="flex items-center justify-between pt-6 md:pt-8 border-t border-border gap-2">
           <Button
             variant="ghost"
             onClick={goToPreviousModule}
             disabled={parseInt(moduleNumber!) === 1}
-            className="text-muted-foreground hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground text-xs md:text-sm px-2 md:px-4"
           >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Poprzedni moduł
+            <ArrowLeft className="mr-1 md:mr-2 h-3 w-3 md:h-4 md:w-4" />
+            <span className="hidden sm:inline">Poprzedni moduł</span>
+            <span className="sm:hidden">Wstecz</span>
           </Button>
           <Button
             onClick={goToNextModule}
             disabled={parseInt(moduleNumber!) === 6 || !quizCompleted}
-            className="bg-primary hover:bg-primary/90"
+            className="bg-primary hover:bg-primary/90 text-xs md:text-sm px-2 md:px-4"
           >
-            Następny moduł
-            <ArrowRight className="ml-2 h-4 w-4" />
+            <span className="hidden sm:inline">Następny moduł</span>
+            <span className="sm:hidden">Dalej</span>
+            <ArrowRight className="ml-1 md:ml-2 h-3 w-3 md:h-4 md:w-4" />
           </Button>
         </nav>
         
         {!quizCompleted && parseInt(moduleNumber!) < 6 && (
-          <p className="text-center text-sm text-muted-foreground mt-6">
+          <p className="text-center text-xs md:text-sm text-muted-foreground mt-4 md:mt-6">
             Ukończ quiz, aby przejść do kolejnego modułu
           </p>
         )}

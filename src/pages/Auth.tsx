@@ -7,6 +7,18 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { LogIn, UserPlus, ArrowLeft } from "lucide-react";
+import { z } from "zod";
+
+const loginSchema = z.object({
+  email: z.string().trim().email({ message: "Nieprawidłowy adres email" }),
+  password: z.string().min(6, { message: "Hasło musi mieć minimum 6 znaków" }),
+});
+
+const signUpSchema = z.object({
+  email: z.string().trim().email({ message: "Nieprawidłowy adres email" }),
+  password: z.string().min(6, { message: "Hasło musi mieć minimum 6 znaków" }),
+  fullName: z.string().trim().min(2, { message: "Imię i nazwisko musi mieć minimum 2 znaki" }),
+});
 
 export default function Auth() {
   const [isLogin, setIsLogin] = useState(true);
@@ -14,6 +26,7 @@ export default function Auth() {
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<{ email?: string; password?: string; fullName?: string }>({});
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -26,14 +39,67 @@ export default function Auth() {
     });
   }, [navigate]);
 
+  const validateForm = () => {
+    setErrors({});
+    
+    try {
+      if (isLogin) {
+        loginSchema.parse({ email, password });
+      } else {
+        signUpSchema.parse({ email, password, fullName });
+      }
+      return true;
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        const fieldErrors: { email?: string; password?: string; fullName?: string } = {};
+        error.errors.forEach((err) => {
+          const field = err.path[0] as string;
+          fieldErrors[field as keyof typeof fieldErrors] = err.message;
+        });
+        setErrors(fieldErrors);
+      }
+      return false;
+    }
+  };
+
+  const getErrorMessage = (error: any): string => {
+    const message = error.message?.toLowerCase() || "";
+    
+    if (message.includes("invalid login credentials")) {
+      return "Nieprawidłowy email lub hasło";
+    }
+    if (message.includes("user already registered") || message.includes("already registered")) {
+      return "Ten email jest już zarejestrowany. Spróbuj się zalogować.";
+    }
+    if (message.includes("email not confirmed")) {
+      return "Email nie został potwierdzony. Sprawdź swoją skrzynkę.";
+    }
+    if (message.includes("password") && message.includes("weak")) {
+      return "Hasło jest zbyt słabe. Użyj minimum 6 znaków.";
+    }
+    if (message.includes("rate limit") || message.includes("too many requests")) {
+      return "Zbyt wiele prób. Spróbuj ponownie za chwilę.";
+    }
+    if (message.includes("network") || message.includes("fetch")) {
+      return "Błąd połączenia. Sprawdź internet i spróbuj ponownie.";
+    }
+    
+    return error.message || "Wystąpił nieoczekiwany błąd";
+  };
+
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!validateForm()) {
+      return;
+    }
+    
     setLoading(true);
 
     try {
       if (isLogin) {
         const { error } = await supabase.auth.signInWithPassword({
-          email,
+          email: email.trim(),
           password,
         });
         
@@ -46,12 +112,12 @@ export default function Auth() {
         navigate("/dashboard");
       } else {
         const { error } = await supabase.auth.signUp({
-          email,
+          email: email.trim(),
           password,
           options: {
             emailRedirectTo: `${window.location.origin}/dashboard`,
             data: {
-              full_name: fullName,
+              full_name: fullName.trim(),
             },
           },
         });
@@ -67,7 +133,7 @@ export default function Auth() {
     } catch (error: any) {
       toast({
         title: "Błąd",
-        description: error.message,
+        description: getErrorMessage(error),
         variant: "destructive",
       });
     } finally {
@@ -83,16 +149,16 @@ export default function Auth() {
             <ArrowLeft className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
             <span className="text-sm text-muted-foreground group-hover:text-foreground transition-colors">Powrót</span>
           </Link>
-          <CardTitle className="text-3xl font-black text-center">
+          <CardTitle className="text-2xl md:text-3xl font-black text-center">
             <Link to="/" className="hover:text-primary transition-colors">
               ZeroDymu
             </Link>
           </CardTitle>
-          <CardDescription className="text-center text-base">
+          <CardDescription className="text-center text-sm md:text-base">
             {isLogin ? "Zaloguj się do swojego konta" : "Stwórz nowe konto"}
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-4 md:p-6">
           <form onSubmit={handleAuth} className="space-y-4">
             {!isLogin && (
               <div className="space-y-2">
@@ -104,8 +170,11 @@ export default function Auth() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   required={!isLogin}
-                  className="h-11"
+                  className={`h-11 ${errors.fullName ? 'border-destructive' : ''}`}
                 />
+                {errors.fullName && (
+                  <p className="text-xs text-destructive">{errors.fullName}</p>
+                )}
               </div>
             )}
             <div className="space-y-2">
@@ -117,8 +186,11 @@ export default function Auth() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="h-11"
+                className={`h-11 ${errors.email ? 'border-destructive' : ''}`}
               />
+              {errors.email && (
+                <p className="text-xs text-destructive">{errors.email}</p>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Hasło</Label>
@@ -130,24 +202,27 @@ export default function Auth() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 minLength={6}
-                className="h-11"
+                className={`h-11 ${errors.password ? 'border-destructive' : ''}`}
               />
+              {errors.password && (
+                <p className="text-xs text-destructive">{errors.password}</p>
+              )}
             </div>
             <Button
               type="submit"
-              className="w-full h-12 text-base font-semibold"
+              className="w-full h-11 md:h-12 text-sm md:text-base font-semibold"
               disabled={loading}
             >
               {loading ? (
                 "Ładowanie..."
               ) : isLogin ? (
                 <>
-                  <LogIn className="mr-2 h-5 w-5" />
+                  <LogIn className="mr-2 h-4 w-4 md:h-5 md:w-5" />
                   Zaloguj się
                 </>
               ) : (
                 <>
-                  <UserPlus className="mr-2 h-5 w-5" />
+                  <UserPlus className="mr-2 h-4 w-4 md:h-5 md:w-5" />
                   Utwórz konto
                 </>
               )}
@@ -156,7 +231,10 @@ export default function Auth() {
           <div className="mt-6 text-center">
             <button
               type="button"
-              onClick={() => setIsLogin(!isLogin)}
+              onClick={() => {
+                setIsLogin(!isLogin);
+                setErrors({});
+              }}
               className="text-sm text-muted-foreground hover:text-foreground transition-colors underline-offset-4 hover:underline"
             >
               {isLogin
