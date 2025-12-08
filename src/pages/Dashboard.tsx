@@ -16,7 +16,11 @@ import {
   Target,
   PlayCircle,
   HelpCircle,
-  FolderOpen
+  FolderOpen,
+  Menu,
+  X,
+  Home,
+  FileText
 } from "lucide-react";
 import { User } from "@supabase/supabase-js";
 import { StreakCounter } from "@/components/dashboard/StreakCounter";
@@ -26,6 +30,13 @@ import { AchievementsList } from "@/components/dashboard/AchievementsList";
 import { HealthTimeline } from "@/components/dashboard/HealthTimeline";
 import { ModuleUnlockStatus } from "@/components/dashboard/ModuleUnlockStatus";
 import { MyCourses } from "@/components/dashboard/MyCourses";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface Module {
   id: string;
@@ -294,34 +305,36 @@ export default function Dashboard() {
             <BookOpen className="h-5 w-5 md:h-6 md:w-6 text-primary" />
             <h1 className="text-lg md:text-xl font-black">ZeroDymu</h1>
           </div>
-          <div className="flex items-center gap-1 md:gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => navigate("/materialy")}
-              title="Dodatkowe materiały"
-              className="h-9 w-9 md:h-10 md:w-10"
-            >
-              <FolderOpen className="h-4 w-4 md:h-5 md:w-5" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => navigate("/pomoc")}
-              title="Pomoc"
-              className="h-9 w-9 md:h-10 md:w-10"
-            >
-              <HelpCircle className="h-4 w-4 md:h-5 md:w-5" />
-            </Button>
-            <Button
-              variant="outline"
-              onClick={handleLogout}
-              className="gap-1 md:gap-2 text-xs md:text-sm h-8 md:h-9 px-2 md:px-3"
-            >
-              <LogOut className="h-3 w-3 md:h-4 md:w-4" />
-              <span className="hidden sm:inline">Wyloguj</span>
-            </Button>
-          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-9 w-9 md:h-10 md:w-10">
+                <Menu className="h-5 w-5 md:h-6 md:w-6" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuItem onClick={() => navigate("/dashboard")} className="cursor-pointer">
+                <Home className="mr-2 h-4 w-4" />
+                <span>Panel główny</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => navigate("/materialy")} className="cursor-pointer">
+                <FolderOpen className="mr-2 h-4 w-4" />
+                <span>Dodatkowe materiały</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => navigate("/blog")} className="cursor-pointer">
+                <FileText className="mr-2 h-4 w-4" />
+                <span>Blog</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => navigate("/pomoc")} className="cursor-pointer">
+                <HelpCircle className="mr-2 h-4 w-4" />
+                <span>Pomoc</span>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-destructive">
+                <LogOut className="mr-2 h-4 w-4" />
+                <span>Wyloguj</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </header>
 
