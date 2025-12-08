@@ -1,11 +1,112 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { Resend } from "https://esm.sh/resend@4.0.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
+
+async function sendConfirmationEmail(email: string, productName: string, amount: number) {
+  const resendApiKey = Deno.env.get("RESEND_API_KEY");
+  if (!resendApiKey) {
+    console.log("[VERIFY-PAYMENT] RESEND_API_KEY not set, skipping email");
+    return;
+  }
+
+  const resend = new Resend(resendApiKey);
+  const formattedAmount = (amount / 100).toFixed(2).replace(".", ",");
+
+  try {
+    const { error } = await resend.emails.send({
+      from: "ZeroDymu <onboarding@resend.dev>",
+      to: [email],
+      subject: "Potwierdzenie zakupu - ZeroDymu",
+      html: `
+        <!DOCTYPE html>
+        <html lang="pl">
+        <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        </head>
+        <body style="margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f5;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 600px; margin: 0 auto; background-color: #ffffff;">
+            <tr>
+              <td style="padding: 40px 30px; text-align: center; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);">
+                <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 700;">ZeroDymu</h1>
+                <p style="color: #a0aec0; margin: 10px 0 0 0; font-size: 14px;">Twoja droga do wolności</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 40px 30px;">
+                <div style="text-align: center; margin-bottom: 30px;">
+                  <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;">
+                    <span style="font-size: 30px;">✓</span>
+                  </div>
+                </div>
+                
+                <h2 style="color: #1a202c; margin: 0 0 20px 0; font-size: 24px; text-align: center;">Dziękujemy za zakup!</h2>
+                
+                <p style="color: #4a5568; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
+                  Twoja płatność została pomyślnie zrealizowana. Właśnie dołączyłeś do tysięcy osób, które zdecydowały się odzyskać kontrolę nad swoim życiem.
+                </p>
+                
+                <div style="background-color: #f7fafc; border-radius: 8px; padding: 20px; margin: 25px 0;">
+                  <h3 style="color: #2d3748; margin: 0 0 15px 0; font-size: 16px;">Szczegóły zamówienia:</h3>
+                  <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                    <tr>
+                      <td style="color: #718096; padding: 8px 0; font-size: 14px;">Produkt:</td>
+                      <td style="color: #2d3748; padding: 8px 0; font-size: 14px; text-align: right; font-weight: 600;">${productName}</td>
+                    </tr>
+                    <tr>
+                      <td style="color: #718096; padding: 8px 0; font-size: 14px;">Kwota:</td>
+                      <td style="color: #2d3748; padding: 8px 0; font-size: 14px; text-align: right; font-weight: 600;">${formattedAmount} PLN</td>
+                    </tr>
+                  </table>
+                </div>
+                
+                <h3 style="color: #2d3748; margin: 25px 0 15px 0; font-size: 18px;">Co dalej?</h3>
+                
+                <ol style="color: #4a5568; font-size: 15px; line-height: 1.8; padding-left: 20px; margin: 0;">
+                  <li style="margin-bottom: 10px;"><strong>Zaloguj się</strong> do swojego konta na naszej platformie</li>
+                  <li style="margin-bottom: 10px;"><strong>Przejdź do dashboardu</strong> i rozpocznij pierwszą lekcję</li>
+                  <li style="margin-bottom: 10px;"><strong>Nowy moduł</strong> odblokowuje się każdego dnia</li>
+                </ol>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                  <a href="https://zerodymu.lovable.app/dashboard" style="display: inline-block; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 8px; font-weight: 600; font-size: 16px;">
+                    Przejdź do kursu →
+                  </a>
+                </div>
+                
+                <p style="color: #718096; font-size: 14px; line-height: 1.6; margin: 30px 0 0 0; text-align: center;">
+                  Masz pytania? Napisz do nas na <a href="mailto:kontakt@zerodymu.pl" style="color: #3b82f6;">kontakt@zerodymu.pl</a>
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 30px; text-align: center; background-color: #f7fafc; border-top: 1px solid #e2e8f0;">
+                <p style="color: #a0aec0; font-size: 12px; margin: 0;">
+                  © ${new Date().getFullYear()} ZeroDymu. Wszystkie prawa zastrzeżone.
+                </p>
+              </td>
+            </tr>
+          </table>
+        </body>
+        </html>
+      `,
+    });
+
+    if (error) {
+      console.error("[VERIFY-PAYMENT] Error sending confirmation email:", error);
+    } else {
+      console.log("[VERIFY-PAYMENT] Confirmation email sent to:", email);
+    }
+  } catch (emailError) {
+    console.error("[VERIFY-PAYMENT] Exception sending email:", emailError);
+  }
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -56,6 +157,8 @@ serve(async (req) => {
     // Get user from auth header if present
     let userId = session.metadata?.user_id;
     const customerEmail = session.customer_details?.email;
+    const productName = "ZeroDymu: Kurs rzucania palenia";
+    const amount = session.amount_total || 9700;
 
     // If no user_id in metadata, try to find user by email
     if (!userId && customerEmail) {
@@ -130,10 +233,10 @@ serve(async (req) => {
         stripe_checkout_session_id: session_id,
         stripe_customer_id: session.customer as string,
         stripe_payment_intent_id: session.payment_intent as string,
-        amount: session.amount_total || 9700,
+        amount: amount,
         currency: session.currency || "pln",
         status: "completed",
-        product_name: "ZeroDymu: Kurs rzucania palenia",
+        product_name: productName,
         purchased_at: new Date().toISOString(),
       })
       .select()
@@ -145,6 +248,11 @@ serve(async (req) => {
     }
 
     console.log("[VERIFY-PAYMENT] Purchase saved:", purchase.id);
+
+    // Send confirmation email
+    if (customerEmail) {
+      await sendConfirmationEmail(customerEmail, productName, amount);
+    }
 
     return new Response(JSON.stringify({ 
       verified: true,
