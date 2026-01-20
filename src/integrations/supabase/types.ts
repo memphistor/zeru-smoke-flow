@@ -330,6 +330,42 @@ export type Database = {
           },
         ]
       }
+      smoke_free_tracker: {
+        Row: {
+          created_at: string
+          current_streak_days: number
+          id: string
+          last_reset_date: string | null
+          longest_streak_days: number
+          start_date: string
+          total_resets: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          current_streak_days?: number
+          id?: string
+          last_reset_date?: string | null
+          longest_streak_days?: number
+          start_date?: string
+          total_resets?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          current_streak_days?: number
+          id?: string
+          last_reset_date?: string | null
+          longest_streak_days?: number
+          start_date?: string
+          total_resets?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_achievements: {
         Row: {
           achievement_name: string

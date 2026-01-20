@@ -30,6 +30,7 @@ import { AchievementsList } from "@/components/dashboard/AchievementsList";
 import { HealthTimeline } from "@/components/dashboard/HealthTimeline";
 import { ModuleUnlockStatus } from "@/components/dashboard/ModuleUnlockStatus";
 import { MyCourses } from "@/components/dashboard/MyCourses";
+import { SmokeFreeTracker } from "@/components/dashboard/SmokeFreeTracker";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -419,6 +420,14 @@ export default function Dashboard() {
             <Progress value={progressPercentage} className="h-2 md:h-3" />
           </CardContent>
         </Card>
+
+        {/* Smoke Free Tracker - Full Width */}
+        <div className="mb-6 md:mb-8">
+          <SmokeFreeTracker 
+            userId={user?.id!} 
+            onUpdate={fetchData}
+          />
+        </div>
 
         {/* Two Column Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8 mb-6 md:mb-8">
