@@ -11,6 +11,7 @@ import CourseModule from "./pages/CourseModule";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 import PaymentSuccess from "./pages/PaymentSuccess";
+import PaymentCanceled from "./pages/PaymentCanceled";
 import EbookLanding from "./pages/EbookLanding";
 import EbookDownload from "./pages/EbookDownload";
 import Help from "./pages/Help";
@@ -34,6 +35,7 @@ const App = () => (
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="/payment-success" element={<PaymentSuccess />} />
+          <Route path="/payment-canceled" element={<PaymentCanceled />} />
           <Route path="/darmowy-ebook" element={<EbookLanding />} />
           <Route path="/ebook/pobierz" element={<EbookDownload />} />
           <Route path="/pomoc" element={<Help />} />
