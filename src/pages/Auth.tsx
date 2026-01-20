@@ -9,14 +9,21 @@ import { useToast } from "@/hooks/use-toast";
 import { LogIn, UserPlus, ArrowLeft } from "lucide-react";
 import { z } from "zod";
 
+const passwordSchema = z.string()
+  .min(8, { message: "Hasło musi mieć minimum 8 znaków" })
+  .regex(/[A-Z]/, { message: "Hasło musi zawierać przynajmniej jedną wielką literę" })
+  .regex(/[a-z]/, { message: "Hasło musi zawierać przynajmniej jedną małą literę" })
+  .regex(/[0-9]/, { message: "Hasło musi zawierać przynajmniej jedną cyfrę" })
+  .regex(/[^A-Za-z0-9]/, { message: "Hasło musi zawierać przynajmniej jeden znak specjalny (!@#$%^&*)" });
+
 const loginSchema = z.object({
   email: z.string().trim().email({ message: "Nieprawidłowy adres email" }),
-  password: z.string().min(6, { message: "Hasło musi mieć minimum 6 znaków" }),
+  password: z.string().min(1, { message: "Hasło jest wymagane" }),
 });
 
 const signUpSchema = z.object({
   email: z.string().trim().email({ message: "Nieprawidłowy adres email" }),
-  password: z.string().min(6, { message: "Hasło musi mieć minimum 6 znaków" }),
+  password: passwordSchema,
   fullName: z.string().trim().min(2, { message: "Imię i nazwisko musi mieć minimum 2 znaki" }),
 });
 
@@ -75,7 +82,7 @@ export default function Auth() {
       return "Email nie został potwierdzony. Sprawdź swoją skrzynkę.";
     }
     if (message.includes("password") && message.includes("weak")) {
-      return "Hasło jest zbyt słabe. Użyj minimum 6 znaków.";
+      return "Hasło jest zbyt słabe. Użyj minimum 8 znaków, wielką literę, cyfrę i znak specjalny.";
     }
     if (message.includes("rate limit") || message.includes("too many requests")) {
       return "Zbyt wiele prób. Spróbuj ponownie za chwilę.";
