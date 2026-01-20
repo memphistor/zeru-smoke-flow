@@ -61,19 +61,24 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-lg">
-        <div className="container mx-auto px-4 md:px-6 py-3 md:py-4 flex items-center justify-between">
+        <div className="container mx-auto px-4 md:px-6 py-2 md:py-3 flex items-center justify-between">
           <div className="text-xl md:text-2xl font-bold">ZeroDymu</div>
-          <nav className="hidden lg:flex items-center gap-6 xl:gap-8">
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-6">
             {[['method','Metoda'],['modules','Moduły'],['testimonials','Opinie'],['faq','FAQ']].map(([id,name])=><button key={id} onClick={()=>scrollTo(id)} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">{name}</button>)}
             <button onClick={()=>navigate("/blog")} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Blog</button>
             <button onClick={()=>navigate("/darmowy-ebook")} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Darmowy ebook</button>
-            <Button onClick={()=>navigate("/dashboard")} variant="outline" size="sm" className="gap-2">
+            <Button onClick={()=>navigate("/dashboard")} variant="ghost" size="sm" className="gap-2">
               <User className="h-4 w-4" />
-              Dashboard
+              Panel
             </Button>
-            <Button onClick={()=>scrollTo("purchase")} size="sm">Zacznij teraz</Button>
+            <Button onClick={()=>scrollTo("purchase")} size="sm" className="bg-primary hover:bg-primary/90 shadow-md">
+              🔥 Kup teraz - 97 zł
+            </Button>
           </nav>
           <div className="flex lg:hidden items-center gap-2">
+            <Button onClick={()=>scrollTo("purchase")} size="sm" className="bg-primary hover:bg-primary/90 text-xs px-3 h-8 shadow-md">
+              🔥 Kup teraz
+            </Button>
             <Button onClick={()=>navigate("/dashboard")} variant="ghost" size="sm" className="p-2">
               <User className="h-5 w-5" />
             </Button>
@@ -97,7 +102,7 @@ const Index = () => {
               )}
               <button onClick={()=>{navigate("/blog");setMobileMenuOpen(false);}} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors py-2 text-left">Blog</button>
               <button onClick={()=>{navigate("/darmowy-ebook");setMobileMenuOpen(false);}} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors py-2 text-left">Darmowy ebook</button>
-              <Button onClick={()=>{scrollTo("purchase");setMobileMenuOpen(false);}} size="sm" className="w-full mt-2">Zacznij teraz</Button>
+              <Button onClick={()=>{scrollTo("purchase");setMobileMenuOpen(false);}} size="sm" className="w-full mt-2">🔥 Kup teraz - 97 zł</Button>
             </nav>
           </div>
         )}
@@ -185,6 +190,61 @@ const Index = () => {
       <section className="py-16 md:py-32 bg-secondary reveal-section"><div className="container mx-auto px-4 md:px-6 max-w-6xl"><h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-center mb-4 md:mb-8 tracking-tight">Dlaczego właśnie teraz?</h2><p className="text-center text-base md:text-xl text-muted-foreground mb-10 md:mb-20 max-w-3xl mx-auto px-2">Każdy dzień palenia to dzień, który nigdy nie wróci. Każdy dzień zwlekania to 15-20 zł wyrzucone w dym.</p><div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-8">{[["Ofertujesz limitowana","Ta cena (97 zł zamiast 197 zł) jest dostępna TYLKO przez ograniczony czas. Po osiągnięciu limitu miejsc, cena wraca do standardowej."],["Najlepszy moment to DZISIAJ","Statystyki pokazują: osoby, które odwlekają decyzję o rzuceniu o 'następny poniedziałek' lub 'nowy rok', mają 78% mniejszą szansę na sukces."],["Gwarancja zero ryzyka","Masz 30 pełnych dni na przetestowanie ZeroDymu. Jeśli z jakiegokolwiek powodu nie będziesz zadowolony – zwrot pieniędzy, zero pytań."]].map(([title,desc])=><Card key={title} className="card-reveal p-6 md:p-10 bg-background hover:border-primary hover:shadow-premium-lg transition-all"><h3 className="text-lg md:text-2xl font-bold mb-2 md:mb-4">{title}</h3><p className="text-muted-foreground text-sm md:text-lg">{desc}</p></Card>)}</div><div className="mt-10 md:mt-16 text-center bg-primary/5 p-6 md:p-12 rounded-xl md:rounded-2xl border-2 border-primary"><p className="text-xl md:text-3xl font-black mb-2 md:mb-4">Ile tracisz KAŻDEGO dnia?</p><p className="text-base md:text-xl text-muted-foreground mb-4 md:mb-6">Paczka papierosów dziennie = ~15 zł. To 450 zł miesięcznie. 5 400 zł rocznie.</p><p className="text-lg md:text-2xl font-bold">ZeroDymu kosztuje mniej niż <span className="text-primary">7 dni palenia</span>.</p></div></div></section>
 
       <section id="faq" className="py-16 md:py-32 reveal-section"><div className="container mx-auto px-4 md:px-6 max-w-4xl"><h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-center mb-4 md:mb-8 tracking-tight">Masz pytania? Mamy odpowiedzi.</h2><p className="text-center text-base md:text-xl text-muted-foreground mb-10 md:mb-20">Wszystko, co musisz wiedzieć przed podjęciem decyzji.</p><Accordion type="single" collapsible className="space-y-3 md:space-y-4">{[["Co jeśli nie mam czasu?","ZeroDymu został zaprojektowany dla ludzi bez czasu. Potrzebujesz 10-15 minut dziennie. To mniej niż czas, który spędzasz na paleniu. Moduły są krótkie, konkretne, bez wody. Ćwiczenia możesz robić w drodze do pracy, podczas przerwy, wieczorem przed snem. System działa nawet przy minimalnym zaangażowaniu – bo to SYSTEM, nie morderczy trening."],["Skąd mam wiedzieć, że to zadziała u mnie?","Nie wiesz. I to jest OK. Dlatego masz 30-dniową gwarancję zwrotu pieniędzy. Przetestujesz ZeroDymu przez cały miesiąc. Jeśli uznasz, że to nie dla Ciebie – zwrot pieniędzy, zero pytań. Ale dane pokazują: 94% osób, które przejdą przez pierwsze 30 dni metodą Kaizen, pozostaje wolnych od dymu po 6 miesiącach. To są realne statystyki."],["Co jeśli mi się nie spodoba?","Wystarczy jeden email w ciągu 30 dni. Zwracamy pieniądze, bez zadawania pytań. Zero stresu, zero ryzyka."],["Czy płatność jest bezpieczna?","Tak. Używamy Stripe – tego samego systemu płatności, z którego korzystają Apple, Amazon, Google. Twoje dane są zaszyfrowane SSL. Nigdy nie przechowujemy informacji o karcie."],["Na jak długo otrzymuję dostęp?","Dożywotni. Kupujesz raz, masz dostęp na zawsze. Plus wszystkie przyszłe aktualizacje (a planujemy dodać nowe moduły) – bez dodatkowych opłat."],["Co jeśli próbowałem już wszystkiego?","To właśnie dlatego ZeroDymu działa. Większość metod opiera się na 'sile woli' (która nie istnieje jako zasób) lub leczy objaw zamiast przyczyny. ZeroDymu to system, nie kolejna 'sztuczka'. Jeśli próbowałeś plastrów, gum, e-papierosów, hipnozy – nic z tego nie nauczyło Cię, JAK rzucić. ZeroDymu właśnie to robi."],["Czy to działa dla każdego?","Szczerze? Nie. Jeśli szukasz magicznej pigułki, która zrobi to za Ciebie – ZeroDymu NIE jest dla Ciebie. To system, który wymaga minimalnego, ale konsekwentnego zaangażowania (10-15 min dziennie). Jeśli jesteś gotowy zainwestować ten czas – tak, działa dla każdego."]].map(([q,a],i)=><AccordionItem key={i} value={`f${i}`} className="border rounded-lg px-4 md:px-8 bg-card"><AccordionTrigger className="text-base md:text-xl font-bold hover:no-underline py-4 md:py-6 text-left">{q}</AccordionTrigger><AccordionContent className="text-sm md:text-lg text-muted-foreground pb-4 md:pb-6 leading-relaxed">{a}</AccordionContent></AccordionItem>)}</Accordion></div></section>
+
+      {/* Guarantee Section */}
+      <section className="py-16 md:py-28 bg-primary/5 reveal-section">
+        <div className="container mx-auto px-4 md:px-6 max-w-4xl text-center">
+          <div className="inline-flex items-center justify-center w-20 h-20 md:w-28 md:h-28 rounded-full bg-primary/10 mb-6 md:mb-10">
+            <ShieldCheck className="w-10 h-10 md:w-14 md:h-14 text-primary" />
+          </div>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black mb-4 md:mb-6 tracking-tight">
+            30-dniowa gwarancja satysfakcji
+          </h2>
+          <p className="text-base md:text-xl text-muted-foreground mb-6 md:mb-10 max-w-2xl mx-auto">
+            Przetestuj ZeroDymu przez pełne 30 dni. Jeśli z <span className="font-bold text-foreground">jakiegokolwiek powodu</span> uznasz, że to nie dla Ciebie – wystarczy jeden email. Zwracamy 100% pieniędzy, bez zadawania pytań.
+          </p>
+          <div className="grid sm:grid-cols-3 gap-4 md:gap-6 max-w-3xl mx-auto">
+            {[
+              { icon: "✅", title: "Zero ryzyka", desc: "Nie ryzykujesz niczego" },
+              { icon: "💸", title: "Pełny zwrot", desc: "100% kwoty w ciągu 24h" },
+              { icon: "🤝", title: "Bez pytań", desc: "Jeden email wystarczy" }
+            ].map(({ icon, title, desc }) => (
+              <div key={title} className="p-4 md:p-6 bg-background rounded-xl border">
+                <span className="text-2xl md:text-3xl mb-2 block">{icon}</span>
+                <h3 className="font-bold text-sm md:text-lg mb-1">{title}</h3>
+                <p className="text-xs md:text-sm text-muted-foreground">{desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Urgency Section */}
+      <section className="py-12 md:py-20 bg-destructive/5 border-y-2 border-destructive/20 reveal-section">
+        <div className="container mx-auto px-4 md:px-6 max-w-4xl text-center">
+          <div className="inline-block px-4 py-2 bg-destructive/10 rounded-full mb-4 md:mb-6">
+            <span className="text-destructive font-bold text-sm md:text-base">⏰ Oferta limitowana czasowo</span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black mb-4 md:mb-6 tracking-tight">
+            Cena 97 zł tylko do końca tego miesiąca
+          </h2>
+          <p className="text-base md:text-xl text-muted-foreground mb-6 md:mb-8 max-w-2xl mx-auto">
+            Potem wracamy do standardowej ceny <span className="font-bold line-through">197 zł</span>. Oszczędź 100 zł i zacznij swoją transformację już dziś.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Button 
+              onClick={()=>scrollTo("purchase")} 
+              size="lg" 
+              className="h-12 md:h-14 px-8 md:px-12 font-bold shadow-premium-lg text-sm md:text-base w-full sm:w-auto"
+            >
+              🔥 Skorzystaj z promocji teraz
+            </Button>
+            <p className="text-xs md:text-sm text-muted-foreground">
+              Już <span className="font-bold text-foreground">847 osób</span> dołączyło w tym miesiącu
+            </p>
+          </div>
+        </div>
+      </section>
 
       <section id="purchase" className="py-16 md:py-32 bg-secondary reveal-section">
         <div className="container mx-auto px-4 md:px-6 max-w-6xl">
