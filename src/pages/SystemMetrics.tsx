@@ -15,9 +15,30 @@ import {
   ArrowLeft,
   ShieldCheck,
   TrendingUp,
-  Calendar
+  Calendar,
+  Shield,
+  UserCog,
+  Trash2
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 interface Purchase {
   id: string;
@@ -49,6 +70,13 @@ interface UserProgress {
   module_id: string;
 }
 
+interface UserRole {
+  id: string;
+  user_id: string;
+  role: 'admin' | 'moderator' | 'user';
+  created_at: string;
+}
+
 const Admin = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -59,6 +87,8 @@ const Admin = () => {
   const [ebookDownloads, setEbookDownloads] = useState<EbookDownload[]>([]);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [userProgress, setUserProgress] = useState<UserProgress[]>([]);
+  const [userRoles, setUserRoles] = useState<UserRole[]>([]);
+  const [updatingRole, setUpdatingRole] = useState<string | null>(null);
 
   useEffect(() => {
     const checkAdminAccess = async () => {
@@ -134,6 +164,105 @@ const Admin = () => {
       .select("*");
 
     if (progressData) setUserProgress(progressData);
+
+    // Fetch user roles
+    const { data: rolesData } = await supabase
+      .from("user_roles")
+      .select("*");
+
+    if (rolesData) setUserRoles(rolesData as UserRole[]);
+  };
+
+  const getUserRole = (userId: string): 'admin' | 'moderator' | 'user' | null => {
+    const role = userRoles.find(r => r.user_id === userId);
+    return role?.role || null;
+  };
+
+  const handleRoleChange = async (userId: string, newRole: 'admin' | 'moderator' | 'user' | 'none') => {
+    if (userId === user?.id) {
+      toast({
+        title: "Błąd",
+        description: "Nie możesz zmienić własnej roli.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setUpdatingRole(userId);
+
+    try {
+      const existingRole = userRoles.find(r => r.user_id === userId);
+
+      if (newRole === 'none') {
+        // Remove role
+        if (existingRole) {
+          const { error } = await supabase
+            .from("user_roles")
+            .delete()
+            .eq("user_id", userId);
+
+          if (error) throw error;
+        }
+      } else if (existingRole) {
+        // Update existing role
+        const { error } = await supabase
+          .from("user_roles")
+          .update({ role: newRole })
+          .eq("user_id", userId);
+
+        if (error) throw error;
+      } else {
+        // Insert new role
+        const { error } = await supabase
+          .from("user_roles")
+          .insert({ user_id: userId, role: newRole });
+
+        if (error) throw error;
+      }
+
+      await fetchAdminData();
+      
+      toast({
+        title: "Sukces",
+        description: newRole === 'none' 
+          ? "Rola została usunięta." 
+          : `Rola została zmieniona na ${newRole}.`,
+      });
+    } catch (error: any) {
+      toast({
+        title: "Błąd",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setUpdatingRole(null);
+    }
+  };
+
+  const getRoleBadgeVariant = (role: string | null) => {
+    switch (role) {
+      case 'admin':
+        return 'destructive';
+      case 'moderator':
+        return 'default';
+      case 'user':
+        return 'secondary';
+      default:
+        return 'outline';
+    }
+  };
+
+  const getRoleLabel = (role: string | null) => {
+    switch (role) {
+      case 'admin':
+        return 'Administrator';
+      case 'moderator':
+        return 'Moderator';
+      case 'user':
+        return 'Użytkownik';
+      default:
+        return 'Brak roli';
+    }
   };
 
   const formatDate = (dateString: string) => {
@@ -263,7 +392,7 @@ const Admin = () => {
 
         {/* Tabs */}
         <Tabs defaultValue="purchases" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-3 lg:w-auto lg:inline-grid">
+          <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:inline-grid">
             <TabsTrigger value="purchases" className="text-xs md:text-sm">
               <CreditCard className="h-4 w-4 mr-2 hidden sm:inline" />
               Zakupy
@@ -271,6 +400,10 @@ const Admin = () => {
             <TabsTrigger value="users" className="text-xs md:text-sm">
               <Users className="h-4 w-4 mr-2 hidden sm:inline" />
               Użytkownicy
+            </TabsTrigger>
+            <TabsTrigger value="roles" className="text-xs md:text-sm">
+              <Shield className="h-4 w-4 mr-2 hidden sm:inline" />
+              Role
             </TabsTrigger>
             <TabsTrigger value="ebook" className="text-xs md:text-sm">
               <Download className="h-4 w-4 mr-2 hidden sm:inline" />
@@ -378,6 +511,123 @@ const Admin = () => {
                                 <Badge variant="outline" className="text-xs">
                                   {userModulesCompleted} modułów
                                 </Badge>
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })
+                      )}
+                    </TableBody>
+                  </Table>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Roles Tab */}
+          <TabsContent value="roles">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <UserCog className="h-5 w-5" />
+                  Zarządzanie rolami
+                </CardTitle>
+                <CardDescription>
+                  Przypisuj i zarządzaj rolami użytkowników
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Użytkownik</TableHead>
+                        <TableHead>Aktualna rola</TableHead>
+                        <TableHead>Zmień rolę</TableHead>
+                        <TableHead className="text-right">Akcje</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {profiles.length === 0 ? (
+                        <TableRow>
+                          <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
+                            Brak użytkowników
+                          </TableCell>
+                        </TableRow>
+                      ) : (
+                        profiles.map((profile) => {
+                          const currentRole = getUserRole(profile.id);
+                          const isCurrentUser = profile.id === user?.id;
+                          const isUpdating = updatingRole === profile.id;
+
+                          return (
+                            <TableRow key={profile.id}>
+                              <TableCell className="text-xs md:text-sm">
+                                <div className="flex flex-col">
+                                  <span className="font-medium">
+                                    {profile.full_name || "Brak nazwy"}
+                                  </span>
+                                  {isCurrentUser && (
+                                    <span className="text-xs text-muted-foreground">(Ty)</span>
+                                  )}
+                                </div>
+                              </TableCell>
+                              <TableCell>
+                                <Badge 
+                                  variant={getRoleBadgeVariant(currentRole)}
+                                  className="text-xs"
+                                >
+                                  {getRoleLabel(currentRole)}
+                                </Badge>
+                              </TableCell>
+                              <TableCell>
+                                <Select
+                                  value={currentRole || 'none'}
+                                  onValueChange={(value) => handleRoleChange(profile.id, value as 'admin' | 'moderator' | 'user' | 'none')}
+                                  disabled={isCurrentUser || isUpdating}
+                                >
+                                  <SelectTrigger className="w-32 h-8 text-xs">
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="none">Brak roli</SelectItem>
+                                    <SelectItem value="user">Użytkownik</SelectItem>
+                                    <SelectItem value="moderator">Moderator</SelectItem>
+                                    <SelectItem value="admin">Administrator</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </TableCell>
+                              <TableCell className="text-right">
+                                {currentRole && !isCurrentUser && (
+                                  <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                      <Button 
+                                        variant="ghost" 
+                                        size="icon"
+                                        className="h-8 w-8 text-destructive hover:text-destructive"
+                                        disabled={isUpdating}
+                                      >
+                                        <Trash2 className="h-4 w-4" />
+                                      </Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                      <AlertDialogHeader>
+                                        <AlertDialogTitle>Usunąć rolę?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                          Czy na pewno chcesz usunąć rolę użytkownika {profile.full_name}? 
+                                          Ta akcja odbierze mu wszystkie uprawnienia przypisane do tej roli.
+                                        </AlertDialogDescription>
+                                      </AlertDialogHeader>
+                                      <AlertDialogFooter>
+                                        <AlertDialogCancel>Anuluj</AlertDialogCancel>
+                                        <AlertDialogAction
+                                          onClick={() => handleRoleChange(profile.id, 'none')}
+                                        >
+                                          Usuń rolę
+                                        </AlertDialogAction>
+                                      </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                  </AlertDialog>
+                                )}
                               </TableCell>
                             </TableRow>
                           );

@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { useAdminRole } from "@/hooks/useAdminRole";
 import { 
   LogOut, 
   BookOpen, 
@@ -20,7 +21,8 @@ import {
   Menu,
   X,
   Home,
-  FileText
+  FileText,
+  Settings
 } from "lucide-react";
 import { User } from "@supabase/supabase-js";
 import { StreakCounter } from "@/components/dashboard/StreakCounter";
@@ -64,6 +66,7 @@ export default function Dashboard() {
   const [achievements, setAchievements] = useState<any[]>([]);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { isAdmin } = useAdminRole();
 
   useEffect(() => {
     // Check authentication
@@ -329,6 +332,15 @@ export default function Dashboard() {
                 <HelpCircle className="mr-2 h-4 w-4" />
                 <span>Pomoc</span>
               </DropdownMenuItem>
+              {isAdmin && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => navigate("/sys-m3tr1cs-7x9k2")} className="cursor-pointer">
+                    <Settings className="mr-2 h-4 w-4" />
+                    <span>Ustawienia systemu</span>
+                  </DropdownMenuItem>
+                </>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-destructive">
                 <LogOut className="mr-2 h-4 w-4" />
