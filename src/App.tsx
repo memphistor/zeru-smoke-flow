@@ -6,7 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
-import Admin from "./pages/Admin";
+import SystemMetrics from "./pages/SystemMetrics";
 import CourseModule from "./pages/CourseModule";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
@@ -30,7 +30,7 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/admin" element={<Admin />} />
+          <Route path="/sys-m3tr1cs-7x9k2" element={<SystemMetrics />} />
           <Route path="/course/module/:moduleNumber" element={<CourseModule />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
