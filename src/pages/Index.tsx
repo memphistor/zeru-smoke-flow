@@ -118,10 +118,28 @@ const Index = () => {
         </div>
       </section>
 
-      <section className="py-12 md:py-24 bg-secondary reveal-section">
-        <p className="text-center text-xs md:text-sm font-semibold text-muted-foreground mb-6 md:mb-12 uppercase tracking-wider px-4">Metoda oparta na badaniach polecanych przez:</p>
-        <div className="container mx-auto px-4 md:px-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 md:gap-8 items-center justify-items-center max-w-5xl">
-          {['Psychology Today','Forbes','Men\'s Health','WebMD','Onet','Newsweek'].map(b=><div key={b} className="text-gray-400 hover:text-foreground transition-colors font-bold text-sm md:text-lg opacity-50 hover:opacity-100">{b}</div>)}
+      <section className="py-16 md:py-28 bg-secondary reveal-section">
+        <div className="container mx-auto px-4 md:px-6 max-w-6xl">
+          <p className="text-center text-xs md:text-sm font-semibold text-primary mb-3 md:mb-4 uppercase tracking-wider">Rozpoznajesz się?</p>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-center mb-10 md:mb-16 tracking-tight">ZeroDymu jest dla Ciebie, jeśli...</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+            {[
+              { emoji: "😤", text: "Próbowałeś rzucić wiele razy, ale zawsze wracasz do nałogu" },
+              { emoji: "💪", text: "Jesteś zmęczony poleganiem na 'silnej woli', która zawsze się kończy" },
+              { emoji: "💸", text: "Wydajesz fortunę na papierosy i wiesz, że to bez sensu" },
+              { emoji: "😰", text: "Boisz się o swoje zdrowie, ale nie wiesz jak zacząć" },
+              { emoji: "🔄", text: "Wypróbowałeś plastry, gumy, e-papierosy – nic nie działa na stałe" },
+              { emoji: "🎯", text: "Szukasz systemu, a nie kolejnego 'cudownego rozwiązania'" }
+            ].map(({ emoji, text }) => (
+              <div key={text} className="card-reveal flex items-start gap-3 md:gap-4 p-4 md:p-6 bg-background rounded-xl border hover:border-primary hover:shadow-premium-lg transition-all group">
+                <span className="text-2xl md:text-3xl flex-shrink-0 group-hover:scale-110 transition-transform">{emoji}</span>
+                <p className="text-sm md:text-base font-medium text-foreground">{text}</p>
+              </div>
+            ))}
+          </div>
+          <p className="text-center text-base md:text-lg text-muted-foreground mt-8 md:mt-12 max-w-2xl mx-auto">
+            Jeśli zaznaczyłeś choćby jeden punkt – <span className="font-bold text-foreground">jesteś we właściwym miejscu.</span>
+          </p>
         </div>
       </section>
 
