@@ -8,6 +8,43 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// Simple in-memory rate limiting
+const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
+const RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 minute
+const MAX_REQUESTS_PER_WINDOW = 10;
+
+function isRateLimited(identifier: string): boolean {
+  const now = Date.now();
+  const record = rateLimitMap.get(identifier);
+  
+  if (!record || now > record.resetTime) {
+    rateLimitMap.set(identifier, { count: 1, resetTime: now + RATE_LIMIT_WINDOW_MS });
+    return false;
+  }
+  
+  if (record.count >= MAX_REQUESTS_PER_WINDOW) {
+    return true;
+  }
+  
+  record.count++;
+  return false;
+}
+
+function getClientIdentifier(req: Request): string {
+  const forwardedFor = req.headers.get("x-forwarded-for");
+  const realIp = req.headers.get("x-real-ip");
+  const userAgent = req.headers.get("user-agent") || "unknown";
+  
+  return forwardedFor?.split(",")[0]?.trim() || realIp || `ua-${userAgent.slice(0, 50)}`;
+}
+
+// Validate Stripe session ID format
+function isValidSessionId(sessionId: string): boolean {
+  // Stripe checkout session IDs start with 'cs_' and are 66 characters
+  const sessionIdRegex = /^cs_(test_|live_)?[a-zA-Z0-9]{20,100}$/;
+  return sessionIdRegex.test(sessionId);
+}
+
 async function sendConfirmationEmail(email: string, productName: string, amount: number) {
   const resendApiKey = Deno.env.get("RESEND_API_KEY");
   if (!resendApiKey) {
@@ -113,27 +150,82 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // Only allow POST requests
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "Method not allowed" }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 405,
+    });
+  }
+
+  const clientId = getClientIdentifier(req);
+  
+  // Check rate limit
+  if (isRateLimited(clientId)) {
+    console.log("[VERIFY-PAYMENT] Rate limit exceeded for:", clientId);
+    return new Response(JSON.stringify({ error: "Too many requests. Please try again later." }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 429,
+    });
+  }
+
   try {
     console.log("[VERIFY-PAYMENT] Function started");
 
-    const { session_id } = await req.json();
-    
-    if (!session_id) {
-      throw new Error("Session ID is required");
+    let body;
+    try {
+      body = await req.json();
+    } catch {
+      return new Response(JSON.stringify({ error: "Invalid request body" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 400,
+      });
     }
 
-    console.log("[VERIFY-PAYMENT] Verifying session:", session_id);
+    const { session_id } = body;
+    
+    // Validate session_id
+    if (!session_id || typeof session_id !== "string") {
+      return new Response(JSON.stringify({ error: "Session ID is required" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 400,
+      });
+    }
+
+    // Validate session_id format
+    if (!isValidSessionId(session_id)) {
+      console.log("[VERIFY-PAYMENT] Invalid session ID format:", session_id.slice(0, 20));
+      return new Response(JSON.stringify({ error: "Invalid session ID format" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 400,
+      });
+    }
+
+    console.log("[VERIFY-PAYMENT] Verifying session:", session_id.slice(0, 20) + "...");
+
+    const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
+    if (!stripeKey) {
+      throw new Error("Payment configuration error");
+    }
 
     // Initialize Stripe
-    const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
+    const stripe = new Stripe(stripeKey, {
       apiVersion: "2025-08-27.basil",
     });
 
     // Retrieve the checkout session from Stripe
-    const session = await stripe.checkout.sessions.retrieve(session_id);
+    let session;
+    try {
+      session = await stripe.checkout.sessions.retrieve(session_id);
+    } catch (stripeError) {
+      console.error("[VERIFY-PAYMENT] Stripe error:", stripeError);
+      return new Response(JSON.stringify({ error: "Invalid or expired session" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 400,
+      });
+    }
     
     console.log("[VERIFY-PAYMENT] Session status:", session.payment_status);
-    console.log("[VERIFY-PAYMENT] Customer email:", session.customer_details?.email);
 
     if (session.payment_status !== "paid") {
       console.log("[VERIFY-PAYMENT] Payment not completed");
@@ -162,17 +254,17 @@ serve(async (req) => {
 
     // If no user_id in metadata, try to find user by email
     if (!userId && customerEmail) {
-      console.log("[VERIFY-PAYMENT] Looking up user by email:", customerEmail);
+      console.log("[VERIFY-PAYMENT] Looking up user by email");
       
       const { data: users } = await supabaseClient.auth.admin.listUsers();
       const existingUser = users?.users?.find(u => u.email === customerEmail);
       
       if (existingUser) {
         userId = existingUser.id;
-        console.log("[VERIFY-PAYMENT] Found existing user:", userId);
+        console.log("[VERIFY-PAYMENT] Found existing user");
       } else {
         // Create new user account for guest checkout
-        console.log("[VERIFY-PAYMENT] Creating new user for:", customerEmail);
+        console.log("[VERIFY-PAYMENT] Creating new user");
         
         const tempPassword = crypto.randomUUID();
         const { data: newUser, error: createError } = await supabaseClient.auth.admin.createUser({
@@ -183,11 +275,11 @@ serve(async (req) => {
 
         if (createError) {
           console.error("[VERIFY-PAYMENT] Error creating user:", createError);
-          throw new Error(`Failed to create user: ${createError.message}`);
+          throw new Error("Failed to create user account");
         }
 
         userId = newUser.user?.id;
-        console.log("[VERIFY-PAYMENT] Created new user:", userId);
+        console.log("[VERIFY-PAYMENT] Created new user");
 
         // Send password reset email so user can set their password
         const { error: resetError } = await supabaseClient.auth.admin.generateLink({
@@ -213,7 +305,7 @@ serve(async (req) => {
       .maybeSingle();
 
     if (existingPurchase) {
-      console.log("[VERIFY-PAYMENT] Purchase already exists:", existingPurchase.id);
+      console.log("[VERIFY-PAYMENT] Purchase already exists");
       return new Response(JSON.stringify({ 
         verified: true,
         already_exists: true,
@@ -244,10 +336,10 @@ serve(async (req) => {
 
     if (insertError) {
       console.error("[VERIFY-PAYMENT] Error inserting purchase:", insertError);
-      throw new Error(`Failed to save purchase: ${insertError.message}`);
+      throw new Error("Failed to save purchase");
     }
 
-    console.log("[VERIFY-PAYMENT] Purchase saved:", purchase.id);
+    console.log("[VERIFY-PAYMENT] Purchase saved");
 
     // Send confirmation email
     if (customerEmail) {
@@ -268,7 +360,9 @@ serve(async (req) => {
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error("[VERIFY-PAYMENT] Error:", errorMessage);
-    return new Response(JSON.stringify({ error: errorMessage }), {
+    
+    // Don't expose internal error details
+    return new Response(JSON.stringify({ error: "Payment verification failed" }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 500,
     });
