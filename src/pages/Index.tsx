@@ -4,12 +4,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ZapOff, RefreshCw, AlertTriangle, TrendingUp, Compass, Workflow, Check, X, Play, ShieldCheck, Instagram, Facebook, User, Menu, X as CloseIcon } from "lucide-react";
+import { ZapOff, RefreshCw, AlertTriangle, TrendingUp, Compass, Workflow, Check, X, Play, ShieldCheck, Instagram, Facebook, User, Menu, X as CloseIcon, ArrowRight, Frown, Smile } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import ExitIntentPopup from "@/components/ExitIntentPopup";
+import CountdownTimer from "@/components/CountdownTimer";
+import StickyMobileCTA from "@/components/StickyMobileCTA";
+import TrustBadges from "@/components/TrustBadges";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -148,6 +151,109 @@ const Index = () => {
         </div>
       </section>
 
+      {/* How It Works Section */}
+      <section className="py-16 md:py-28 reveal-section">
+        <div className="container mx-auto px-4 md:px-6 max-w-6xl">
+          <p className="text-center text-xs md:text-sm font-semibold text-primary mb-3 md:mb-4 uppercase tracking-wider">Prosty proces</p>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-center mb-4 md:mb-6 tracking-tight">Jak to działa?</h2>
+          <p className="text-center text-base md:text-lg text-muted-foreground mb-10 md:mb-16 max-w-2xl mx-auto">Cztery proste kroki do życia bez dymu. Bez dramatu, bez walki.</p>
+          
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+            {[
+              { step: "1", title: "Kup kurs", desc: "Jednorazowa płatność 97 zł. Natychmiastowy dostęp do wszystkich materiałów.", icon: "💳" },
+              { step: "2", title: "Zacznij od modułu 1", desc: "Poświęć 10-15 minut dziennie. Każdy moduł to konkretne narzędzia i ćwiczenia.", icon: "📚" },
+              { step: "3", title: "Stosuj system", desc: "Wdrażaj metodę małych kroków. Twój mózg nawet nie zauważy zmiany.", icon: "⚙️" },
+              { step: "4", title: "Ciesz się wolnością", desc: "Po 60-90 dniach jesteś niepalącym. To nie jest walka – to nowy ty.", icon: "🎉" }
+            ].map(({ step, title, desc, icon }) => (
+              <div key={step} className="card-reveal relative">
+                <div className="bg-card border rounded-xl p-6 md:p-8 h-full hover:border-primary hover:shadow-premium-lg transition-all group">
+                  <div className="flex items-center gap-3 mb-4">
+                    <span className="text-3xl md:text-4xl">{icon}</span>
+                    <span className="text-xs font-bold text-primary uppercase tracking-wider">Krok {step}</span>
+                  </div>
+                  <h3 className="text-lg md:text-xl font-bold mb-2 md:mb-3">{title}</h3>
+                  <p className="text-sm md:text-base text-muted-foreground">{desc}</p>
+                </div>
+                {parseInt(step) < 4 && (
+                  <ArrowRight className="hidden lg:block absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 text-primary z-10" />
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Before vs After Section */}
+      <section className="py-16 md:py-28 bg-secondary reveal-section">
+        <div className="container mx-auto px-4 md:px-6 max-w-6xl">
+          <p className="text-center text-xs md:text-sm font-semibold text-primary mb-3 md:mb-4 uppercase tracking-wider">Transformacja</p>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-center mb-10 md:mb-16 tracking-tight">Przed vs Po</h2>
+          
+          <div className="grid md:grid-cols-2 gap-6 md:gap-8">
+            {/* Before */}
+            <div className="card-reveal bg-background rounded-xl md:rounded-2xl p-6 md:p-10 border-2 border-destructive/20 relative overflow-hidden">
+              <div className="absolute top-4 right-4 md:top-6 md:right-6 bg-destructive/10 text-destructive text-xs font-bold px-3 py-1 rounded-full uppercase">Przed</div>
+              <div className="flex items-center gap-3 md:gap-4 mb-6 md:mb-8">
+                <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-destructive/10 flex items-center justify-center">
+                  <Frown className="w-6 h-6 md:w-8 md:h-8 text-destructive" />
+                </div>
+                <h3 className="text-xl md:text-2xl font-bold text-destructive">Życie z nałogiem</h3>
+              </div>
+              <ul className="space-y-3 md:space-y-4">
+                {[
+                  "Ciągły kaszel i duszność",
+                  "450+ zł miesięcznie w dymie",
+                  "Smród papierosów w ubraniach",
+                  "Strach o zdrowie i przyszłość",
+                  "Uzależnienie od 'przerw na papierosa'",
+                  "Wstyd przed rodziną i dziećmi"
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-3">
+                    <X className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
+                    <span className="text-sm md:text-base text-muted-foreground">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* After */}
+            <div className="card-reveal bg-background rounded-xl md:rounded-2xl p-6 md:p-10 border-2 border-primary/30 relative overflow-hidden">
+              <div className="absolute top-4 right-4 md:top-6 md:right-6 bg-primary/10 text-primary text-xs font-bold px-3 py-1 rounded-full uppercase">Po</div>
+              <div className="flex items-center gap-3 md:gap-4 mb-6 md:mb-8">
+                <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-primary/10 flex items-center justify-center">
+                  <Smile className="w-6 h-6 md:w-8 md:h-8 text-primary" />
+                </div>
+                <h3 className="text-xl md:text-2xl font-bold text-primary">Życie bez dymu</h3>
+              </div>
+              <ul className="space-y-3 md:space-y-4">
+                {[
+                  "Pełne płuca i nieograniczona energia",
+                  "5 400+ zł oszczędności rocznie",
+                  "Świeży oddech i czyste ubrania",
+                  "Spokój ducha i pewność siebie",
+                  "Wolność od nałogu 24/7",
+                  "Duma i szacunek najbliższych"
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-3">
+                    <Check className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                    <span className="text-sm md:text-base text-foreground font-medium">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-8 md:mt-12 text-center">
+            <p className="text-base md:text-lg text-muted-foreground mb-4">
+              <span className="font-bold text-foreground">Która wersja siebie</span> chcesz być za 90 dni?
+            </p>
+            <Button onClick={()=>scrollTo("purchase")} size="lg" className="h-12 md:h-14 px-6 md:px-10 font-bold shadow-premium-lg text-sm md:text-base">
+              Wybieram wolność
+            </Button>
+          </div>
+        </div>
+      </section>
+
       <section className="py-16 md:py-32 reveal-section"><div className="container mx-auto px-4 md:px-6 max-w-7xl"><h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-center mb-10 md:mb-20 tracking-tight">Liczby nie kłamią.</h2><div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8 lg:gap-12">{[{I:TrendingUp,n:"12 847",d:"Osób uwolnionych od dymu"},{I:ShieldCheck,n:"94%",d:"Wskaźnik sukcesu po 6 miesiącach"},{I:TrendingUp,n:"€4 380",d:"Średnia oszczędność rocznie"},{I:Compass,n:"30 dni",d:"Do pierwszych widocznych efektów"}].map(({I,n,d})=><Card key={d} className="card-reveal p-4 sm:p-6 md:p-10 text-center bg-card hover:border-primary hover:shadow-premium-lg transition-all group"><I className="w-8 h-8 md:w-12 md:h-12 text-primary mx-auto mb-3 md:mb-6 group-hover:scale-110 transition-transform"/><div className="text-2xl sm:text-3xl md:text-5xl font-black mb-1 md:mb-3">{n}</div><p className="text-muted-foreground text-xs sm:text-sm md:text-lg">{d}</p></Card>)}</div></div></section>
 
       <section className="py-16 md:py-32 bg-secondary reveal-section"><div className="container mx-auto px-4 md:px-6 max-w-6xl"><h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-center mb-4 md:mb-8 tracking-tight">Ile kosztuje Cię palenie?</h2><p className="text-center text-base md:text-xl text-muted-foreground mb-10 md:mb-20 max-w-3xl mx-auto px-2">Nie tylko pieniądze. To inwestycja w Twoje zdrowie i przyszłość.</p><div className="grid md:grid-cols-2 gap-6 md:gap-12"><Card className="card-reveal p-6 md:p-12 bg-background"><h3 className="text-xl md:text-3xl font-bold mb-4 md:mb-8">Koszt finansowy</h3><div className="space-y-4 md:space-y-6">{[["1 miesiąc","365 zł","Paczka dziennie"],["1 rok","4 380 zł","52 kartony"],["5 lat","21 900 zł","Nowy samochód"],["10 lat","43 800 zł","Wkład własny na mieszkanie"]].map(([t,c,d])=><div key={t} className="flex items-center justify-between border-b pb-3 md:pb-4"><div><div className="font-bold text-sm md:text-lg">{t}</div><div className="text-xs md:text-sm text-muted-foreground">{d}</div></div><div className="text-lg md:text-2xl font-black text-primary">{c}</div></div>)}</div></Card><Card className="card-reveal p-6 md:p-12 bg-background"><h3 className="text-xl md:text-3xl font-bold mb-4 md:mb-8">Koszt zdrowotny</h3><div className="space-y-4 md:space-y-6">{[["Ryzyko raka płuc","20x wyższe","U palaczy vs. niepalących"],["Choroby serca","+50%","Zwiększone ryzyko zawału"],["Średnia długość życia","-10 lat","Statystyczna strata"],["Jakość życia","Drastyczny spadek","Duszność, zmęczenie, choroby"]].map(([t,c,d])=><div key={t} className="border-b pb-3 md:pb-4"><div className="font-bold text-sm md:text-lg mb-1 md:mb-2">{t}</div><div className="text-lg md:text-2xl font-black text-primary mb-1 md:mb-2">{c}</div><div className="text-xs md:text-sm text-muted-foreground">{d}</div></div>)}</div></Card></div><div className="mt-10 md:mt-16 text-center"><p className="text-lg md:text-2xl font-bold mb-4 md:mb-6">ZeroDymu kosztuje mniej niż <span className="text-primary">3 paczki papierosów</span>.</p><p className="text-base md:text-xl text-muted-foreground">Inwestycja, która zwróci się już w pierwszy tydzień.</p></div></div></section>
@@ -219,7 +325,7 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Urgency Section */}
+      {/* Urgency Section with Countdown */}
       <section className="py-12 md:py-20 bg-destructive/5 border-y-2 border-destructive/20 reveal-section">
         <div className="container mx-auto px-4 md:px-6 max-w-4xl text-center">
           <div className="inline-block px-4 py-2 bg-destructive/10 rounded-full mb-4 md:mb-6">
@@ -231,6 +337,13 @@ const Index = () => {
           <p className="text-base md:text-xl text-muted-foreground mb-6 md:mb-8 max-w-2xl mx-auto">
             Potem wracamy do standardowej ceny <span className="font-bold line-through">197 zł</span>. Oszczędź 100 zł i zacznij swoją transformację już dziś.
           </p>
+          
+          {/* Countdown Timer */}
+          <div className="mb-8 md:mb-10">
+            <p className="text-sm md:text-base text-muted-foreground mb-4">Promocja kończy się za:</p>
+            <CountdownTimer />
+          </div>
+          
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Button 
               onClick={()=>scrollTo("purchase")} 
@@ -242,6 +355,11 @@ const Index = () => {
             <p className="text-xs md:text-sm text-muted-foreground">
               Już <span className="font-bold text-foreground">847 osób</span> dołączyło w tym miesiącu
             </p>
+          </div>
+          
+          {/* Trust Badges */}
+          <div className="mt-6 md:mt-8">
+            <TrustBadges />
           </div>
         </div>
       </section>
@@ -279,10 +397,11 @@ const Index = () => {
                   >
                     {isLoading ? "Przygotowywanie płatności..." : "Kupuję i odzyskuję wolność (97 zł)"}
                   </Button>
-                  <div className="flex items-center justify-center gap-2 text-xs md:text-sm text-muted-foreground">
+                  <div className="flex items-center justify-center gap-2 text-xs md:text-sm text-muted-foreground mb-3">
                     <ShieldCheck className="w-4 h-4 md:w-5 md:h-5 text-primary"/>
                     <span>Bezpieczna płatność Stripe. 30-dniowa gwarancja zwrotu.</span>
                   </div>
+                  <TrustBadges className="mb-4" />
                   <p className="text-center text-xs md:text-sm text-muted-foreground">
                     Po kliknięciu zostaniesz przekierowany do bezpiecznego formularza płatności Stripe
                   </p>
@@ -295,6 +414,7 @@ const Index = () => {
 
       <footer className="py-10 md:py-16 border-t"><div className="container mx-auto px-4 md:px-6 flex flex-col md:flex-row items-center justify-between gap-4 md:gap-6"><div className="text-xs md:text-sm text-muted-foreground text-center md:text-left">© 2024 ZeroDymu. Wszystkie prawa zastrzeżone.</div><div className="flex gap-4 md:gap-6"><a href="#" className="text-xs md:text-sm text-muted-foreground hover:text-foreground transition-colors">Regulamin</a><a href="#" className="text-xs md:text-sm text-muted-foreground hover:text-foreground transition-colors">Polityka Prywatności</a></div><div className="flex gap-4"><Instagram className="w-4 h-4 md:w-5 md:h-5 text-muted-foreground hover:text-foreground cursor-pointer transition-colors"/><Facebook className="w-4 h-4 md:w-5 md:h-5 text-muted-foreground hover:text-foreground cursor-pointer transition-colors"/></div></div></footer>
 
+      <StickyMobileCTA onClick={handleCheckout} isLoading={isLoading} />
       <ExitIntentPopup onCheckout={handleCheckout} />
     </div>
   );
