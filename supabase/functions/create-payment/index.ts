@@ -7,10 +7,60 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// Simple in-memory rate limiting (resets on cold start)
+const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
+const RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 minute
+const MAX_REQUESTS_PER_WINDOW = 5;
+
+function isRateLimited(identifier: string): boolean {
+  const now = Date.now();
+  const record = rateLimitMap.get(identifier);
+  
+  if (!record || now > record.resetTime) {
+    rateLimitMap.set(identifier, { count: 1, resetTime: now + RATE_LIMIT_WINDOW_MS });
+    return false;
+  }
+  
+  if (record.count >= MAX_REQUESTS_PER_WINDOW) {
+    return true;
+  }
+  
+  record.count++;
+  return false;
+}
+
+function getClientIdentifier(req: Request): string {
+  // Use forwarded IP or fallback to a hash of headers
+  const forwardedFor = req.headers.get("x-forwarded-for");
+  const realIp = req.headers.get("x-real-ip");
+  const userAgent = req.headers.get("user-agent") || "unknown";
+  
+  return forwardedFor?.split(",")[0]?.trim() || realIp || `ua-${userAgent.slice(0, 50)}`;
+}
+
 serve(async (req) => {
   // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
+  }
+
+  // Only allow POST requests
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "Method not allowed" }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 405,
+    });
+  }
+
+  const clientId = getClientIdentifier(req);
+  
+  // Check rate limit
+  if (isRateLimited(clientId)) {
+    console.log("[CREATE-PAYMENT] Rate limit exceeded for:", clientId);
+    return new Response(JSON.stringify({ error: "Too many requests. Please try again later." }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 429,
+    });
   }
 
   const supabaseClient = createClient(
@@ -21,8 +71,13 @@ serve(async (req) => {
   try {
     console.log("[CREATE-PAYMENT] Function started");
 
+    const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
+    if (!stripeKey) {
+      throw new Error("Stripe configuration error");
+    }
+
     // Initialize Stripe
-    const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
+    const stripe = new Stripe(stripeKey, {
       apiVersion: "2025-08-27.basil",
     });
 
@@ -33,22 +88,32 @@ serve(async (req) => {
     const authHeader = req.headers.get("Authorization");
     if (authHeader) {
       const token = authHeader.replace("Bearer ", "");
-      const { data } = await supabaseClient.auth.getUser(token);
-      user = data.user;
       
-      if (user?.email) {
-        console.log("[CREATE-PAYMENT] Authenticated user:", user.email);
+      // Validate token format (basic check)
+      if (token && token.length > 20) {
+        const { data } = await supabaseClient.auth.getUser(token);
+        user = data.user;
         
-        // Check if a Stripe customer record exists for this user
-        const customers = await stripe.customers.list({ email: user.email, limit: 1 });
-        
-        if (customers.data.length > 0) {
-          customerId = customers.data[0].id;
-          console.log("[CREATE-PAYMENT] Existing customer found:", customerId);
+        if (user?.email) {
+          console.log("[CREATE-PAYMENT] Authenticated user:", user.email);
+          
+          // Check if a Stripe customer record exists for this user
+          const customers = await stripe.customers.list({ email: user.email, limit: 1 });
+          
+          if (customers.data.length > 0) {
+            customerId = customers.data[0].id;
+            console.log("[CREATE-PAYMENT] Existing customer found:", customerId);
+          }
         }
       }
     } else {
       console.log("[CREATE-PAYMENT] Guest checkout - no authentication");
+    }
+
+    // Validate origin header
+    const origin = req.headers.get("origin");
+    if (!origin) {
+      throw new Error("Invalid request origin");
     }
 
     // Create a one-time payment session
@@ -62,8 +127,8 @@ serve(async (req) => {
         },
       ],
       mode: "payment",
-      success_url: `${req.headers.get("origin")}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${req.headers.get("origin")}`,
+      success_url: `${origin}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}`,
     };
 
     // If authenticated user, pre-fill email
@@ -89,7 +154,13 @@ serve(async (req) => {
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error("[CREATE-PAYMENT] Error:", errorMessage);
-    return new Response(JSON.stringify({ error: errorMessage }), {
+    
+    // Don't expose internal error details to client
+    const safeMessage = errorMessage.includes("Stripe") 
+      ? "Payment service temporarily unavailable" 
+      : errorMessage;
+    
+    return new Response(JSON.stringify({ error: safeMessage }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 500,
     });
