@@ -81,26 +81,51 @@ All colors MUST be HSL.
 @layer base {
   * {
     @apply border-border;
+    /* Box sizing for all elements */
+    box-sizing: border-box;
   }
 
   html {
-    /* Prevent text size adjustment on orientation change */
+    /* Prevent text size adjustment on orientation change - Safari/Chrome */
     -webkit-text-size-adjust: 100%;
+    -moz-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    /* Smooth scrolling */
+    /* Smooth scrolling - with webkit prefix for Safari */
     scroll-behavior: smooth;
-    /* Prevent pull-to-refresh on mobile */
+    -webkit-overflow-scrolling: touch;
+    /* Prevent pull-to-refresh on mobile Chrome/Safari */
     overscroll-behavior: none;
+    overscroll-behavior-y: none;
+    /* Fix for Safari 100vh issue */
+    height: -webkit-fill-available;
+    /* Font smoothing for Safari/Chrome */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
     @apply bg-background text-foreground font-inter antialiased;
     /* Prevent horizontal scroll */
     overflow-x: hidden;
-    /* Improve touch scrolling */
+    /* Min height fix for Safari mobile */
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    /* Improve touch scrolling - Safari */
     -webkit-overflow-scrolling: touch;
-    /* Safe area padding for notched devices */
+    /* Safe area padding for notched devices (iPhone X+) */
     padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: constant(safe-area-inset-bottom); /* iOS 11.0-11.2 */
+    /* Prevent content shift on scroll */
+    overflow-y: scroll;
+    /* Fix for Safari flex issues */
+    display: flex;
+    flex-direction: column;
+  }
+
+  #root {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
   }
   
   h1, h2, h3, h4, h5, h6 {
@@ -108,6 +133,8 @@ All colors MUST be HSL.
     /* Prevent text overflow on small screens */
     overflow-wrap: break-word;
     word-wrap: break-word;
+    word-break: break-word;
+    -webkit-hyphens: auto;
     hyphens: auto;
   }
 
@@ -116,34 +143,88 @@ All colors MUST be HSL.
     min-height: 44px;
   }
 
-  /* Prevent zoom on input focus (iOS) */
+  /* Prevent zoom on input focus (iOS Safari) - 16px minimum */
   input, textarea, select {
     font-size: 16px !important;
+    /* Fix for Safari autofill styling */
+    -webkit-appearance: none;
+    appearance: none;
+    border-radius: 0;
   }
 
-  /* Optimize tap highlight */
-  a, button {
+  /* Reset border-radius for inputs in Safari */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="tel"],
+  input[type="number"],
+  input[type="search"],
+  textarea {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+  }
+
+  /* Optimize tap highlight - Chrome/Safari mobile */
+  a, button, [role="button"], input, textarea, select {
     -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
   }
 
   /* Improve image rendering */
   img {
     max-width: 100%;
     height: auto;
+    /* Prevent image dragging on mobile */
+    -webkit-user-drag: none;
+    user-select: none;
+    /* Fix for Safari lazy loading */
+    content-visibility: auto;
+  }
+
+  /* Fix for Safari sticky positioning */
+  .sticky {
+    position: -webkit-sticky;
+    position: sticky;
+  }
+
+  /* Fix for Safari backdrop-filter */
+  .backdrop-blur-lg,
+  .backdrop-blur-xl {
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+  }
+
+  /* Fix for Safari flexbox gaps */
+  .flex {
+    display: -webkit-flex;
+    display: flex;
+  }
+
+  .grid {
+    display: -ms-grid;
+    display: grid;
   }
 }
 
-/* Safe area utilities */
+/* Safe area utilities for iPhone notch/home indicator */
 @layer utilities {
   .safe-area-inset-bottom {
     padding-bottom: env(safe-area-inset-bottom, 0);
+    padding-bottom: constant(safe-area-inset-bottom, 0);
   }
   
   .safe-area-bottom {
     bottom: env(safe-area-inset-bottom, 0);
+    bottom: constant(safe-area-inset-bottom, 0);
   }
 
-  /* Hide scrollbar but keep functionality */
+  .safe-area-inset-top {
+    padding-top: env(safe-area-inset-top, 0);
+    padding-top: constant(safe-area-inset-top, 0);
+  }
+
+  /* Hide scrollbar but keep functionality - Chrome/Safari/Firefox */
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;
@@ -153,8 +234,108 @@ All colors MUST be HSL.
     display: none;
   }
 
-  /* Text balance for headings */
+  /* Text balance for headings - with fallback */
   .text-balance {
     text-wrap: balance;
+    -webkit-text-wrap: balance;
+  }
+
+  /* GPU acceleration for smooth animations */
+  .gpu-accelerated {
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    -webkit-perspective: 1000px;
+    perspective: 1000px;
+  }
+
+  /* Fix for Safari transforms */
+  .transform {
+    -webkit-transform: var(--tw-transform);
+    transform: var(--tw-transform);
+  }
+
+  /* Smooth transitions with hardware acceleration */
+  .transition-smooth {
+    -webkit-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+  }
+
+  /* Active state for touch devices */
+  .touch-active:active {
+    -webkit-transform: scale(0.98);
+    transform: scale(0.98);
+  }
+
+  /* Fix for Chrome/Safari gradient rendering */
+  .bg-gradient-subtle {
+    background-image: var(--gradient-subtle);
+    -webkit-background-size: 200% 200%;
+    background-size: 200% 200%;
+  }
+}
+
+/* Safari-specific fixes */
+@supports (-webkit-touch-callout: none) {
+  /* iOS Safari specific styles */
+  body {
+    /* Fix for 100vh on iOS Safari */
+    min-height: -webkit-fill-available;
+  }
+
+  /* Fix for position fixed on iOS Safari */
+  .fixed {
+    position: fixed;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+  }
+
+  /* Fix for smooth scroll on iOS Safari */
+  html {
+    scroll-behavior: auto;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+/* Chrome mobile specific fixes */
+@media screen and (-webkit-min-device-pixel-ratio: 0) and (min-resolution: 0.001dpcm) {
+  /* Chrome-specific styles */
+  .backdrop-blur-lg {
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+  }
+}
+
+/* High DPI displays (Retina) */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  img {
+    image-rendering: -webkit-optimize-contrast;
+  }
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print styles */
+@media print {
+  .no-print {
+    display: none !important;
   }
 }
