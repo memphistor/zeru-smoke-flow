@@ -70,10 +70,10 @@ const Index = () => {
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pb-20 lg:pb-0">
       <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-lg">
-        <div className="container mx-auto px-4 md:px-6 py-2 md:py-3 flex items-center justify-between">
-          <div className="text-xl md:text-2xl font-bold">ZeroDymu</div>
+        <div className="container mx-auto px-3 xs:px-4 md:px-6 py-2 md:py-3 flex items-center justify-between">
+          <div className="text-lg xs:text-xl md:text-2xl font-bold">ZeroDymu</div>
           <nav className="hidden lg:flex items-center gap-4 xl:gap-6">
             {[['method','Metoda'],['modules','Moduły'],['testimonials','Opinie'],['faq','FAQ']].map(([id,name])=><button key={id} onClick={()=>scrollTo(id)} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">{name}</button>)}
             <button onClick={()=>navigate("/blog")} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Blog</button>
@@ -86,14 +86,14 @@ const Index = () => {
               🔥 Kup teraz - 97 zł
             </Button>
           </nav>
-          <div className="flex lg:hidden items-center gap-2">
-            <Button onClick={()=>scrollTo("purchase")} size="sm" className="bg-primary hover:bg-primary/90 text-xs px-3 h-8 shadow-md">
-              🔥 Kup teraz
+          <div className="flex lg:hidden items-center gap-1.5 xs:gap-2">
+            <Button onClick={()=>scrollTo("purchase")} size="sm" className="bg-primary hover:bg-primary/90 text-[11px] xs:text-xs px-2.5 xs:px-3 h-8 shadow-md active:scale-[0.98] transition-transform">
+              🔥 Kup
             </Button>
-            <Button onClick={()=>navigate("/dashboard")} variant="ghost" size="sm" className="p-2">
+            <Button onClick={()=>navigate("/dashboard")} variant="ghost" size="sm" className="p-2 h-10 w-10">
               <User className="h-5 w-5" />
             </Button>
-            <Button onClick={()=>setMobileMenuOpen(!mobileMenuOpen)} variant="ghost" size="sm" className="p-2">
+            <Button onClick={()=>setMobileMenuOpen(!mobileMenuOpen)} variant="ghost" size="sm" className="p-2 h-10 w-10">
               {mobileMenuOpen ? <CloseIcon className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </Button>
           </div>
@@ -119,16 +119,16 @@ const Index = () => {
         )}
       </header>
 
-      <section className="relative min-h-[80vh] md:min-h-[90vh] flex items-center justify-center overflow-hidden">
+      <section className="relative min-h-[85vh] xs:min-h-[80vh] md:min-h-[90vh] flex items-center justify-center overflow-hidden">
         <div ref={gradientRef} className="absolute inset-0 bg-gradient-subtle opacity-50" style={{backgroundSize:"200% 200%",backgroundPosition:"0% 50%"}}/>
-        <div className="container mx-auto px-4 md:px-6 text-center relative z-10 max-w-5xl py-12 md:py-20">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-8xl font-black mb-4 md:mb-8 tracking-tight leading-[0.95]">System, nie siła woli.</h1>
-          <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-muted-foreground mb-8 md:mb-12 max-w-3xl mx-auto font-medium px-2">Opanuj metodę kaizen i ikigai, by rzucić palenie metodą małych kroków. Bez wstrząsów, bez powrotu do nałogu.</p>
-          <Button onClick={()=>scrollTo("purchase")} size="lg" className="h-12 md:h-14 px-6 md:px-10 font-bold shadow-premium-lg text-sm md:text-base">Kup teraz za 97 zł</Button>
-          <div className="mt-12 md:mt-20 max-w-4xl mx-auto">
-            <div className="relative aspect-video bg-accent border rounded-xl md:rounded-2xl flex items-center justify-center group cursor-pointer hover:border-primary transition-all shadow-premium-lg">
+        <div className="container mx-auto px-4 md:px-6 text-center relative z-10 max-w-5xl py-10 xs:py-12 md:py-20">
+          <h1 className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl lg:text-8xl font-black mb-4 md:mb-8 tracking-tight leading-[0.95] text-balance">System, nie siła woli.</h1>
+          <p className="text-sm xs:text-base sm:text-lg md:text-xl lg:text-2xl text-muted-foreground mb-6 xs:mb-8 md:mb-12 max-w-3xl mx-auto font-medium px-1">Opanuj metodę kaizen i ikigai, by rzucić palenie metodą małych kroków. Bez wstrząsów, bez powrotu do nałogu.</p>
+          <Button onClick={()=>scrollTo("purchase")} size="lg" className="h-11 xs:h-12 md:h-14 px-5 xs:px-6 md:px-10 font-bold shadow-premium-lg text-sm md:text-base active:scale-[0.98] transition-transform">Kup teraz za 97 zł</Button>
+          <div className="mt-10 xs:mt-12 md:mt-20 max-w-4xl mx-auto">
+            <div className="relative aspect-video bg-accent border rounded-xl md:rounded-2xl flex items-center justify-center group cursor-pointer hover:border-primary transition-all shadow-premium-lg active:scale-[0.99]">
               <div className="absolute inset-0 bg-gradient-subtle rounded-xl md:rounded-2xl"/>
-              <div className="relative w-14 h-14 md:w-20 md:h-20 rounded-full bg-primary flex items-center justify-center group-hover:scale-110 transition-transform"><Play className="w-6 h-6 md:w-8 md:h-8 text-primary-foreground ml-1" fill="currentColor"/></div>
+              <div className="relative w-12 h-12 xs:w-14 xs:h-14 md:w-20 md:h-20 rounded-full bg-primary flex items-center justify-center group-hover:scale-110 transition-transform"><Play className="w-5 h-5 xs:w-6 xs:h-6 md:w-8 md:h-8 text-primary-foreground ml-0.5 md:ml-1" fill="currentColor"/></div>
             </div>
           </div>
         </div>
