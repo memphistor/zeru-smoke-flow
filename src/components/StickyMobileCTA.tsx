@@ -33,10 +33,15 @@ const StickyMobileCTA = ({ onClick, isLoading = false }: StickyMobileCTAProps) =
 
   return (
     <div 
-      className="fixed left-0 right-0 z-50 lg:hidden bg-background/98 backdrop-blur-xl border-t border-border shadow-[0_-4px_24px_rgba(0,0,0,0.12)]"
+      className="fixed left-0 right-0 z-50 lg:hidden bg-background/98 border-t border-border"
       style={{
         bottom: 0,
-        paddingBottom: `max(12px, env(safe-area-inset-bottom))`
+        paddingBottom: `max(12px, env(safe-area-inset-bottom, 12px))`,
+        WebkitBackdropFilter: 'blur(24px)',
+        backdropFilter: 'blur(24px)',
+        boxShadow: '0 -4px 24px rgba(0,0,0,0.12)',
+        WebkitTransform: 'translateZ(0)',
+        transform: 'translateZ(0)',
       }}
     >
       <div className="flex items-center justify-between gap-2 px-3 pt-3 sm:px-4 sm:gap-3">
