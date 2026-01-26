@@ -89,8 +89,24 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
               id="daily-goal"
               type="number"
               min="0"
-              value={dailyGoal}
-              onChange={(e) => setDailyGoal(parseInt(e.target.value) || 0)}
+              value={dailyGoal === 0 ? "" : dailyGoal}
+              placeholder="0"
+              onChange={(e) => {
+                const value = e.target.value;
+                if (value === "") {
+                  setDailyGoal(0);
+                } else {
+                  const parsed = parseInt(value, 10);
+                  if (!isNaN(parsed) && parsed >= 0) {
+                    setDailyGoal(parsed);
+                  }
+                }
+              }}
+              onBlur={(e) => {
+                if (e.target.value === "") {
+                  setDailyGoal(0);
+                }
+              }}
             />
           </div>
           <div className="space-y-2">
@@ -99,8 +115,24 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
               id="smoked-today"
               type="number"
               min="0"
-              value={cigarettesSmoked}
-              onChange={(e) => setCigarettesSmoked(parseInt(e.target.value) || 0)}
+              value={cigarettesSmoked === 0 ? "" : cigarettesSmoked}
+              placeholder="0"
+              onChange={(e) => {
+                const value = e.target.value;
+                if (value === "") {
+                  setCigarettesSmoked(0);
+                } else {
+                  const parsed = parseInt(value, 10);
+                  if (!isNaN(parsed) && parsed >= 0) {
+                    setCigarettesSmoked(parsed);
+                  }
+                }
+              }}
+              onBlur={(e) => {
+                if (e.target.value === "") {
+                  setCigarettesSmoked(0);
+                }
+              }}
             />
           </div>
           <Button onClick={handleSave} className="w-full">
