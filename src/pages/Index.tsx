@@ -1,9 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ZapOff, RefreshCw, AlertTriangle, TrendingUp, Compass, Workflow, Check, X, Play, ShieldCheck, Instagram, Facebook, User, Menu, X as CloseIcon, ArrowRight, Frown, Smile } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,10 +12,7 @@ import CountdownTimer from "@/components/CountdownTimer";
 import StickyMobileCTA from "@/components/StickyMobileCTA";
 import TrustBadges from "@/components/TrustBadges";
 
-gsap.registerPlugin(ScrollTrigger);
-
 const Index = () => {
-  const gradientRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
@@ -31,10 +26,13 @@ const Index = () => {
       const { data, error } = await supabase.functions.invoke("create-payment");
       
       if (error) throw error;
-      
-      if (data?.url) {
-        window.location.href = data.url;
+
+      if (!data?.url) {
+        throw new Error("Brak adresu płatności. Spróbuj ponownie.");
       }
+
+      // Use assign() to ensure navigation happens (better compatibility)
+      window.location.assign(data.url);
     } catch (error) {
       console.error("Payment error:", error);
       toast({
@@ -47,27 +45,7 @@ const Index = () => {
     }
   };
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      if (gradientRef.current) {
-        gsap.to(gradientRef.current, { backgroundPosition: "200% 50%", duration: 20, repeat: -1, ease: "none" });
-      }
-      document.querySelectorAll(".reveal-section").forEach((section) => {
-        gsap.fromTo(section, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", scrollTrigger: { trigger: section, start: "top 85%" } });
-      });
-      document.querySelectorAll(".card-reveal").forEach((card, i) => {
-        gsap.fromTo(card, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, delay: i * 0.1, ease: "power2.out", scrollTrigger: { trigger: card, start: "top 90%" } });
-      });
-    });
-    
-    // Cleanup on unmount to prevent memory leaks
-    return () => {
-      ctx.revert();
-      ScrollTrigger.getAll().forEach(trigger => trigger.kill());
-    };
-  }, []);
-
-  const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "auto" });
 
   return (
     <div className="min-h-screen bg-background pb-20 lg:pb-0">
@@ -82,13 +60,13 @@ const Index = () => {
               <User className="h-4 w-4" />
               Panel
             </Button>
-            <Button onClick={()=>scrollTo("purchase")} size="sm" className="bg-primary hover:bg-primary/90 shadow-md">
-              🔥 Kup teraz - 97 zł
+            <Button onClick={handleCheckout} disabled={isLoading} size="sm" className="bg-primary hover:bg-primary/90 shadow-md">
+              {isLoading ? "Ładowanie..." : "🔥 Kup teraz - 97 zł"}
             </Button>
           </nav>
           <div className="flex lg:hidden items-center gap-1.5 xs:gap-2">
-            <Button onClick={()=>scrollTo("purchase")} size="sm" className="bg-primary hover:bg-primary/90 text-[11px] xs:text-xs px-2.5 xs:px-3 h-8 shadow-md active:scale-[0.98] transition-transform">
-              🔥 Kup
+            <Button onClick={handleCheckout} disabled={isLoading} size="sm" className="bg-primary hover:bg-primary/90 text-[11px] xs:text-xs px-2.5 xs:px-3 h-8 shadow-md active:scale-[0.98] transition-transform">
+              {isLoading ? "..." : "🔥 Kup"}
             </Button>
             <Button onClick={()=>navigate("/dashboard")} variant="ghost" size="sm" className="p-2 h-10 w-10">
               <User className="h-5 w-5" />
@@ -113,18 +91,22 @@ const Index = () => {
               )}
               <button onClick={()=>{navigate("/blog");setMobileMenuOpen(false);}} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors py-2 text-left">Blog</button>
               <button onClick={()=>{navigate("/darmowy-ebook");setMobileMenuOpen(false);}} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors py-2 text-left">Darmowy ebook</button>
-              <Button onClick={()=>{scrollTo("purchase");setMobileMenuOpen(false);}} size="sm" className="w-full mt-2">🔥 Kup teraz - 97 zł</Button>
+               <Button onClick={()=>{handleCheckout();setMobileMenuOpen(false);}} disabled={isLoading} size="sm" className="w-full mt-2">
+                 {isLoading ? "Ładowanie..." : "🔥 Kup teraz - 97 zł"}
+               </Button>
             </nav>
           </div>
         )}
       </header>
 
       <section className="relative min-h-[85vh] xs:min-h-[80vh] md:min-h-[90vh] flex items-center justify-center overflow-hidden">
-        <div ref={gradientRef} className="absolute inset-0 bg-gradient-subtle opacity-50" style={{backgroundSize:"200% 200%",backgroundPosition:"0% 50%"}}/>
+        <div className="absolute inset-0 bg-gradient-subtle opacity-50" style={{backgroundSize:"200% 200%",backgroundPosition:"0% 50%"}}/>
         <div className="container mx-auto px-4 md:px-6 text-center relative z-10 max-w-5xl py-10 xs:py-12 md:py-20">
           <h1 className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl lg:text-8xl font-black mb-4 md:mb-8 tracking-tight leading-[0.95] text-balance">System, nie siła woli.</h1>
           <p className="text-sm xs:text-base sm:text-lg md:text-xl lg:text-2xl text-muted-foreground mb-6 xs:mb-8 md:mb-12 max-w-3xl mx-auto font-medium px-1">Opanuj metodę kaizen i ikigai, by rzucić palenie metodą małych kroków. Bez wstrząsów, bez powrotu do nałogu.</p>
-          <Button onClick={()=>scrollTo("purchase")} size="lg" className="h-11 xs:h-12 md:h-14 px-5 xs:px-6 md:px-10 font-bold shadow-premium-lg text-sm md:text-base active:scale-[0.98] transition-transform">Kup teraz za 97 zł</Button>
+          <Button onClick={handleCheckout} disabled={isLoading} size="lg" className="h-11 xs:h-12 md:h-14 px-5 xs:px-6 md:px-10 font-bold shadow-premium-lg text-sm md:text-base active:scale-[0.98] transition-transform">
+            {isLoading ? "Przygotowywanie płatności..." : "Kup teraz za 97 zł"}
+          </Button>
           <div className="mt-10 xs:mt-12 md:mt-20 max-w-4xl mx-auto">
             <div className="relative aspect-video bg-accent border rounded-xl md:rounded-2xl flex items-center justify-center group cursor-pointer hover:border-primary transition-all shadow-premium-lg active:scale-[0.99]">
               <div className="absolute inset-0 bg-gradient-subtle rounded-xl md:rounded-2xl"/>
