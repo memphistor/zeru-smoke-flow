@@ -230,13 +230,32 @@ export function MyCourses({ userId }: MyCourseProps) {
                   {course.description}
                 </p>
                 
-                <Button 
-                  variant="outline" 
-                  className="w-full"
-                  onClick={() => navigate("/")}
-                >
-                  Kup kurs
-                </Button>
+                <div className="flex flex-col gap-2">
+                  <Button 
+                    className="w-full"
+                    onClick={async () => {
+                      // Redirect directly to Stripe checkout
+                      try {
+                        const { data, error } = await supabase.functions.invoke("create-payment");
+                        if (error) throw error;
+                        if (data?.url) {
+                          window.open(data.url, "_blank");
+                        }
+                      } catch (error) {
+                        console.error("Payment error:", error);
+                      }
+                    }}
+                  >
+                    🔥 Kup kurs
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    className="w-full"
+                    onClick={() => navigate("/")}
+                  >
+                    Dowiedz się więcej
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           );
