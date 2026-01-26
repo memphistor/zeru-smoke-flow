@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Lock } from "lucide-react";
 
@@ -8,29 +7,7 @@ interface StickyMobileCTAProps {
 }
 
 const StickyMobileCTA = ({ onClick, isLoading = false }: StickyMobileCTAProps) => {
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    let ticking = false;
-    
-    const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          // Show after scrolling 400px (earlier on mobile)
-          setIsVisible(window.scrollY > 400);
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-
-    // Use passive listener for better scroll performance
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  if (!isVisible) return null;
-
+  // Always visible - no loading delay
   return (
     <div 
       className="fixed left-0 right-0 z-50 lg:hidden bg-background/98 border-t border-border"
