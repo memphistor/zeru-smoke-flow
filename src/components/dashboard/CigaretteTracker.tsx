@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Cigarette, TrendingDown, DollarSign, Heart } from "lucide-react";
+import { Cigarette, TrendingDown, DollarSign, Heart, PiggyBank } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
@@ -19,11 +19,49 @@ interface CigaretteTrackerProps {
 export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTrackerProps) => {
   const [cigarettesSmoked, setCigarettesSmoked] = useState(todayLog?.cigarettes_smoked || 0);
   const [dailyGoal, setDailyGoal] = useState(todayLog?.daily_goal || 20);
+  const [totalSavings, setTotalSavings] = useState(0);
+  const [totalCigarettesNotSmoked, setTotalCigarettesNotSmoked] = useState(0);
+  const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
-  const cigaretteCost = 0.5; // 0.5 PLN per cigarette (approximate)
+  const cigaretteCost = 1.1; // ~1.1 PLN per cigarette (22 PLN / 20)
+
+  useEffect(() => {
+    if (userId) {
+      calculateTotalSavings();
+    }
+  }, [userId]);
+
+  const calculateTotalSavings = async () => {
+    try {
+      // Get all cigarette logs for the user
+      const { data: logs, error } = await supabase
+        .from("cigarette_logs")
+        .select("cigarettes_smoked, daily_goal")
+        .eq("user_id", userId);
+
+      if (error) throw error;
+
+      if (logs && logs.length > 0) {
+        let totalNotSmoked = 0;
+        
+        logs.forEach(log => {
+          const goal = log.daily_goal || 20; // Default to 20 if no goal set
+          const notSmoked = Math.max(0, goal - log.cigarettes_smoked);
+          totalNotSmoked += notSmoked;
+        });
+
+        setTotalCigarettesNotSmoked(totalNotSmoked);
+        setTotalSavings(totalNotSmoked * cigaretteCost);
+      }
+    } catch (error) {
+      console.error("Error calculating savings:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const savingsToday = Math.max(0, dailyGoal - cigarettesSmoked) * cigaretteCost;
-  const savingsMonthly = savingsToday * 30;
 
   const handleSave = async () => {
     try {
@@ -47,6 +85,8 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
         description: "Twoje dzisiejsze dane zostały zaktualizowane.",
       });
       
+      // Recalculate totals
+      await calculateTotalSavings();
       onUpdate();
     } catch (error: any) {
       toast({
@@ -59,8 +99,8 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
 
   const getHealthMessage = () => {
     const reduction = dailyGoal - cigarettesSmoked;
-    if (reduction >= dailyGoal) {
-      return "Gratulacje! Dzisiaj nie zapaliłeś żadnego papierosa!";
+    if (cigarettesSmoked === 0) {
+      return "Gratulacje! Dzisiaj nie zapaliłeś żadnego papierosa! 🎉";
     } else if (reduction > 0) {
       return `Świetnie! Dzisiaj zapaliłeś ${reduction} papierosów mniej niż zwykle.`;
     } else if (reduction === 0) {
@@ -84,7 +124,7 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
       <CardContent className="space-y-6">
         <div className="grid gap-4">
           <div className="space-y-2">
-            <Label htmlFor="daily-goal">Twój cel dzienny (papierosów)</Label>
+            <Label htmlFor="daily-goal">Ile papierosów paliłeś dziennie przed kursem?</Label>
             <Input
               id="daily-goal"
               type="number"
@@ -141,6 +181,22 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
         </div>
 
         <div className="space-y-3 pt-4 border-t border-border/50">
+          {/* Total Savings - Primary */}
+          <div className="flex items-center justify-between p-4 bg-primary/10 rounded-lg border border-primary/20">
+            <div className="flex items-center gap-2">
+              <PiggyBank className="h-6 w-6 text-primary" />
+              <div>
+                <span className="text-sm font-semibold block">Oszczędności od początku</span>
+                <span className="text-xs text-muted-foreground">
+                  {totalCigarettesNotSmoked} papierosów mniej
+                </span>
+              </div>
+            </div>
+            <span className="text-xl md:text-2xl font-black text-primary">
+              {loading ? "..." : `${totalSavings.toFixed(0)} PLN`}
+            </span>
+          </div>
+
           <div className="flex items-center justify-between p-3 bg-secondary/20 rounded-lg">
             <div className="flex items-center gap-2">
               <TrendingDown className="h-5 w-5 text-green-500" />
@@ -161,19 +217,9 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
             </span>
           </div>
 
-          <div className="flex items-center justify-between p-3 bg-secondary/20 rounded-lg">
-            <div className="flex items-center gap-2">
-              <DollarSign className="h-5 w-5 text-primary" />
-              <span className="text-sm font-medium">Oszczędności miesięczne (est.)</span>
-            </div>
-            <span className="text-lg font-bold">
-              {savingsMonthly.toFixed(2)} PLN
-            </span>
-          </div>
-
-          <div className="p-4 bg-primary/10 rounded-lg border border-primary/20">
+          <div className="p-4 bg-secondary/20 rounded-lg border border-border/50">
             <div className="flex items-start gap-3">
-              <Heart className="h-5 w-5 text-primary mt-0.5" />
+              <Heart className="h-5 w-5 text-red-500 mt-0.5" />
               <div>
                 <p className="font-semibold text-sm mb-1">Status zdrowia</p>
                 <p className="text-sm text-muted-foreground">{getHealthMessage()}</p>
