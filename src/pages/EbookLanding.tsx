@@ -26,15 +26,23 @@ const EbookLanding = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (gradientRef.current) {
-      gsap.to(gradientRef.current, { backgroundPosition: "200% 50%", duration: 20, repeat: -1, ease: "none" });
-    }
-    document.querySelectorAll(".reveal-section").forEach((section) => {
-      gsap.fromTo(section, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", scrollTrigger: { trigger: section, start: "top 80%" } });
+    const ctx = gsap.context(() => {
+      if (gradientRef.current) {
+        gsap.to(gradientRef.current, { backgroundPosition: "200% 50%", duration: 20, repeat: -1, ease: "none" });
+      }
+      document.querySelectorAll(".reveal-section").forEach((section) => {
+        gsap.fromTo(section, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", scrollTrigger: { trigger: section, start: "top 85%" } });
+      });
+      document.querySelectorAll(".card-reveal").forEach((card, i) => {
+        gsap.fromTo(card, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, delay: i * 0.1, ease: "power2.out", scrollTrigger: { trigger: card, start: "top 90%" } });
+      });
     });
-    document.querySelectorAll(".card-reveal").forEach((card, i) => {
-      gsap.fromTo(card, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, delay: i * 0.1, ease: "power2.out", scrollTrigger: { trigger: card, start: "top 85%" } });
-    });
+    
+    // Cleanup to prevent memory leaks
+    return () => {
+      ctx.revert();
+      ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+    };
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -267,6 +275,10 @@ const EbookLanding = () => {
                   <img 
                     src={`https://i.pravatar.cc/80?img=${testimonial.img}`} 
                     alt={testimonial.name}
+                    loading="lazy"
+                    decoding="async"
+                    width={64}
+                    height={64}
                     className="w-12 h-12 md:w-16 md:h-16 rounded-full flex-shrink-0"
                   />
                   <div>

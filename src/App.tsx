@@ -1,47 +1,72 @@
+import { lazy, Suspense, memo } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
-import Auth from "./pages/Auth";
-import Dashboard from "./pages/Dashboard";
-import SystemMetrics from "./pages/SystemMetrics";
-import CourseModule from "./pages/CourseModule";
-import Blog from "./pages/Blog";
-import BlogPost from "./pages/BlogPost";
-import PaymentSuccess from "./pages/PaymentSuccess";
-import PaymentCanceled from "./pages/PaymentCanceled";
-import EbookLanding from "./pages/EbookLanding";
-import EbookDownload from "./pages/EbookDownload";
-import Help from "./pages/Help";
-import Materials from "./pages/Materials";
-import NotFound from "./pages/NotFound";
+import PageLoader from "@/components/ui/PageLoader";
 
-const queryClient = new QueryClient();
+// Eager load the main landing page for instant first paint
+import Index from "./pages/Index";
+
+// Lazy load all other pages for faster initial bundle
+const Auth = lazy(() => import("./pages/Auth"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const SystemMetrics = lazy(() => import("./pages/SystemMetrics"));
+const CourseModule = lazy(() => import("./pages/CourseModule"));
+const Blog = lazy(() => import("./pages/Blog"));
+const BlogPost = lazy(() => import("./pages/BlogPost"));
+const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
+const PaymentCanceled = lazy(() => import("./pages/PaymentCanceled"));
+const EbookLanding = lazy(() => import("./pages/EbookLanding"));
+const EbookDownload = lazy(() => import("./pages/EbookDownload"));
+const Help = lazy(() => import("./pages/Help"));
+const Materials = lazy(() => import("./pages/Materials"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+
+// Configure QueryClient with optimized settings
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      gcTime: 1000 * 60 * 30, // 30 minutes (formerly cacheTime)
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
+
+// Memoized route wrapper for performance
+const LazyRoute = memo(({ element }: { element: React.ReactNode }) => (
+  <Suspense fallback={<PageLoader />}>{element}</Suspense>
+));
+LazyRoute.displayName = "LazyRoute";
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
+    <TooltipProvider delayDuration={0}>
       <Toaster />
       <Sonner />
       <BrowserRouter>
         <Routes>
+          {/* Main page - eagerly loaded for instant first paint */}
           <Route path="/" element={<Index />} />
-          <Route path="/auth" element={<Auth />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/sys-m3tr1cs-7x9k2" element={<SystemMetrics />} />
-          <Route path="/course/module/:moduleNumber" element={<CourseModule />} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/blog/:slug" element={<BlogPost />} />
-          <Route path="/payment-success" element={<PaymentSuccess />} />
-          <Route path="/payment-canceled" element={<PaymentCanceled />} />
-          <Route path="/darmowy-ebook" element={<EbookLanding />} />
-          <Route path="/ebook/pobierz" element={<EbookDownload />} />
-          <Route path="/pomoc" element={<Help />} />
-          <Route path="/materialy" element={<Materials />} />
+          
+          {/* Lazy loaded routes */}
+          <Route path="/auth" element={<LazyRoute element={<Auth />} />} />
+          <Route path="/dashboard" element={<LazyRoute element={<Dashboard />} />} />
+          <Route path="/sys-m3tr1cs-7x9k2" element={<LazyRoute element={<SystemMetrics />} />} />
+          <Route path="/course/module/:moduleNumber" element={<LazyRoute element={<CourseModule />} />} />
+          <Route path="/blog" element={<LazyRoute element={<Blog />} />} />
+          <Route path="/blog/:slug" element={<LazyRoute element={<BlogPost />} />} />
+          <Route path="/payment-success" element={<LazyRoute element={<PaymentSuccess />} />} />
+          <Route path="/payment-canceled" element={<LazyRoute element={<PaymentCanceled />} />} />
+          <Route path="/darmowy-ebook" element={<LazyRoute element={<EbookLanding />} />} />
+          <Route path="/ebook/pobierz" element={<LazyRoute element={<EbookDownload />} />} />
+          <Route path="/pomoc" element={<LazyRoute element={<Help />} />} />
+          <Route path="/materialy" element={<LazyRoute element={<Materials />} />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
+          <Route path="*" element={<LazyRoute element={<NotFound />} />} />
         </Routes>
       </BrowserRouter>
     </TooltipProvider>
