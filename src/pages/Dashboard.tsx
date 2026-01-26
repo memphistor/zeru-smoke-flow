@@ -33,6 +33,8 @@ import { HealthTimeline } from "@/components/dashboard/HealthTimeline";
 import { ModuleUnlockStatus } from "@/components/dashboard/ModuleUnlockStatus";
 import { MyCourses } from "@/components/dashboard/MyCourses";
 import { SmokeFreeTracker } from "@/components/dashboard/SmokeFreeTracker";
+import InstallPWAInstructions from "@/components/InstallPWAInstructions";
+import ThemeToggle from "@/components/ThemeToggle";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -332,45 +334,48 @@ export default function Dashboard() {
             <BookOpen className="h-5 w-5 md:h-6 md:w-6 text-primary" />
             <h1 className="text-lg md:text-xl font-black">ZeroDymu</h1>
           </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-9 w-9 md:h-10 md:w-10">
-                <Menu className="h-5 w-5 md:h-6 md:w-6" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuItem onClick={() => navigate("/dashboard")} className="cursor-pointer">
-                <Home className="mr-2 h-4 w-4" />
-                <span>Panel główny</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate("/materialy")} className="cursor-pointer">
-                <FolderOpen className="mr-2 h-4 w-4" />
-                <span>Dodatkowe materiały</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate("/blog")} className="cursor-pointer">
-                <FileText className="mr-2 h-4 w-4" />
-                <span>Blog</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate("/pomoc")} className="cursor-pointer">
-                <HelpCircle className="mr-2 h-4 w-4" />
-                <span>Pomoc</span>
-              </DropdownMenuItem>
-              {isAdmin && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => navigate("/sys-m3tr1cs-7x9k2")} className="cursor-pointer">
-                    <Settings className="mr-2 h-4 w-4" />
-                    <span>Ustawienia systemu</span>
-                  </DropdownMenuItem>
-                </>
-              )}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-destructive">
-                <LogOut className="mr-2 h-4 w-4" />
-                <span>Wyloguj</span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-9 w-9 md:h-10 md:w-10">
+                  <Menu className="h-5 w-5 md:h-6 md:w-6" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuItem onClick={() => navigate("/dashboard")} className="cursor-pointer">
+                  <Home className="mr-2 h-4 w-4" />
+                  <span>Panel główny</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate("/materialy")} className="cursor-pointer">
+                  <FolderOpen className="mr-2 h-4 w-4" />
+                  <span>Dodatkowe materiały</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate("/blog")} className="cursor-pointer">
+                  <FileText className="mr-2 h-4 w-4" />
+                  <span>Blog</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate("/pomoc")} className="cursor-pointer">
+                  <HelpCircle className="mr-2 h-4 w-4" />
+                  <span>Pomoc</span>
+                </DropdownMenuItem>
+                {isAdmin && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => navigate("/sys-m3tr1cs-7x9k2")} className="cursor-pointer">
+                      <Settings className="mr-2 h-4 w-4" />
+                      <span>Ustawienia systemu</span>
+                    </DropdownMenuItem>
+                  </>
+                )}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-destructive">
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Wyloguj</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
       </header>
 
@@ -493,7 +498,7 @@ export default function Dashboard() {
         </div>
 
         {/* Modules List with Unlock Status */}
-        <Card className="border-border/50 shadow-lg">
+        <Card className="border-border/50 shadow-lg mb-6 md:mb-8">
           <CardHeader className="p-4 md:p-6">
             <CardTitle className="text-lg md:text-2xl font-black flex items-center gap-2">
               <BookOpen className="h-5 w-5 md:h-6 md:w-6 text-primary" />
@@ -507,6 +512,9 @@ export default function Dashboard() {
             <ModuleUnlockStatus />
           </CardContent>
         </Card>
+
+        {/* PWA Install Instructions */}
+        <InstallPWAInstructions className="mb-6 md:mb-8" />
       </main>
     </div>
   );

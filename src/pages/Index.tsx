@@ -11,6 +11,9 @@ import ExitIntentPopup from "@/components/ExitIntentPopup";
 import CountdownTimer from "@/components/CountdownTimer";
 import StickyMobileCTA from "@/components/StickyMobileCTA";
 import TrustBadges from "@/components/TrustBadges";
+import ThemeToggle from "@/components/ThemeToggle";
+import SalesSection from "@/components/SalesSection";
+import SecurityCertificates from "@/components/SecurityCertificates";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -56,6 +59,7 @@ const Index = () => {
             {[['method','Metoda'],['modules','Moduły'],['testimonials','Opinie'],['faq','FAQ']].map(([id,name])=><button key={id} onClick={()=>scrollTo(id)} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">{name}</button>)}
             <button onClick={()=>navigate("/blog")} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Blog</button>
             <button onClick={()=>navigate("/darmowy-ebook")} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Darmowy ebook</button>
+            <ThemeToggle />
             <Button onClick={()=>navigate("/dashboard")} variant="ghost" size="sm" className="gap-2">
               <User className="h-4 w-4" />
               Panel
@@ -65,6 +69,7 @@ const Index = () => {
             </Button>
           </nav>
           <div className="flex lg:hidden items-center gap-1.5 xs:gap-2">
+            <ThemeToggle />
             <Button onClick={handleCheckout} disabled={isLoading} size="sm" className="bg-primary hover:bg-primary/90 text-[11px] xs:text-xs px-2.5 xs:px-3 h-8 shadow-md active:scale-[0.98] transition-transform">
               {isLoading ? "..." : "🔥 Kup"}
             </Button>
@@ -354,10 +359,20 @@ const Index = () => {
         </div>
       </section>
 
-      <section id="purchase" className="py-16 md:py-32 bg-secondary reveal-section">
+      {/* Additional Sales Sections */}
+      <SalesSection onCheckout={handleCheckout} isLoading={isLoading} />
+
+      {/* Security Certificates Section */}
+      <section className="py-16 md:py-28 bg-secondary">
+        <div className="container mx-auto px-4 md:px-6 max-w-6xl">
+          <SecurityCertificates />
+        </div>
+      </section>
+
+      <section id="purchase" className="py-16 md:py-32 bg-background reveal-section">
         <div className="container mx-auto px-4 md:px-6 max-w-6xl">
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-center mb-10 md:mb-20 tracking-tight">Odzyskaj wolność. Zacznij teraz.</h2>
-          <Card className="card-reveal p-6 md:p-12 shadow-premium-lg bg-background">
+          <Card className="card-reveal p-6 md:p-12 shadow-premium-lg bg-card">
             <div className="grid md:grid-cols-2 gap-8 md:gap-12">
               <div>
                 <h3 className="text-xl md:text-3xl font-bold mb-4 md:mb-8">Co otrzymujesz:</h3>
