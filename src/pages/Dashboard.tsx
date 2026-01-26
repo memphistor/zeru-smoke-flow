@@ -73,20 +73,27 @@ export default function Dashboard() {
   const { isAdmin } = useAdminRole();
 
   useEffect(() => {
-    // Check authentication
+    // IMPORTANT: Set up auth listener BEFORE checking session to avoid race conditions
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") {
+        if (!session) {
+          navigate("/auth");
+        } else {
+          setUser(session.user);
+        }
+      }
+      if (event === "SIGNED_IN") {
+        setUser(session?.user ?? null);
+      }
+    });
+
+    // Then check for existing session
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!session) {
         navigate("/auth");
       } else {
         setUser(session.user);
       }
-    });
-
-    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT") {
-        navigate("/auth");
-      }
-      setUser(session?.user ?? null);
     });
 
     return () => {
