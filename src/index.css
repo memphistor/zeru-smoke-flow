@@ -180,6 +180,14 @@ All colors MUST be HSL.
     user-select: none;
     /* Fix for Safari lazy loading */
     content-visibility: auto;
+    /* Performance optimization */
+    will-change: auto;
+    contain: layout style;
+  }
+
+  /* Lazy loaded images - hide until loaded */
+  img[loading="lazy"] {
+    background-color: hsl(var(--muted));
   }
 
   /* Fix for Safari sticky positioning */
@@ -337,5 +345,41 @@ All colors MUST be HSL.
 @media print {
   .no-print {
     display: none !important;
+  }
+}
+
+/* Performance optimization - content-visibility for off-screen content */
+@layer utilities {
+  .content-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: 0 500px;
+  }
+
+  /* Instant transitions for fast interactions */
+  .transition-instant {
+    transition-duration: 0.1s !important;
+  }
+
+  /* Will-change hints for animated elements */
+  .will-change-transform {
+    will-change: transform;
+  }
+
+  .will-change-opacity {
+    will-change: opacity;
+  }
+
+  /* Optimize paint for complex elements */
+  .optimize-paint {
+    contain: layout style paint;
+  }
+
+  /* Fast button interactions */
+  .btn-fast {
+    transition: transform 0.1s ease-out, box-shadow 0.1s ease-out;
+  }
+
+  .btn-fast:active {
+    transform: scale(0.98);
   }
 }
