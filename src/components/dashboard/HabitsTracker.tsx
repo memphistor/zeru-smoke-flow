@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Target, Plus, X } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Target, Plus, X, CheckCircle2, Calendar } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
@@ -25,7 +26,91 @@ export const HabitsTracker = ({ userId, habits, onUpdate }: HabitsTrackerProps) 
   const [showAddForm, setShowAddForm] = useState(false);
   const [newHabitName, setNewHabitName] = useState("");
   const [newHabitDescription, setNewHabitDescription] = useState("");
+  const [todayCompletions, setTodayCompletions] = useState<Set<string>>(new Set());
+  const [loading, setLoading] = useState(true);
   const { toast } = useToast();
+
+  const today = new Date().toISOString().split('T')[0];
+
+  useEffect(() => {
+    fetchTodayCompletions();
+  }, [userId, habits]);
+
+  const fetchTodayCompletions = async () => {
+    if (!userId || habits.length === 0) {
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from("habit_completions")
+        .select("habit_id")
+        .eq("user_id", userId)
+        .eq("completion_date", today);
+
+      if (error) throw error;
+
+      const completedIds = new Set(data?.map(c => c.habit_id) || []);
+      setTodayCompletions(completedIds);
+    } catch (error) {
+      console.error("Error fetching habit completions:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const toggleHabitCompletion = async (habitId: string) => {
+    const isCompleted = todayCompletions.has(habitId);
+    
+    try {
+      if (isCompleted) {
+        // Remove completion
+        const { error } = await supabase
+          .from("habit_completions")
+          .delete()
+          .eq("habit_id", habitId)
+          .eq("completion_date", today)
+          .eq("user_id", userId);
+
+        if (error) throw error;
+
+        setTodayCompletions(prev => {
+          const next = new Set(prev);
+          next.delete(habitId);
+          return next;
+        });
+      } else {
+        // Add completion
+        const { error } = await supabase
+          .from("habit_completions")
+          .insert({
+            user_id: userId,
+            habit_id: habitId,
+            completion_date: today,
+          });
+
+        if (error) throw error;
+
+        setTodayCompletions(prev => {
+          const next = new Set(prev);
+          next.add(habitId);
+          return next;
+        });
+
+        toast({
+          title: "Świetna robota! 🎉",
+          description: "Nawyk oznaczony jako ukończony na dziś.",
+        });
+      }
+    } catch (error: any) {
+      toast({
+        title: "Błąd",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  };
 
   const handleAddHabit = async () => {
     if (!newHabitName.trim()) {
@@ -90,6 +175,9 @@ export const HabitsTracker = ({ userId, habits, onUpdate }: HabitsTrackerProps) 
     }
   };
 
+  const completedCount = habits.filter(h => todayCompletions.has(h.id)).length;
+  const totalCount = habits.length;
+
   return (
     <Card className="border-border/50 shadow-lg">
       <CardHeader>
@@ -99,8 +187,9 @@ export const HabitsTracker = ({ userId, habits, onUpdate }: HabitsTrackerProps) 
               <Target className="h-6 w-6 text-primary" />
               Moje nawyki
             </CardTitle>
-            <CardDescription>
-              Nawyki, nad którymi aktualnie pracujesz
+            <CardDescription className="flex items-center gap-2">
+              <Calendar className="h-3 w-3" />
+              Zaznacz nawyki ukończone dziś
             </CardDescription>
           </div>
           {!showAddForm && (
@@ -115,10 +204,25 @@ export const HabitsTracker = ({ userId, habits, onUpdate }: HabitsTrackerProps) 
             </Button>
           )}
         </div>
+        
+        {/* Progress indicator */}
+        {totalCount > 0 && (
+          <div className="mt-3 flex items-center gap-2">
+            <div className="flex-1 bg-secondary rounded-full h-2">
+              <div 
+                className="bg-primary h-2 rounded-full transition-all duration-300"
+                style={{ width: `${(completedCount / totalCount) * 100}%` }}
+              />
+            </div>
+            <span className="text-sm font-medium text-muted-foreground">
+              {completedCount}/{totalCount}
+            </span>
+          </div>
+        )}
       </CardHeader>
       <CardContent className="space-y-4">
         {showAddForm && (
-          <div className="p-4 border border-border/50 rounded-lg space-y-3">
+          <div className="p-4 border border-border/50 rounded-lg space-y-3 bg-secondary/20">
             <Input
               placeholder="Nazwa nawyku (np. 'Medytacja poranna')"
               value={newHabitName}
@@ -155,36 +259,60 @@ export const HabitsTracker = ({ userId, habits, onUpdate }: HabitsTrackerProps) 
             <p>Nie masz jeszcze żadnych nawyków.</p>
             <p className="text-sm">Kliknij "Dodaj", aby rozpocząć!</p>
           </div>
+        ) : loading ? (
+          <div className="space-y-2">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-16 bg-muted rounded-lg animate-pulse" />
+            ))}
+          </div>
         ) : (
           <div className="space-y-2">
-            {habits.map((habit) => (
-              <div
-                key={habit.id}
-                className="flex items-start justify-between p-3 border border-border/50 rounded-lg hover:border-primary/50 transition-colors"
-              >
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <h4 className="font-semibold">{habit.habit_name}</h4>
-                    {habit.is_active && (
-                      <Badge variant="secondary" className="text-xs">
-                        Aktywny
-                      </Badge>
+            {habits.map((habit) => {
+              const isCompleted = todayCompletions.has(habit.id);
+              
+              return (
+                <div
+                  key={habit.id}
+                  className={`flex items-start gap-3 p-3 border rounded-lg transition-all cursor-pointer ${
+                    isCompleted 
+                      ? "bg-primary/10 border-primary/30" 
+                      : "border-border/50 hover:border-primary/50"
+                  }`}
+                  onClick={() => toggleHabitCompletion(habit.id)}
+                >
+                  <Checkbox 
+                    checked={isCompleted}
+                    onCheckedChange={() => toggleHabitCompletion(habit.id)}
+                    className="mt-1"
+                    onClick={(e) => e.stopPropagation()}
+                  />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h4 className={`font-semibold ${isCompleted ? "line-through text-muted-foreground" : ""}`}>
+                        {habit.habit_name}
+                      </h4>
+                      {isCompleted && (
+                        <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />
+                      )}
+                    </div>
+                    {habit.description && (
+                      <p className="text-sm text-muted-foreground line-clamp-2">{habit.description}</p>
                     )}
                   </div>
-                  {habit.description && (
-                    <p className="text-sm text-muted-foreground">{habit.description}</p>
-                  )}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleRemoveHabit(habit.id);
+                    }}
+                    className="shrink-0 h-8 w-8 p-0"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => handleRemoveHabit(habit.id)}
-                  className="shrink-0"
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </CardContent>

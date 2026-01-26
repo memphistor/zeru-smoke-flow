@@ -11,7 +11,8 @@ import {
   Clock, 
   Sparkles,
   CheckCircle2,
-  AlertTriangle
+  AlertTriangle,
+  Lock
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -61,6 +62,8 @@ export const SmokeFreeTracker = ({ userId, onUpdate }: SmokeFreeTrackerProps) =>
   const [startDateStr, setStartDateStr] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [resetting, setResetting] = useState(false);
+  const [isActive, setIsActive] = useState(false);
+  const [todayCigarettes, setTodayCigarettes] = useState<number | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -69,6 +72,21 @@ export const SmokeFreeTracker = ({ userId, onUpdate }: SmokeFreeTrackerProps) =>
 
   const fetchData = async () => {
     try {
+      // Check today's cigarette log
+      const today = new Date().toISOString().split('T')[0];
+      const { data: todayLog } = await supabase
+        .from("cigarette_logs")
+        .select("cigarettes_smoked")
+        .eq("user_id", userId)
+        .eq("log_date", today)
+        .maybeSingle();
+
+      setTodayCigarettes(todayLog?.cigarettes_smoked ?? null);
+      
+      // Tracker is active only if today's log shows 0 cigarettes
+      const trackerActive = todayLog?.cigarettes_smoked === 0;
+      setIsActive(trackerActive);
+
       const { data: existingData, error } = await supabase
         .from("smoke_free_tracker")
         .select("*")
@@ -78,20 +96,19 @@ export const SmokeFreeTracker = ({ userId, onUpdate }: SmokeFreeTrackerProps) =>
       if (error) throw error;
 
       if (existingData) {
-        // Calculate current streak based on start_date
+        // Calculate current streak based on start_date only if active
         const startDate = new Date(existingData.start_date);
-        const today = new Date();
-        const diffTime = today.getTime() - startDate.getTime();
+        const todayDate = new Date();
+        const diffTime = todayDate.getTime() - startDate.getTime();
         const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
         
         setStartDateStr(existingData.start_date);
         setData({
           ...existingData,
-          current_streak_days: diffDays,
+          current_streak_days: trackerActive ? diffDays : 0,
         } as SmokeFreeData);
       } else {
         // Create new tracker entry
-        const today = new Date().toISOString().split('T')[0];
         const { data: newData, error: insertError } = await supabase
           .from("smoke_free_tracker")
           .insert({
@@ -112,6 +129,52 @@ export const SmokeFreeTracker = ({ userId, onUpdate }: SmokeFreeTrackerProps) =>
       console.error("Error fetching smoke free data:", error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleStartTracker = async () => {
+    try {
+      const today = new Date().toISOString().split('T')[0];
+      
+      // First, make sure today's log shows 0 cigarettes
+      const { error: logError } = await supabase
+        .from("cigarette_logs")
+        .upsert({
+          user_id: userId,
+          log_date: today,
+          cigarettes_smoked: 0,
+          daily_goal: 0,
+        }, {
+          onConflict: 'user_id,log_date'
+        });
+
+      if (logError) throw logError;
+
+      // Update tracker start date
+      if (data) {
+        const { error } = await supabase
+          .from("smoke_free_tracker")
+          .update({
+            start_date: today,
+          })
+          .eq("id", data.id);
+
+        if (error) throw error;
+      }
+
+      toast({
+        title: "Tracker aktywowany!",
+        description: "Rozpoczynasz swoją podróż do życia bez dymu!",
+      });
+
+      fetchData();
+      onUpdate();
+    } catch (error: any) {
+      toast({
+        title: "Błąd",
+        description: error.message,
+        variant: "destructive",
+      });
     }
   };
 
@@ -154,7 +217,7 @@ export const SmokeFreeTracker = ({ userId, onUpdate }: SmokeFreeTrackerProps) =>
   };
 
   const getCurrentMilestone = () => {
-    if (!data) return null;
+    if (!data || !isActive) return null;
     const days = data.current_streak_days;
     
     for (let i = MILESTONES.length - 1; i >= 0; i--) {
@@ -167,7 +230,7 @@ export const SmokeFreeTracker = ({ userId, onUpdate }: SmokeFreeTrackerProps) =>
 
   const getNextMilestone = () => {
     if (!data) return MILESTONES[0];
-    const days = data.current_streak_days;
+    const days = isActive ? data.current_streak_days : 0;
     
     for (const milestone of MILESTONES) {
       if (days < milestone.days) {
@@ -178,7 +241,7 @@ export const SmokeFreeTracker = ({ userId, onUpdate }: SmokeFreeTrackerProps) =>
   };
 
   const getProgressToNextMilestone = () => {
-    if (!data) return 0;
+    if (!data || !isActive) return 0;
     const days = data.current_streak_days;
     const next = getNextMilestone();
     const current = getCurrentMilestone();
@@ -200,7 +263,7 @@ export const SmokeFreeTracker = ({ userId, onUpdate }: SmokeFreeTrackerProps) =>
   };
 
   const formatHours = () => {
-    if (!startDateStr) return "0h";
+    if (!startDateStr || !isActive) return "0h";
     const startDate = new Date(startDateStr);
     const now = new Date();
     const diffMs = now.getTime() - startDate.getTime();
@@ -224,6 +287,7 @@ export const SmokeFreeTracker = ({ userId, onUpdate }: SmokeFreeTrackerProps) =>
   const currentMilestone = getCurrentMilestone();
   const nextMilestone = getNextMilestone();
   const progressToNext = getProgressToNextMilestone();
+  const displayDays = isActive ? (data?.current_streak_days || 0) : 0;
 
   return (
     <Card className="border-border/50 shadow-lg overflow-hidden">
@@ -239,43 +303,99 @@ export const SmokeFreeTracker = ({ userId, onUpdate }: SmokeFreeTrackerProps) =>
                 Twoja droga do życia bez dymu
               </CardDescription>
             </div>
-            {currentMilestone && (
+            {currentMilestone && isActive && (
               <Badge variant="secondary" className="text-lg md:text-xl px-2 md:px-3 py-1">
                 {currentMilestone.icon}
+              </Badge>
+            )}
+            {!isActive && (
+              <Badge variant="outline" className="text-xs">
+                <Lock className="h-3 w-3 mr-1" />
+                Nieaktywny
               </Badge>
             )}
           </div>
         </CardHeader>
         
         <CardContent className="p-4 md:p-6 pt-0 space-y-4 md:space-y-6">
-          {/* Main Counter */}
-          <div className="text-center py-4 md:py-6">
-            <div className="text-4xl md:text-6xl font-black text-primary mb-1 md:mb-2">
-              {data?.current_streak_days || 0}
+          {/* Inactive State */}
+          {!isActive && (
+            <div className="bg-secondary/50 rounded-lg p-4 md:p-6 text-center">
+              <Lock className="h-8 w-8 md:h-10 md:w-10 text-muted-foreground mx-auto mb-3" />
+              <p className="text-sm md:text-base font-medium mb-2">
+                Tracker nieaktywny
+              </p>
+              <p className="text-xs md:text-sm text-muted-foreground mb-4">
+                {todayCigarettes === null 
+                  ? "Aby aktywować tracker, najpierw wpisz dzisiejsze dane w kalkulatorze papierosów."
+                  : todayCigarettes > 0 
+                    ? `Dziś wypaliłeś ${todayCigarettes} papierosów. Tracker aktywuje się, gdy wpisujesz 0.`
+                    : "Kliknij poniżej, aby rozpocząć swoją podróż!"}
+              </p>
+              {todayCigarettes === null && (
+                <p className="text-xs text-muted-foreground">
+                  Tracker liczy tylko dni, w których nie zapaliłeś żadnego papierosa.
+                </p>
+              )}
+              {todayCigarettes === 0 && (
+                <Button onClick={handleStartTracker} className="mt-2">
+                  <Sparkles className="h-4 w-4 mr-2" />
+                  Rozpocznij tracking
+                </Button>
+              )}
             </div>
-            <div className="text-sm md:text-lg text-muted-foreground font-medium">
-              {formatDays(data?.current_streak_days || 0)} bez papierosa
-            </div>
-            <div className="text-xs md:text-sm text-muted-foreground mt-1 flex items-center justify-center gap-1">
-              <Clock className="h-3 w-3" />
-              {formatHours()} od ostatniego papierosa
-            </div>
-          </div>
+          )}
 
-          {/* Progress to Next Milestone */}
-          {nextMilestone && (
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs md:text-sm">
-                <span className="text-muted-foreground">Do kolejnego kamienia milowego:</span>
-                <span className="font-semibold flex items-center gap-1">
-                  {nextMilestone.icon} {nextMilestone.label}
-                </span>
+          {/* Active State - Main Counter */}
+          {isActive && (
+            <>
+              <div className="text-center py-4 md:py-6">
+                <div className="text-4xl md:text-6xl font-black text-primary mb-1 md:mb-2">
+                  {displayDays}
+                </div>
+                <div className="text-sm md:text-lg text-muted-foreground font-medium">
+                  {formatDays(displayDays)} bez papierosa
+                </div>
+                <div className="text-xs md:text-sm text-muted-foreground mt-1 flex items-center justify-center gap-1">
+                  <Clock className="h-3 w-3" />
+                  {formatHours()} od ostatniego papierosa
+                </div>
               </div>
-              <Progress value={progressToNext} className="h-2 md:h-3" />
-              <div className="text-xs text-muted-foreground text-center">
-                Zostało {nextMilestone.days - (data?.current_streak_days || 0)} dni
-              </div>
-            </div>
+
+              {/* Progress to Next Milestone */}
+              {nextMilestone && (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-xs md:text-sm">
+                    <span className="text-muted-foreground">Do kolejnego kamienia milowego:</span>
+                    <span className="font-semibold flex items-center gap-1">
+                      {nextMilestone.icon} {nextMilestone.label}
+                    </span>
+                  </div>
+                  <Progress value={progressToNext} className="h-2 md:h-3" />
+                  <div className="text-xs text-muted-foreground text-center">
+                    Zostało {nextMilestone.days - displayDays} dni
+                  </div>
+                </div>
+              )}
+
+              {/* Current Achievement */}
+              {currentMilestone && (
+                <div className="bg-primary/10 border border-primary/20 rounded-lg p-3 md:p-4">
+                  <div className="flex items-center gap-2 md:gap-3">
+                    <div className="text-2xl md:text-3xl">{currentMilestone.icon}</div>
+                    <div>
+                      <div className="font-bold text-sm md:text-base flex items-center gap-1">
+                        <CheckCircle2 className="h-3 w-3 md:h-4 md:w-4 text-primary" />
+                        {currentMilestone.label} osiągnięte!
+                      </div>
+                      <div className="text-xs md:text-sm text-muted-foreground">
+                        {currentMilestone.description}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </>
           )}
 
           {/* Stats Row */}
@@ -288,7 +408,7 @@ export const SmokeFreeTracker = ({ userId, onUpdate }: SmokeFreeTrackerProps) =>
             <div className="bg-background/50 rounded-lg p-2 md:p-3 text-center">
               <Calendar className="h-4 w-4 md:h-5 md:w-5 text-primary mx-auto mb-1" />
               <div className="text-sm md:text-lg font-bold">
-                {startDateStr ? new Date(startDateStr).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' }) : '-'}
+                {startDateStr && isActive ? new Date(startDateStr).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' }) : '-'}
               </div>
               <div className="text-[10px] md:text-xs text-muted-foreground">Start</div>
             </div>
@@ -299,65 +419,36 @@ export const SmokeFreeTracker = ({ userId, onUpdate }: SmokeFreeTrackerProps) =>
             </div>
           </div>
 
-          {/* Current Achievement */}
-          {currentMilestone && (
-            <div className="bg-primary/10 border border-primary/20 rounded-lg p-3 md:p-4">
-              <div className="flex items-center gap-2 md:gap-3">
-                <div className="text-2xl md:text-3xl">{currentMilestone.icon}</div>
-                <div>
-                  <div className="font-bold text-sm md:text-base flex items-center gap-1">
-                    <CheckCircle2 className="h-3 w-3 md:h-4 md:w-4 text-primary" />
-                    {currentMilestone.label} osiągnięte!
-                  </div>
-                  <div className="text-xs md:text-sm text-muted-foreground">
-                    {currentMilestone.description}
-                  </div>
-                </div>
-              </div>
-            </div>
+          {/* Reset Button - only show when active */}
+          {isActive && (
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button 
+                  variant="outline" 
+                  className="w-full text-destructive hover:text-destructive hover:bg-destructive/10"
+                  disabled={resetting}
+                >
+                  <AlertTriangle className="h-4 w-4 mr-2" />
+                  Zapaliłem - zaczynam od nowa
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Czy na pewno chcesz zresetować licznik?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Nie martw się - to normalne! Każda próba przybliża Cię do sukcesu. 
+                    Twój rekord ({data?.longest_streak_days || 0} dni) zostanie zachowany.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Anuluj</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleReset}>
+                    Zaczynam od nowa
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           )}
-
-          {/* Motivational Message */}
-          {(data?.current_streak_days || 0) === 0 && (
-            <div className="bg-secondary/50 rounded-lg p-3 md:p-4 text-center">
-              <Sparkles className="h-5 w-5 md:h-6 md:w-6 text-primary mx-auto mb-2" />
-              <p className="text-sm md:text-base font-medium">
-                Gotowy, by zacząć swoją podróż?
-              </p>
-              <p className="text-xs md:text-sm text-muted-foreground">
-                Każda godzina bez papierosa to krok w stronę zdrowia!
-              </p>
-            </div>
-          )}
-
-          {/* Reset Button */}
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button 
-                variant="outline" 
-                className="w-full text-destructive hover:text-destructive hover:bg-destructive/10"
-                disabled={resetting}
-              >
-                <AlertTriangle className="h-4 w-4 mr-2" />
-                Zapaliłem - zaczynam od nowa
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Czy na pewno chcesz zresetować licznik?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Nie martw się - to normalne! Każda próba przybliża Cię do sukcesu. 
-                  Twój rekord ({data?.longest_streak_days || 0} dni) zostanie zachowany.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Anuluj</AlertDialogCancel>
-                <AlertDialogAction onClick={handleReset}>
-                  Zaczynam od nowa
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
         </CardContent>
       </div>
     </Card>

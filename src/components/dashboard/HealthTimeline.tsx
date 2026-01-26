@@ -1,8 +1,11 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Heart, Clock } from "lucide-react";
+import { Heart, Clock, Lock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
 
 interface HealthTimelineProps {
   daysQuit: number;
+  hasPurchase: boolean;
 }
 
 const getHealthMilestones = (days: number) => {
@@ -28,7 +31,7 @@ const getHealthMilestones = (days: number) => {
     {
       days: 7,
       title: "Po tygodniu",
-      description: "Circulation poprawia się, oddychanie staje się łatwiejsze.",
+      description: "Krążenie poprawia się, oddychanie staje się łatwiejsze.",
       achieved: days >= 7,
     },
     {
@@ -66,9 +69,38 @@ const getHealthMilestones = (days: number) => {
   return milestones;
 };
 
-export const HealthTimeline = ({ daysQuit }: HealthTimelineProps) => {
+export const HealthTimeline = ({ daysQuit, hasPurchase }: HealthTimelineProps) => {
+  const navigate = useNavigate();
   const milestones = getHealthMilestones(daysQuit);
   const nextMilestone = milestones.find((m) => !m.achieved);
+
+  // If no purchase, show locked state
+  if (!hasPurchase) {
+    return (
+      <Card className="border-border/50 shadow-lg">
+        <CardHeader>
+          <CardTitle className="text-2xl font-black flex items-center gap-2">
+            <Heart className="h-6 w-6 text-red-500" />
+            Twoja regeneracja zdrowia
+          </CardTitle>
+          <CardDescription>
+            Zmiany zachodzące w Twoim organizmie
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="text-center py-8">
+            <Lock className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+            <p className="text-muted-foreground mb-4">
+              Ta sekcja jest dostępna po zakupie kursu
+            </p>
+            <Button onClick={() => navigate("/")}>
+              Kup kurs ZeroDymu
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card className="border-border/50 shadow-lg">

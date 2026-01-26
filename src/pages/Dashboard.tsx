@@ -64,6 +64,8 @@ export default function Dashboard() {
   const [todayLog, setTodayLog] = useState<any>(null);
   const [habits, setHabits] = useState<any[]>([]);
   const [achievements, setAchievements] = useState<any[]>([]);
+  const [hasPurchase, setHasPurchase] = useState(false);
+  const [daysSincePurchase, setDaysSincePurchase] = useState(0);
   const navigate = useNavigate();
   const { toast } = useToast();
   const { isAdmin } = useAdminRole();
@@ -98,6 +100,27 @@ export default function Dashboard() {
 
   const fetchData = async () => {
     try {
+      // Check for purchase
+      const { data: purchaseData } = await supabase
+        .from("purchases")
+        .select("purchased_at")
+        .eq("user_id", user?.id)
+        .eq("status", "completed")
+        .order("purchased_at", { ascending: true })
+        .limit(1)
+        .maybeSingle();
+
+      if (purchaseData?.purchased_at) {
+        setHasPurchase(true);
+        const purchaseDate = new Date(purchaseData.purchased_at);
+        const today = new Date();
+        const daysDiff = Math.floor((today.getTime() - purchaseDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+        setDaysSincePurchase(daysDiff);
+      } else {
+        setHasPurchase(false);
+        setDaysSincePurchase(0);
+      }
+
       // Fetch modules
       const { data: modulesData, error: modulesError } = await supabase
         .from("course_modules")
@@ -466,7 +489,7 @@ export default function Dashboard() {
 
         {/* Health Timeline */}
         <div className="mb-6 md:mb-8">
-          <HealthTimeline daysQuit={daysActive} />
+          <HealthTimeline daysQuit={daysSincePurchase} hasPurchase={hasPurchase} />
         </div>
 
         {/* Modules List with Unlock Status */}
