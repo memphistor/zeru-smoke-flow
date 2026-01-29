@@ -29,10 +29,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://phiqqfvlamitbiidbfok.supabase.co" />
     
-    <!-- DNS prefetch for external resources -->
-    <link rel="dns-prefetch" href="https://i.pravatar.cc" />
+    <!-- DNS prefetch and preconnect for external resources -->
+    <link rel="preconnect" href="https://i.pravatar.cc" crossorigin />
     <link rel="dns-prefetch" href="https://www.clarity.ms" />
-    <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
     
     <!-- Preload actual font files for instant rendering -->
     <link rel="preload" href="https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2" as="font" type="font/woff2" crossorigin />
@@ -58,92 +57,30 @@
     <!-- Load full font CSS after first paint -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'" />
     
-    <!-- Defer analytics scripts for better performance -->
-    <script defer>
-      // Microsoft Clarity - User Behavior Tracking (deferred)
-      window.addEventListener('load', function() {
+    <!-- Defer analytics scripts - load after interaction for best performance -->
+    <script>
+      // Delay all analytics until user interacts or after 5 seconds
+      var analyticsLoaded = false;
+      function loadAnalytics() {
+        if (analyticsLoaded) return;
+        analyticsLoaded = true;
+        
+        // Microsoft Clarity
         (function(c,l,a,r,i,t,y){
           c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
           t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
           y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
         })(window, document, "clarity", "script", "nr1s8g9kq7");
+
+        // Google Analytics 4 (only if you have a real ID)
+        // Commented out as placeholder ID causes unused JS warnings
+      }
+      
+      // Load on first interaction or after 5s idle
+      ['mousedown', 'keydown', 'touchstart', 'scroll'].forEach(function(e) {
+        window.addEventListener(e, loadAnalytics, {once: true, passive: true});
       });
-    </script>
-
-    <!-- Google Analytics 4 - Deferred for better performance -->
-    <script defer>
-      window.addEventListener('load', function() {
-        var gtagScript = document.createElement('script');
-        gtagScript.async = true;
-        gtagScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX';
-        document.head.appendChild(gtagScript);
-        
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        window.gtag = gtag;
-        gtag('js', new Date());
-        
-        gtag('config', 'G-XXXXXXXXXX', {
-          'send_page_view': true,
-          'allow_google_signals': true,
-          'allow_ad_personalization_signals': true,
-          'cookie_flags': 'SameSite=None;Secure'
-        });
-
-        // Track CTA button clicks
-        document.querySelectorAll('a[href*="kup"], button[type="submit"]').forEach(function(btn) {
-          btn.addEventListener('click', function() {
-            gtag('event', 'cta_click', {
-              'event_category': 'engagement',
-              'event_label': this.innerText || 'CTA Button',
-              'value': 1
-            });
-          });
-        });
-
-        // Track scroll depth with throttling
-        var scrollDepth = 0;
-        var scrollTimeout;
-        window.addEventListener('scroll', function() {
-          if (scrollTimeout) return;
-          scrollTimeout = setTimeout(function() {
-            scrollTimeout = null;
-            var currentDepth = Math.round((window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100);
-            if (currentDepth > scrollDepth && currentDepth % 25 === 0) {
-              scrollDepth = currentDepth;
-              gtag('event', 'scroll', {
-                'event_category': 'engagement',
-                'event_label': scrollDepth + '% scrolled',
-                'value': scrollDepth
-              });
-            }
-          }, 100);
-        }, { passive: true });
-
-        // Track form submissions
-        document.querySelectorAll('form').forEach(function(form) {
-          form.addEventListener('submit', function(e) {
-            gtag('event', 'form_submit', {
-              'event_category': 'conversion',
-              'event_label': 'Purchase Form',
-              'value': 97
-            });
-          });
-        });
-
-        // Track outbound links
-        document.querySelectorAll('a[href^="http"]').forEach(function(link) {
-          if (!link.href.includes(window.location.hostname)) {
-            link.addEventListener('click', function() {
-              gtag('event', 'click', {
-                'event_category': 'outbound',
-                'event_label': this.href,
-                'transport_type': 'beacon'
-              });
-            });
-          }
-        });
-      });
+      setTimeout(loadAnalytics, 5000);
     </script>
   </head>
 
