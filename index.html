@@ -34,9 +34,8 @@
     <link rel="dns-prefetch" href="https://www.clarity.ms" />
     <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
     
-    <!-- Non-render-blocking font loading with preload pattern -->
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" /></noscript>
+    <!-- Preload actual font files for instant rendering -->
+    <link rel="preload" href="https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2" as="font" type="font/woff2" crossorigin />
     
     <!-- Prefetch key routes for instant navigation -->
     <link rel="prefetch" href="/dashboard" as="document" />
@@ -52,7 +51,12 @@
       #root{min-height:100vh;min-height:100dvh}
       .animate-spin{animation:spin 1s linear infinite}
       @keyframes spin{to{transform:rotate(360deg)}}
+      /* Font-face with swap for immediate text rendering */
+      @font-face{font-family:'Inter';font-style:normal;font-weight:400 900;font-display:swap;src:url(https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2) format('woff2')}
     </style>
+    
+    <!-- Load full font CSS after first paint -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'" />
     
     <!-- Defer analytics scripts for better performance -->
     <script defer>
