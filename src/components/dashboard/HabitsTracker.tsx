@@ -61,6 +61,15 @@ export const HabitsTracker = ({ userId, habits, onUpdate }: HabitsTrackerProps) 
   };
 
   const toggleHabitCompletion = async (habitId: string) => {
+    if (!userId) {
+      toast({
+        title: "Błąd",
+        description: "Musisz być zalogowany.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     const isCompleted = todayCompletions.has(habitId);
     
     try {
@@ -113,6 +122,15 @@ export const HabitsTracker = ({ userId, habits, onUpdate }: HabitsTrackerProps) 
   };
 
   const handleAddHabit = async () => {
+    if (!userId) {
+      toast({
+        title: "Błąd",
+        description: "Musisz być zalogowany, aby dodać nawyk.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     if (!newHabitName.trim()) {
       toast({
         title: "Błąd",
