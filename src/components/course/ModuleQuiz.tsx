@@ -14,7 +14,6 @@ interface QuizQuestion {
   option_b: string;
   option_c: string;
   option_d: string;
-  correct_option: string;
   question_order: number;
 }
 
@@ -24,6 +23,14 @@ interface ModuleQuizProps {
   onQuizComplete: () => void;
 }
 
+interface ValidationResult {
+  results: Record<string, boolean>;
+  correct_count: number;
+  total_count: number;
+  passed: boolean;
+  error?: string;
+}
+
 export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps) => {
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -31,6 +38,7 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [quizAttempt, setQuizAttempt] = useState<any>(null);
+  const [validationResults, setValidationResults] = useState<Record<string, boolean>>({});
   const { toast } = useToast();
 
   useEffect(() => {
@@ -56,10 +64,10 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
         return;
       }
 
-      // Fetch questions
+      // Fetch questions from the secure public view (without correct_option)
       const { data: questionsData, error } = await supabase
-        .from("quiz_questions")
-        .select("*")
+        .from("quiz_questions_public")
+        .select("id, module_id, question_text, option_a, option_b, option_c, option_d, question_order")
         .eq("module_id", moduleId)
         .order("question_order");
 
@@ -90,15 +98,32 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
     setSubmitting(true);
 
     try {
-      // Calculate score
-      let correctCount = 0;
-      questions.forEach((q) => {
-        if (answers[q.id] === q.correct_option) {
-          correctCount++;
-        }
-      });
+      // Validate answers server-side using the secure RPC
+      const { data: validationData, error: validationError } = await supabase
+        .rpc('validate_quiz_answers', {
+          _module_id: moduleId,
+          _answers: answers
+        });
 
-      const passed = correctCount >= 2; // Need 2/3 to pass
+      if (validationError) throw validationError;
+
+      const validation = validationData as unknown as ValidationResult;
+      
+      if (validation.error) {
+        toast({
+          title: "Błąd",
+          description: validation.error,
+          variant: "destructive",
+        });
+        setSubmitting(false);
+        return;
+      }
+
+      const correctCount = validation.correct_count;
+      const passed = validation.passed;
+      
+      // Store validation results for UI display
+      setValidationResults(validation.results || {});
 
       // Save attempt
       const { error } = await supabase
@@ -107,7 +132,7 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
           user_id: userId,
           module_id: moduleId,
           score: correctCount,
-          total_questions: questions.length,
+          total_questions: validation.total_count,
           completed: passed,
           completed_at: passed ? new Date().toISOString() : null,
         });
@@ -119,13 +144,13 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
       if (passed) {
         toast({
           title: "Gratulacje!",
-          description: `Ukończyłeś quiz z wynikiem ${correctCount}/${questions.length}. Możesz przejść dalej!`,
+          description: `Ukończyłeś quiz z wynikiem ${correctCount}/${validation.total_count}. Możesz przejść dalej!`,
         });
         onQuizComplete();
       } else {
         toast({
           title: "Spróbuj ponownie",
-          description: `Wynik: ${correctCount}/${questions.length}. Potrzebujesz co najmniej 2 poprawnych odpowiedzi.`,
+          description: `Wynik: ${correctCount}/${validation.total_count}. Potrzebujesz co najmniej 2 poprawnych odpowiedzi.`,
           variant: "destructive",
         });
         
@@ -133,6 +158,7 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
         setTimeout(() => {
           setSubmitted(false);
           setAnswers({});
+          setValidationResults({});
         }, 3000);
       }
     } catch (error) {
@@ -198,17 +224,18 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
                 >
                   {["A", "B", "C", "D"].map((option) => {
                     const optionText = question[`option_${option.toLowerCase()}` as keyof QuizQuestion] as string;
-                    const isCorrect = question.correct_option === option;
                     const isSelected = answers[question.id] === option;
-                    const showResult = submitted;
+                    const showResult = submitted && Object.keys(validationResults).length > 0;
+                    const isCorrect = validationResults[question.id] && isSelected;
+                    const isWrong = showResult && isSelected && !validationResults[question.id];
 
                     return (
                       <div
                         key={option}
                         className={`flex items-center space-x-3 p-4 rounded-lg border-2 transition-all ${
-                          showResult && isCorrect
+                          isCorrect
                             ? "border-green-500 bg-green-50 dark:bg-green-950"
-                            : showResult && isSelected && !isCorrect
+                            : isWrong
                             ? "border-red-500 bg-red-50 dark:bg-red-950"
                             : "border-border hover:border-primary/50"
                         }`}
@@ -222,8 +249,8 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
                             <span className="font-semibold mr-2">{option}.</span>
                             {optionText}
                           </span>
-                          {showResult && isCorrect && <CheckCircle2 className="h-5 w-5 text-green-600" />}
-                          {showResult && isSelected && !isCorrect && <XCircle className="h-5 w-5 text-red-600" />}
+                          {isCorrect && <CheckCircle2 className="h-5 w-5 text-green-600" />}
+                          {isWrong && <XCircle className="h-5 w-5 text-red-600" />}
                         </Label>
                       </div>
                     );
