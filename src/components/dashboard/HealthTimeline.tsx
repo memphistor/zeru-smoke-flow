@@ -77,68 +77,45 @@ export const HealthTimeline = ({ daysQuit, hasPurchase }: HealthTimelineProps) =
   // If no purchase, show locked state
   if (!hasPurchase) {
     return (
-      <Card className="border-border/50 shadow-lg">
-        <CardHeader>
-          <CardTitle className="text-2xl font-black flex items-center gap-2">
-            <Heart className="h-6 w-6 text-red-500" />
-            Twoja regeneracja zdrowia
-          </CardTitle>
-          <CardDescription>
-            Zmiany zachodzące w Twoim organizmie
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="text-center py-8">
-            <Lock className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-            <p className="text-muted-foreground mb-4">
-              Ta sekcja jest dostępna po zakupie kursu
-            </p>
-            <Button onClick={() => navigate("/")}>
-              Kup kurs ZeroDymu
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="text-center py-8">
+        <Lock className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+        <p className="text-muted-foreground mb-4">
+          Ta sekcja jest dostępna po zakupie kursu
+        </p>
+        <Button onClick={() => navigate("/")}>
+          Kup kurs ZeroDymu
+        </Button>
+      </div>
     );
   }
 
   return (
-    <Card className="border-border/50 shadow-lg">
-      <CardHeader>
-        <CardTitle className="text-2xl font-black flex items-center gap-2">
-          <Heart className="h-6 w-6 text-red-500" />
-          Twoja regeneracja zdrowia
-        </CardTitle>
-        <CardDescription>
-          Zmiany zachodzące w Twoim organizmie
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        {/* Current Status */}
-        <div className="p-4 bg-primary/10 rounded-lg border border-primary/20">
-          <div className="flex items-center gap-3 mb-2">
-            <Clock className="h-5 w-5 text-primary" />
-            <span className="font-semibold">Twój aktualny status</span>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Minęło <span className="font-bold text-primary">{daysQuit} dni</span> od rozpoczęcia kursu
-          </p>
-          {nextMilestone && (
-            <p className="text-sm text-muted-foreground mt-2">
-              Następny kamień milowy za{" "}
-              <span className="font-bold">{nextMilestone.days - daysQuit} dni</span>
-            </p>
-          )}
+    <div className="space-y-6">
+      {/* Current Status */}
+      <div className="p-4 bg-primary/10 rounded-lg border border-primary/20">
+        <div className="flex items-center gap-3 mb-2">
+          <Clock className="h-5 w-5 text-primary" />
+          <span className="font-semibold">Twój aktualny status</span>
         </div>
+        <p className="text-sm text-muted-foreground">
+          Minęło <span className="font-bold text-primary">{daysQuit} dni</span> od rozpoczęcia kursu
+        </p>
+        {nextMilestone && (
+          <p className="text-sm text-muted-foreground mt-2">
+            Następny kamień milowy za{" "}
+            <span className="font-bold">{nextMilestone.days - daysQuit} dni</span>
+          </p>
+        )}
+      </div>
 
-        {/* Timeline */}
-        <div className="space-y-4">
-          <h4 className="font-semibold text-sm uppercase tracking-wide text-muted-foreground">
-            Kamienie milowe
-          </h4>
-          <div className="relative space-y-4">
-            {/* Timeline line */}
-            <div className="absolute left-3 top-0 bottom-0 w-0.5 bg-border" />
+      {/* Timeline */}
+      <div className="space-y-4">
+        <h4 className="font-semibold text-sm uppercase tracking-wide text-muted-foreground">
+          Kamienie milowe
+        </h4>
+        <div className="relative space-y-4">
+          {/* Timeline line */}
+          <div className="absolute left-3 top-0 bottom-0 w-0.5 bg-border" />
             
             {milestones.map((milestone, index) => (
               <div key={index} className="relative pl-8">
@@ -164,10 +141,9 @@ export const HealthTimeline = ({ daysQuit, hasPurchase }: HealthTimelineProps) =
                   <p className="text-xs text-muted-foreground">{milestone.description}</p>
                 </div>
               </div>
-            ))}
-          </div>
+          ))}
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 };
