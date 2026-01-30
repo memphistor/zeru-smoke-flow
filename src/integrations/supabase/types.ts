@@ -601,7 +601,50 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      quiz_questions_public: {
+        Row: {
+          created_at: string | null
+          id: string | null
+          module_id: string | null
+          option_a: string | null
+          option_b: string | null
+          option_c: string | null
+          option_d: string | null
+          question_order: number | null
+          question_text: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string | null
+          module_id?: string | null
+          option_a?: string | null
+          option_b?: string | null
+          option_c?: string | null
+          option_d?: string | null
+          question_order?: number | null
+          question_text?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string | null
+          module_id?: string | null
+          option_a?: string | null
+          option_b?: string | null
+          option_c?: string | null
+          option_d?: string | null
+          question_order?: number | null
+          question_text?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_questions_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "course_modules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       get_days_since_purchase: {
@@ -618,6 +661,10 @@ export type Database = {
       user_has_module_access: {
         Args: { module_num: number; user_id_param: string }
         Returns: boolean
+      }
+      validate_quiz_answers: {
+        Args: { _answers: Json; _module_id: string }
+        Returns: Json
       }
     }
     Enums: {
