@@ -1,6 +1,5 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Award, Star, Zap, Crown, Medal } from "lucide-react";
+import { Star, Zap, Crown, Medal } from "lucide-react";
 
 interface Achievement {
   id: string;
@@ -70,90 +69,79 @@ export const AchievementsList = ({ achievements, completedModules, currentStreak
   ];
 
   return (
-    <Card className="border-border/50 shadow-lg">
-      <CardHeader>
-        <CardTitle className="text-2xl font-black flex items-center gap-2">
-          <Award className="h-6 w-6 text-primary" />
-          Osiągnięcia i nagrody
-        </CardTitle>
-        <CardDescription>
-          Zbieraj nagrody za systematyczną pracę
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        {/* Earned Achievements */}
-        {achievements.length > 0 && (
-          <div>
-            <h4 className="font-semibold mb-3 text-sm uppercase tracking-wide text-muted-foreground">
-              Zdobyte ({achievements.length})
-            </h4>
-            <div className="space-y-2">
-              {achievements.map((achievement) => (
-                <div
-                  key={achievement.id}
-                  className="flex items-center gap-3 p-3 bg-primary/10 border border-primary/20 rounded-lg"
-                >
-                  {getIconForType(achievement.achievement_type)}
-                  <div className="flex-1">
-                    <h5 className="font-semibold">{achievement.achievement_name}</h5>
-                    {achievement.description && (
-                      <p className="text-xs text-muted-foreground">{achievement.description}</p>
-                    )}
-                  </div>
-                  <Badge variant="secondary" className="text-xs">
-                    ✓
-                  </Badge>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Upcoming Achievements */}
+    <div className="space-y-6">
+      {/* Earned Achievements */}
+      {achievements.length > 0 && (
         <div>
           <h4 className="font-semibold mb-3 text-sm uppercase tracking-wide text-muted-foreground">
-            Do zdobycia
+            Zdobyte ({achievements.length})
           </h4>
           <div className="space-y-2">
-            {upcomingAchievements.map((achievement, index) => (
+            {achievements.map((achievement) => (
               <div
-                key={index}
-                className={`flex items-center gap-3 p-3 border rounded-lg ${
-                  achievement.unlocked
-                    ? "bg-primary/10 border-primary/20"
-                    : "border-border/50"
-                }`}
+                key={achievement.id}
+                className="flex items-center gap-3 p-3 bg-primary/10 border border-primary/20 rounded-lg"
               >
-                <div className={achievement.unlocked ? "opacity-100" : "opacity-30"}>
-                  <Medal className="h-6 w-6 text-primary" />
-                </div>
+                {getIconForType(achievement.achievement_type)}
                 <div className="flex-1">
-                  <h5 className="font-semibold">{achievement.name}</h5>
-                  <p className="text-xs text-muted-foreground mb-1">{achievement.description}</p>
-                  <div className="flex items-center gap-2">
-                    <div className="flex-1 h-1.5 bg-secondary rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-primary transition-all"
-                        style={{
-                          width: `${Math.min((achievement.progress / achievement.target) * 100, 100)}%`,
-                        }}
-                      />
-                    </div>
-                    <span className="text-xs font-semibold">
-                      {achievement.progress}/{achievement.target}
-                    </span>
-                  </div>
+                  <h5 className="font-semibold">{achievement.achievement_name}</h5>
+                  {achievement.description && (
+                    <p className="text-xs text-muted-foreground">{achievement.description}</p>
+                  )}
                 </div>
-                {achievement.unlocked && (
-                  <Badge variant="secondary" className="text-xs">
-                    ✓
-                  </Badge>
-                )}
+                <Badge variant="secondary" className="text-xs">
+                  ✓
+                </Badge>
               </div>
             ))}
           </div>
         </div>
-      </CardContent>
-    </Card>
+      )}
+
+      {/* Upcoming Achievements */}
+      <div>
+        <h4 className="font-semibold mb-3 text-sm uppercase tracking-wide text-muted-foreground">
+          Do zdobycia
+        </h4>
+        <div className="space-y-2">
+          {upcomingAchievements.map((achievement, index) => (
+            <div
+              key={index}
+              className={`flex items-center gap-3 p-3 border rounded-lg ${
+                achievement.unlocked
+                  ? "bg-primary/10 border-primary/20"
+                  : "border-border/50"
+              }`}
+            >
+              <div className={achievement.unlocked ? "opacity-100" : "opacity-30"}>
+                <Medal className="h-6 w-6 text-primary" />
+              </div>
+              <div className="flex-1">
+                <h5 className="font-semibold">{achievement.name}</h5>
+                <p className="text-xs text-muted-foreground mb-1">{achievement.description}</p>
+                <div className="flex items-center gap-2">
+                  <div className="flex-1 h-1.5 bg-secondary rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-primary transition-all"
+                      style={{
+                        width: `${Math.min((achievement.progress / achievement.target) * 100, 100)}%`,
+                      }}
+                    />
+                  </div>
+                  <span className="text-xs font-semibold">
+                    {achievement.progress}/{achievement.target}
+                  </span>
+                </div>
+              </div>
+              {achievement.unlocked && (
+                <Badge variant="secondary" className="text-xs">
+                  ✓
+                </Badge>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 };

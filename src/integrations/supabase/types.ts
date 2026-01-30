@@ -249,6 +249,44 @@ export type Database = {
           },
         ]
       }
+      lessons: {
+        Row: {
+          content: string | null
+          created_at: string
+          description: string | null
+          id: string
+          lesson_number: number
+          module_id: string
+          title: string
+        }
+        Insert: {
+          content?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          lesson_number: number
+          module_id: string
+          title: string
+        }
+        Update: {
+          content?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          lesson_number?: number
+          module_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lessons_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "course_modules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -320,6 +358,7 @@ export type Database = {
           correct_option: string
           created_at: string
           id: string
+          lesson_id: string | null
           module_id: string
           option_a: string
           option_b: string
@@ -332,6 +371,7 @@ export type Database = {
           correct_option: string
           created_at?: string
           id?: string
+          lesson_id?: string | null
           module_id: string
           option_a: string
           option_b: string
@@ -344,6 +384,7 @@ export type Database = {
           correct_option?: string
           created_at?: string
           id?: string
+          lesson_id?: string | null
           module_id?: string
           option_a?: string
           option_b?: string
@@ -353,6 +394,13 @@ export type Database = {
           question_text?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "quiz_questions_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "quiz_questions_module_id_fkey"
             columns: ["module_id"]
@@ -495,6 +543,41 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      user_lesson_progress: {
+        Row: {
+          completed: boolean
+          completed_at: string | null
+          created_at: string
+          id: string
+          lesson_id: string
+          user_id: string
+        }
+        Insert: {
+          completed?: boolean
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          lesson_id: string
+          user_id: string
+        }
+        Update: {
+          completed?: boolean
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          lesson_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_lesson_progress_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_progress: {
         Row: {
@@ -656,6 +739,10 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      user_has_lesson_access: {
+        Args: { lesson_id_param: string; user_id_param: string }
         Returns: boolean
       }
       user_has_module_access: {

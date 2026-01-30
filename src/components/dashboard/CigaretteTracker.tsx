@@ -3,9 +3,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Cigarette, TrendingDown, DollarSign, Heart, PiggyBank } from "lucide-react";
+import { Cigarette, TrendingDown, DollarSign, Heart, PiggyBank, Calendar } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import { format } from "date-fns";
+import { pl } from "date-fns/locale";
 
 interface CigaretteTrackerProps {
   userId: string;
@@ -17,12 +21,16 @@ interface CigaretteTrackerProps {
 }
 
 export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTrackerProps) => {
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [cigarettesSmoked, setCigarettesSmoked] = useState(todayLog?.cigarettes_smoked || 0);
   const [dailyGoal, setDailyGoal] = useState(todayLog?.daily_goal || 20);
   const [totalSavings, setTotalSavings] = useState(0);
   const [totalCigarettesNotSmoked, setTotalCigarettesNotSmoked] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [datePickerOpen, setDatePickerOpen] = useState(false);
   const { toast } = useToast();
+  
+  const isToday = selectedDate.toDateString() === new Date().toDateString();
 
   const cigaretteCost = 1.1; // ~1.1 PLN per cigarette (22 PLN / 20)
 
@@ -31,6 +39,37 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
       calculateTotalSavings();
     }
   }, [userId]);
+
+  useEffect(() => {
+    // Load data for selected date
+    if (userId && selectedDate) {
+      loadDateData();
+    }
+  }, [userId, selectedDate]);
+
+  const loadDateData = async () => {
+    try {
+      const dateStr = selectedDate.toISOString().split("T")[0];
+      const { data, error } = await supabase
+        .from("cigarette_logs")
+        .select("cigarettes_smoked, daily_goal")
+        .eq("user_id", userId)
+        .eq("log_date", dateStr)
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (data) {
+        setCigarettesSmoked(data.cigarettes_smoked);
+        setDailyGoal(data.daily_goal || 20);
+      } else {
+        setCigarettesSmoked(0);
+        // Keep the daily goal from previous entries
+      }
+    } catch (error) {
+      console.error("Error loading date data:", error);
+    }
+  };
 
   const calculateTotalSavings = async () => {
     try {
@@ -74,13 +113,13 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
     }
 
     try {
-      const today = new Date().toISOString().split('T')[0];
+      const dateStr = selectedDate.toISOString().split('T')[0];
       
       const { error } = await supabase
         .from("cigarette_logs")
         .upsert({
           user_id: userId,
-          log_date: today,
+          log_date: dateStr,
           cigarettes_smoked: cigarettesSmoked,
           daily_goal: dailyGoal,
         }, {
@@ -91,7 +130,9 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
 
       toast({
         title: "Zapisano!",
-        description: "Twoje dzisiejsze dane zostały zaktualizowane.",
+        description: isToday 
+          ? "Twoje dzisiejsze dane zostały zaktualizowane." 
+          : `Dane z ${format(selectedDate, "d MMMM", { locale: pl })} zostały zapisane.`,
       });
       
       // Recalculate totals
@@ -132,6 +173,39 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="grid gap-4">
+          {/* Date Selector */}
+          <div className="space-y-2">
+            <Label>Wybierz datę</Label>
+            <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="w-full justify-start text-left font-normal"
+                >
+                  <Calendar className="mr-2 h-4 w-4" />
+                  {isToday 
+                    ? "Dzisiaj" 
+                    : format(selectedDate, "d MMMM yyyy", { locale: pl })}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <CalendarComponent
+                  mode="single"
+                  selected={selectedDate}
+                  onSelect={(date) => {
+                    if (date) {
+                      setSelectedDate(date);
+                      setDatePickerOpen(false);
+                    }
+                  }}
+                  disabled={(date) => date > new Date()}
+                  locale={pl}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
+
           <div className="space-y-2">
             <Label htmlFor="daily-goal">Ile papierosów paliłeś dziennie przed kursem?</Label>
             <Input
@@ -159,7 +233,9 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="smoked-today">Dzisiaj wypaliłeś (papierosów)</Label>
+            <Label htmlFor="smoked-today">
+              {isToday ? "Dzisiaj wypaliłeś (papierosów)" : `${format(selectedDate, "d MMMM", { locale: pl })} wypaliłeś`}
+            </Label>
             <Input
               id="smoked-today"
               type="number"
@@ -185,7 +261,7 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
             />
           </div>
           <Button onClick={handleSave} className="w-full">
-            Zapisz dzisiejsze dane
+            {isToday ? "Zapisz dzisiejsze dane" : "Zapisz dane"}
           </Button>
         </div>
 

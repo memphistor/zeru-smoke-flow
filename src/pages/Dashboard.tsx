@@ -10,29 +10,31 @@ import {
   LogOut, 
   BookOpen, 
   CheckCircle2, 
-  Circle, 
   TrendingUp,
   Calendar,
   Award,
   Target,
-  PlayCircle,
   HelpCircle,
   FolderOpen,
   Menu,
-  X,
   Home,
   FileText,
-  Settings
+  Settings,
+  Heart
 } from "lucide-react";
 import { User } from "@supabase/supabase-js";
 import { StreakCounter } from "@/components/dashboard/StreakCounter";
 import { CigaretteTracker } from "@/components/dashboard/CigaretteTracker";
+import { CigaretteChart } from "@/components/dashboard/CigaretteChart";
 import { HabitsTracker } from "@/components/dashboard/HabitsTracker";
 import { AchievementsList } from "@/components/dashboard/AchievementsList";
 import { HealthTimeline } from "@/components/dashboard/HealthTimeline";
 import { ModuleUnlockStatus } from "@/components/dashboard/ModuleUnlockStatus";
 import { MyCourses } from "@/components/dashboard/MyCourses";
 import { SmokeFreeTracker } from "@/components/dashboard/SmokeFreeTracker";
+import { NextLessonCard } from "@/components/dashboard/NextLessonCard";
+import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
+import { CollapsibleSection } from "@/components/dashboard/CollapsibleSection";
 import InstallPWAInstructions from "@/components/InstallPWAInstructions";
 import ThemeToggle from "@/components/ThemeToggle";
 import {
@@ -68,12 +70,14 @@ export default function Dashboard() {
   const [achievements, setAchievements] = useState<any[]>([]);
   const [hasPurchase, setHasPurchase] = useState(false);
   const [daysSincePurchase, setDaysSincePurchase] = useState(0);
+  const [chartRefresh, setChartRefresh] = useState(0);
+  const [totalLessons, setTotalLessons] = useState(0);
+  const [completedLessons, setCompletedLessons] = useState(0);
   const navigate = useNavigate();
   const { toast } = useToast();
   const { isAdmin } = useAdminRole();
 
   useEffect(() => {
-    // IMPORTANT: Set up auth listener BEFORE checking session to avoid race conditions
     const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_OUT" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") {
         if (!session) {
@@ -87,7 +91,6 @@ export default function Dashboard() {
       }
     });
 
-    // Then check for existing session
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!session) {
         navigate("/auth");
@@ -138,13 +141,29 @@ export default function Dashboard() {
 
       if (modulesError) throw modulesError;
 
-      // Fetch user progress
+      // Fetch user progress (module-based)
       const { data: progressData, error: progressError } = await supabase
         .from("user_progress")
         .select("*")
         .eq("user_id", user?.id);
 
       if (progressError) throw progressError;
+
+      // Fetch lessons count
+      const { count: lessonsCount } = await supabase
+        .from("lessons")
+        .select("*", { count: "exact", head: true });
+
+      setTotalLessons(lessonsCount || 0);
+
+      // Fetch completed lessons count
+      const { count: completedCount } = await supabase
+        .from("user_lesson_progress")
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", user?.id)
+        .eq("completed", true);
+
+      setCompletedLessons(completedCount || 0);
 
       // Fetch streak data
       const { data: activitiesData } = await supabase
@@ -209,19 +228,16 @@ export default function Dashboard() {
     let longest = 1;
     let temp = 1;
 
-    // Sort by date descending
     const sorted = [...activities].sort((a, b) => 
       new Date(b.activity_date).getTime() - new Date(a.activity_date).getTime()
     );
 
-    // Check if today has activity
     const today = new Date().toISOString().split('T')[0];
     const hasToday = sorted[0]?.activity_date === today;
 
     if (!hasToday) {
       current = 0;
     } else {
-      // Calculate current streak
       for (let i = 0; i < sorted.length - 1; i++) {
         const currentDate = new Date(sorted[i].activity_date);
         const nextDate = new Date(sorted[i + 1].activity_date);
@@ -235,7 +251,6 @@ export default function Dashboard() {
       }
     }
 
-    // Calculate longest streak
     for (let i = 0; i < sorted.length - 1; i++) {
       const currentDate = new Date(sorted[i].activity_date);
       const nextDate = new Date(sorted[i + 1].activity_date);
@@ -253,72 +268,21 @@ export default function Dashboard() {
     setLongestStreak(Math.max(longest, current));
   };
 
-  const toggleModuleCompletion = async (moduleId: string, currentStatus: boolean) => {
-    try {
-      const existingProgress = progress.find((p) => p.module_id === moduleId);
-
-      if (existingProgress) {
-        const { error } = await supabase
-          .from("user_progress")
-          .update({
-            completed: !currentStatus,
-            completed_at: !currentStatus ? new Date().toISOString() : null,
-          })
-          .eq("user_id", user?.id)
-          .eq("module_id", moduleId);
-
-        if (error) throw error;
-      } else {
-        const { error } = await supabase
-          .from("user_progress")
-          .insert({
-            user_id: user?.id,
-            module_id: moduleId,
-            completed: true,
-            completed_at: new Date().toISOString(),
-          });
-
-        if (error) throw error;
-      }
-
-      // Update daily activity for streak tracking
-      if (!currentStatus) {
-        const today = new Date().toISOString().split('T')[0];
-        await supabase
-          .from("daily_activities")
-          .upsert({
-            user_id: user?.id,
-            activity_date: today,
-            modules_completed: 1,
-          }, {
-            onConflict: 'user_id,activity_date',
-            ignoreDuplicates: false,
-          });
-      }
-
-      await fetchData();
-      
-      toast({
-        title: !currentStatus ? "Ukończono moduł!" : "Cofnięto ukończenie",
-        description: !currentStatus ? "Świetna robota! Twoja seria trwa." : "",
-      });
-    } catch (error: any) {
-      toast({
-        title: "Błąd",
-        description: error.message,
-        variant: "destructive",
-      });
-    }
-  };
-
   const handleLogout = async () => {
     await supabase.auth.signOut();
     navigate("/");
   };
 
-  const completedCount = progress.filter((p) => p.completed).length;
+  const handleCigaretteUpdate = () => {
+    fetchData();
+    setChartRefresh(prev => prev + 1);
+  };
+
+  const completedModulesCount = progress.filter((p) => p.completed).length;
   const totalModules = modules.length;
-  const progressPercentage = totalModules > 0 ? (completedCount / totalModules) * 100 : 0;
+  
+  // Calculate progress based on lessons
+  const progressPercentage = totalLessons > 0 ? (completedLessons / totalLessons) * 100 : 0;
 
   const daysActive = user?.created_at 
     ? Math.floor((new Date().getTime() - new Date(user.created_at).getTime()) / (1000 * 60 * 60 * 24))
@@ -386,143 +350,179 @@ export default function Dashboard() {
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="container mx-auto px-4 py-4 md:py-8 max-w-7xl">
-        {/* Welcome Section */}
-        <div className="mb-6 md:mb-8">
-          <h2 className="text-2xl md:text-4xl font-black mb-1 md:mb-2">
-            Witaj z powrotem! 👋
-          </h2>
-          <p className="text-muted-foreground text-sm md:text-lg">
-            Kontynuuj swoją podróż do życia bez dymu
-          </p>
+      {/* Main Content with Sidebar */}
+      <div className="container mx-auto px-4 py-4 md:py-8 max-w-7xl">
+        <div className="flex gap-8">
+          {/* Sidebar - Desktop only */}
+          <DashboardSidebar />
+
+          {/* Main Content */}
+          <main className="flex-1 min-w-0">
+            {/* Welcome Section */}
+            <div className="mb-6 md:mb-8">
+              <h2 className="text-2xl md:text-4xl font-black mb-1 md:mb-2">
+                Witaj z powrotem! 👋
+              </h2>
+              <p className="text-muted-foreground text-sm md:text-lg">
+                Kontynuuj swoją podróż do życia bez dymu
+              </p>
+            </div>
+
+            {/* Next Lesson Card - TOP PRIORITY */}
+            <div id="next-lesson" className="mb-6 md:mb-8">
+              <NextLessonCard userId={user?.id!} />
+            </div>
+
+            {/* My Courses Section */}
+            <div id="courses" className="mb-6 md:mb-10">
+              <MyCourses userId={user?.id!} />
+            </div>
+
+            {/* Stats Grid */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6 md:mb-8">
+              <Card className="border-border/50 shadow-lg">
+                <CardHeader className="pb-2 md:pb-3 p-3 md:p-6">
+                  <CardDescription className="text-[10px] md:text-xs uppercase tracking-wide font-semibold">
+                    Postęp kursu
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="p-3 md:p-6 pt-0">
+                  <div className="flex items-center gap-2 md:gap-3">
+                    <Target className="h-6 w-6 md:h-8 md:w-8 text-primary" />
+                    <div className="text-xl md:text-3xl font-black">{Math.round(progressPercentage)}%</div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="border-border/50 shadow-lg">
+                <CardHeader className="pb-2 md:pb-3 p-3 md:p-6">
+                  <CardDescription className="text-[10px] md:text-xs uppercase tracking-wide font-semibold">
+                    Ukończone lekcje
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="p-3 md:p-6 pt-0">
+                  <div className="flex items-center gap-2 md:gap-3">
+                    <CheckCircle2 className="h-6 w-6 md:h-8 md:w-8 text-primary" />
+                    <div className="text-xl md:text-3xl font-black">
+                      {completedLessons}/{totalLessons}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="border-border/50 shadow-lg">
+                <CardHeader className="pb-2 md:pb-3 p-3 md:p-6">
+                  <CardDescription className="text-[10px] md:text-xs uppercase tracking-wide font-semibold">
+                    Dni w kursie
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="p-3 md:p-6 pt-0">
+                  <div className="flex items-center gap-2 md:gap-3">
+                    <Calendar className="h-6 w-6 md:h-8 md:w-8 text-primary" />
+                    <div className="text-xl md:text-3xl font-black">{daysActive}</div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <StreakCounter currentStreak={currentStreak} longestStreak={longestStreak} />
+            </div>
+
+            {/* Overall Progress */}
+            <Card className="mb-6 md:mb-8 border-border/50 shadow-lg">
+              <CardHeader className="p-4 md:p-6">
+                <CardTitle className="text-lg md:text-2xl font-black flex items-center gap-2">
+                  <TrendingUp className="h-5 w-5 md:h-6 md:w-6 text-primary" />
+                  Twój postęp w kursie
+                </CardTitle>
+                <CardDescription className="text-xs md:text-sm">
+                  Ukończyłeś {completedLessons} z {totalLessons} lekcji ({completedModulesCount}/{totalModules} modułów)
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="p-4 md:p-6 pt-0">
+                <Progress value={progressPercentage} className="h-2 md:h-3" />
+              </CardContent>
+            </Card>
+
+            {/* Cigarette Tracker - BEFORE Smoke Free */}
+            <div id="cigarettes" className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8 mb-6 md:mb-8">
+              <CigaretteTracker 
+                userId={user?.id!} 
+                todayLog={todayLog}
+                onUpdate={handleCigaretteUpdate}
+              />
+              {/* Cigarette Chart */}
+              <CigaretteChart 
+                userId={user?.id!}
+                refreshTrigger={chartRefresh}
+              />
+            </div>
+
+            {/* Smoke Free Tracker - AFTER Cigarettes */}
+            <div className="mb-6 md:mb-8">
+              <SmokeFreeTracker 
+                userId={user?.id!} 
+                onUpdate={fetchData}
+              />
+            </div>
+
+            {/* Habits Tracker */}
+            <div id="habits" className="mb-6 md:mb-8">
+              <HabitsTracker 
+                userId={user?.id!} 
+                habits={habits}
+                onUpdate={fetchData}
+              />
+            </div>
+
+            {/* Achievements - Collapsible */}
+            <div id="achievements" className="mb-6 md:mb-8">
+              <CollapsibleSection
+                title="Osiągnięcia i nagrody"
+                icon={<Award className="h-5 w-5 md:h-6 md:w-6 text-primary" />}
+                storageKey="achievements"
+                badge={achievements.length}
+              >
+                <AchievementsList 
+                  achievements={achievements}
+                  completedModules={completedModulesCount}
+                  currentStreak={currentStreak}
+                />
+              </CollapsibleSection>
+            </div>
+
+            {/* Health Timeline - Collapsible */}
+            <div id="health" className="mb-6 md:mb-8">
+              <CollapsibleSection
+                title="Twoja regeneracja zdrowia"
+                icon={<Heart className="h-5 w-5 md:h-6 md:w-6 text-red-500" />}
+                storageKey="health"
+              >
+                <HealthTimeline daysQuit={daysSincePurchase} hasPurchase={hasPurchase} />
+              </CollapsibleSection>
+            </div>
+
+            {/* Modules List - Collapsible */}
+            <div className="mb-6 md:mb-8">
+              <CollapsibleSection
+                title="Moduły kursu"
+                icon={<BookOpen className="h-5 w-5 md:h-6 md:w-6 text-primary" />}
+                storageKey="modules"
+                badge={`${completedModulesCount}/${totalModules}`}
+              >
+                <p className="text-xs md:text-sm text-muted-foreground mb-4">
+                  Każdy moduł odblokowuje się po ukończeniu quizu z poprzedniego modułu
+                </p>
+                <ModuleUnlockStatus />
+              </CollapsibleSection>
+            </div>
+
+            {/* PWA Install Instructions */}
+            <div id="pwa">
+              <InstallPWAInstructions className="mb-6 md:mb-8" />
+            </div>
+          </main>
         </div>
-
-        {/* My Courses Section */}
-        <div className="mb-6 md:mb-10">
-          <MyCourses userId={user?.id!} />
-        </div>
-
-        {/* Stats Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6 md:mb-8">
-          <Card className="border-border/50 shadow-lg">
-            <CardHeader className="pb-2 md:pb-3 p-3 md:p-6">
-              <CardDescription className="text-[10px] md:text-xs uppercase tracking-wide font-semibold">
-                Postęp kursu
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="p-3 md:p-6 pt-0">
-              <div className="flex items-center gap-2 md:gap-3">
-                <Target className="h-6 w-6 md:h-8 md:w-8 text-primary" />
-                <div className="text-xl md:text-3xl font-black">{Math.round(progressPercentage)}%</div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-border/50 shadow-lg">
-            <CardHeader className="pb-2 md:pb-3 p-3 md:p-6">
-              <CardDescription className="text-[10px] md:text-xs uppercase tracking-wide font-semibold">
-                Ukończone moduły
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="p-3 md:p-6 pt-0">
-              <div className="flex items-center gap-2 md:gap-3">
-                <CheckCircle2 className="h-6 w-6 md:h-8 md:w-8 text-primary" />
-                <div className="text-xl md:text-3xl font-black">
-                  {completedCount}/{totalModules}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-border/50 shadow-lg">
-            <CardHeader className="pb-2 md:pb-3 p-3 md:p-6">
-              <CardDescription className="text-[10px] md:text-xs uppercase tracking-wide font-semibold">
-                Dni w kursie
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="p-3 md:p-6 pt-0">
-              <div className="flex items-center gap-2 md:gap-3">
-                <Calendar className="h-6 w-6 md:h-8 md:w-8 text-primary" />
-                <div className="text-xl md:text-3xl font-black">{daysActive}</div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <StreakCounter currentStreak={currentStreak} longestStreak={longestStreak} />
-        </div>
-
-        {/* Overall Progress */}
-        <Card className="mb-6 md:mb-8 border-border/50 shadow-lg">
-          <CardHeader className="p-4 md:p-6">
-            <CardTitle className="text-lg md:text-2xl font-black flex items-center gap-2">
-              <TrendingUp className="h-5 w-5 md:h-6 md:w-6 text-primary" />
-              Twój postęp w kursie
-            </CardTitle>
-            <CardDescription className="text-xs md:text-sm">
-              Ukończyłeś {completedCount} z {totalModules} modułów
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-4 md:p-6 pt-0">
-            <Progress value={progressPercentage} className="h-2 md:h-3" />
-          </CardContent>
-        </Card>
-
-        {/* Smoke Free Tracker - Full Width */}
-        <div className="mb-6 md:mb-8">
-          <SmokeFreeTracker 
-            userId={user?.id!} 
-            onUpdate={fetchData}
-          />
-        </div>
-
-        {/* Two Column Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8 mb-6 md:mb-8">
-          <CigaretteTracker 
-            userId={user?.id!} 
-            todayLog={todayLog}
-            onUpdate={fetchData}
-          />
-          <HabitsTracker 
-            userId={user?.id!} 
-            habits={habits}
-            onUpdate={fetchData}
-          />
-        </div>
-
-        {/* Achievements */}
-        <div className="mb-6 md:mb-8">
-          <AchievementsList 
-            achievements={achievements}
-            completedModules={completedCount}
-            currentStreak={currentStreak}
-          />
-        </div>
-
-        {/* Health Timeline */}
-        <div className="mb-6 md:mb-8">
-          <HealthTimeline daysQuit={daysSincePurchase} hasPurchase={hasPurchase} />
-        </div>
-
-        {/* Modules List with Unlock Status */}
-        <Card className="border-border/50 shadow-lg mb-6 md:mb-8">
-          <CardHeader className="p-4 md:p-6">
-            <CardTitle className="text-lg md:text-2xl font-black flex items-center gap-2">
-              <BookOpen className="h-5 w-5 md:h-6 md:w-6 text-primary" />
-              Moduły kursu
-            </CardTitle>
-            <CardDescription className="text-xs md:text-sm">
-              Każdy moduł odblokowuje się dzień po dniu od daty zakupu
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-4 md:p-6 pt-0">
-            <ModuleUnlockStatus />
-          </CardContent>
-        </Card>
-
-        {/* PWA Install Instructions */}
-        <InstallPWAInstructions className="mb-6 md:mb-8" />
-      </main>
+      </div>
     </div>
   );
 }
