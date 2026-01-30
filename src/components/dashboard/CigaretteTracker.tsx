@@ -64,6 +64,15 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
   const savingsToday = Math.max(0, dailyGoal - cigarettesSmoked) * cigaretteCost;
 
   const handleSave = async () => {
+    if (!userId) {
+      toast({
+        title: "Błąd",
+        description: "Musisz być zalogowany, aby zapisać dane.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     try {
       const today = new Date().toISOString().split('T')[0];
       
