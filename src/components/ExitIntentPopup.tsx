@@ -93,7 +93,8 @@ const ExitIntentPopup = ({ onCheckout }: ExitIntentPopupProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent className="sm:max-w-md border-primary/20 bg-background">
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-md max-h-[85vh] overflow-y-auto rounded-2xl border-primary/20 bg-background p-4 sm:p-6">
+
         <DialogHeader className="text-center">
           <div className="mx-auto mb-4 w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
             <Gift className="w-8 h-8 text-primary" />
