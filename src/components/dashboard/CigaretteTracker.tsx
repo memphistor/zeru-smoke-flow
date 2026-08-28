@@ -75,22 +75,24 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
 
   const calculateTotalSavings = async () => {
     try {
-      // Get all cigarette logs for the user
+      // Get all cigarette logs for the user (newest first)
       const { data: logs, error } = await supabase
         .from("cigarette_logs")
-        .select("cigarettes_smoked, daily_goal")
-        .eq("user_id", userId);
+        .select("cigarettes_smoked, daily_goal, log_date")
+        .eq("user_id", userId)
+        .order("log_date", { ascending: false });
 
       if (error) throw error;
 
       if (logs && logs.length > 0) {
-        let totalNotSmoked = 0;
-        
-        logs.forEach(log => {
-          const goal = log.daily_goal || 20; // Default to 20 if no goal set
-          const notSmoked = Math.max(0, goal - log.cigarettes_smoked);
-          totalNotSmoked += notSmoked;
-        });
+        // Single baseline for the whole history (from the most recent entry)
+        // so editing an old day's goal cannot inflate total savings.
+        const baseline = logs.find((l) => l.daily_goal && l.daily_goal > 0)?.daily_goal || 20;
+
+        const totalNotSmoked = logs.reduce(
+          (sum, log) => sum + Math.max(0, baseline - log.cigarettes_smoked),
+          0
+        );
 
         setTotalCigarettesNotSmoked(totalNotSmoked);
         setTotalSavings(totalNotSmoked * cigaretteCost);
@@ -101,6 +103,7 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
       setLoading(false);
     }
   };
+
 
   const savingsToday = Math.max(0, dailyGoal - cigarettesSmoked) * cigaretteCost;
 
@@ -172,7 +175,7 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
           Kalkulator papierosów
         </CardTitle>
         <CardDescription>
-          Śledź swój postęp i oszczędności
+          Codzienny wpis papierosów, oszczędności i redukcja (edycja do 7 dni wstecz)
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -202,7 +205,12 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
                       setDatePickerOpen(false);
                     }
                   }}
-                  disabled={(date) => date > new Date()}
+                  disabled={(date) => {
+                    const limit = new Date();
+                    limit.setHours(0, 0, 0, 0);
+                    limit.setDate(limit.getDate() - 7);
+                    return date > new Date() || date < limit;
+                  }}
                   locale={pl}
                   initialFocus
                 />
@@ -211,7 +219,7 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="daily-goal">Ile papierosów paliłeś dziennie przed kursem?</Label>
+            <Label htmlFor="daily-goal">Ile papierosów paliłeś dziennie przed kursem? (bazowy poziom dla wszystkich obliczeń)</Label>
             <Input
               id="daily-goal"
               type="number"

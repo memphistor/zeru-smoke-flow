@@ -64,6 +64,7 @@ export const SmokeFreeTracker = ({ userId, onUpdate }: SmokeFreeTrackerProps) =>
   const [resetting, setResetting] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const [todayCigarettes, setTodayCigarettes] = useState<number | null>(null);
+  const [relapseDate, setRelapseDate] = useState<string | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -72,22 +73,10 @@ export const SmokeFreeTracker = ({ userId, onUpdate }: SmokeFreeTrackerProps) =>
 
   const fetchData = async () => {
     try {
-      // Check today's cigarette log
       const today = new Date().toISOString().split('T')[0];
-      const { data: todayLog } = await supabase
-        .from("cigarette_logs")
-        .select("cigarettes_smoked")
-        .eq("user_id", userId)
-        .eq("log_date", today)
-        .maybeSingle();
 
-      setTodayCigarettes(todayLog?.cigarettes_smoked ?? null);
-      
-      // Tracker is active only if today's log shows 0 cigarettes
-      const trackerActive = todayLog?.cigarettes_smoked === 0;
-      setIsActive(trackerActive);
-
-      const { data: existingData, error } = await supabase
+      // Get (or create) the tracker row first — start_date defines the window
+      let { data: existingData, error } = await supabase
         .from("smoke_free_tracker")
         .select("*")
         .eq("user_id", userId)
@@ -95,20 +84,7 @@ export const SmokeFreeTracker = ({ userId, onUpdate }: SmokeFreeTrackerProps) =>
 
       if (error) throw error;
 
-      if (existingData) {
-        // Calculate current streak based on start_date only if active
-        const startDate = new Date(existingData.start_date);
-        const todayDate = new Date();
-        const diffTime = todayDate.getTime() - startDate.getTime();
-        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-        
-        setStartDateStr(existingData.start_date);
-        setData({
-          ...existingData,
-          current_streak_days: trackerActive ? diffDays : 0,
-        } as SmokeFreeData);
-      } else {
-        // Create new tracker entry
+      if (!existingData) {
         const { data: newData, error: insertError } = await supabase
           .from("smoke_free_tracker")
           .insert({
@@ -122,9 +98,41 @@ export const SmokeFreeTracker = ({ userId, onUpdate }: SmokeFreeTrackerProps) =>
           .single();
 
         if (insertError) throw insertError;
-        setStartDateStr(today);
-        setData(newData as SmokeFreeData);
+        existingData = newData;
       }
+
+      // Logs from the start date onwards. Missing days are NEUTRAL — they do
+      // not break the streak. Only an explicit log > 0 counts as a relapse.
+      const { data: logs, error: logsError } = await supabase
+        .from("cigarette_logs")
+        .select("log_date, cigarettes_smoked")
+        .eq("user_id", userId)
+        .gte("log_date", existingData.start_date)
+        .order("log_date", { ascending: false });
+
+      if (logsError) throw logsError;
+
+      const relapse = (logs || []).find((l) => l.cigarettes_smoked > 0) || null;
+      const hasZeroDay = (logs || []).some((l) => l.cigarettes_smoked === 0);
+      const todayLog = (logs || []).find((l) => l.log_date === today) || null;
+
+      setTodayCigarettes(todayLog?.cigarettes_smoked ?? null);
+      setRelapseDate(relapse?.log_date ?? null);
+
+      const trackerActive = hasZeroDay && !relapse;
+      setIsActive(trackerActive);
+
+      const startDate = new Date(existingData.start_date);
+      const diffDays = Math.floor(
+        (new Date(today).getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)
+      );
+
+      setStartDateStr(existingData.start_date);
+      setData({
+        ...existingData,
+        current_streak_days: trackerActive ? Math.max(0, diffDays) : 0,
+      } as SmokeFreeData);
+
     } catch (error: any) {
       console.error("Error fetching smoke free data:", error);
     } finally {
@@ -300,7 +308,7 @@ export const SmokeFreeTracker = ({ userId, onUpdate }: SmokeFreeTrackerProps) =>
                 Tracker Niepalenia
               </CardTitle>
               <CardDescription className="text-xs md:text-sm">
-                Twoja droga do życia bez dymu
+                Seria dni bez papierosa (na podstawie wpisów z kalkulatora)
               </CardDescription>
             </div>
             {currentMilestone && isActive && (
@@ -326,23 +334,20 @@ export const SmokeFreeTracker = ({ userId, onUpdate }: SmokeFreeTrackerProps) =>
                 Tracker nieaktywny
               </p>
               <p className="text-xs md:text-sm text-muted-foreground mb-4">
-                {todayCigarettes === null 
-                  ? "Aby aktywować tracker, najpierw wpisz dzisiejsze dane w kalkulatorze papierosów."
-                  : todayCigarettes > 0 
-                    ? `Dziś wypaliłeś ${todayCigarettes} papierosów. Tracker aktywuje się, gdy wpisujesz 0.`
-                    : "Kliknij poniżej, aby rozpocząć swoją podróż!"}
+                {relapseDate
+                  ? `Ostatni wpis z papierosami: ${new Date(relapseDate).toLocaleDateString("pl-PL")}. Zresetuj licznik, aby zacząć od nowa.`
+                  : "Aby aktywować tracker, zapisz w kalkulatorze dzień z wynikiem 0 papierosów."}
               </p>
-              {todayCigarettes === null && (
-                <p className="text-xs text-muted-foreground">
-                  Tracker liczy tylko dni, w których nie zapaliłeś żadnego papierosa.
-                </p>
-              )}
-              {todayCigarettes === 0 && (
-                <Button onClick={handleStartTracker} className="mt-2">
+              <p className="text-xs text-muted-foreground">
+                Brak wpisu nie zeruje serii — liczy się tylko dzień z wpisanymi papierosami.
+              </p>
+              {!relapseDate && (
+                <Button onClick={handleStartTracker} className="mt-3">
                   <Sparkles className="h-4 w-4 mr-2" />
-                  Rozpocznij tracking
+                  Rozpocznij tracking (dziś 0 papierosów)
                 </Button>
               )}
+
             </div>
           )}
 
