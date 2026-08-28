@@ -22,6 +22,8 @@ const EbookLanding = lazy(() => import("./pages/EbookLanding"));
 const EbookDownload = lazy(() => import("./pages/EbookDownload"));
 const Help = lazy(() => import("./pages/Help"));
 const Materials = lazy(() => import("./pages/Materials"));
+const Terms = lazy(() => import("./pages/Terms"));
+const Privacy = lazy(() => import("./pages/Privacy"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 // Configure QueryClient with optimized settings
@@ -65,6 +67,8 @@ const App = () => (
           <Route path="/ebook/pobierz" element={<LazyRoute element={<EbookDownload />} />} />
           <Route path="/pomoc" element={<LazyRoute element={<Help />} />} />
           <Route path="/materialy" element={<LazyRoute element={<Materials />} />} />
+          <Route path="/regulamin" element={<LazyRoute element={<Terms />} />} />
+          <Route path="/polityka-prywatnosci" element={<LazyRoute element={<Privacy />} />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<LazyRoute element={<NotFound />} />} />
         </Routes>

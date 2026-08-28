@@ -34,7 +34,7 @@ const StickyMobileCTA = ({ onClick, isLoading = false }: StickyMobileCTAProps) =
           size="lg"
           className="h-11 sm:h-12 px-4 sm:px-6 font-bold shadow-lg text-xs sm:text-sm whitespace-nowrap flex-shrink-0 active:scale-[0.98] transition-transform"
         >
-          {isLoading ? "..." : "🔥 Kup teraz"}
+          {isLoading ? "..." : "Kup teraz"}
         </Button>
       </div>
     </div>

@@ -144,7 +144,7 @@ const ExitIntentPopup = ({ onCheckout }: ExitIntentPopupProps) => {
               onClick={handleCheckout}
               className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-6"
             >
-              Tak, chcę rzucić palenie za 97 zł
+              Kup teraz
             </Button>
             <Button 
               variant="ghost" 
