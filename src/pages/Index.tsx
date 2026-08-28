@@ -86,13 +86,13 @@ const Index = () => {
               <User className="h-4 w-4" />
               Panel użytkownika
             </Button>
-            <Button onClick={handleCheckout} disabled={isLoading} size="sm" className="bg-primary hover:bg-primary/90 shadow-md">
+            <Button onClick={()=>handleCheckout("header_desktop")} disabled={isLoading} size="sm" className="bg-primary hover:bg-primary/90 shadow-md">
               {isLoading ? "Ładowanie..." : "🔥 Kup teraz"}
             </Button>
           </nav>
           <div className="flex lg:hidden items-center gap-1.5 xs:gap-2">
             <ThemeToggle />
-            <Button onClick={handleCheckout} disabled={isLoading} size="sm" className="bg-primary hover:bg-primary/90 text-[11px] xs:text-xs px-2.5 xs:px-3 h-8 shadow-md active:scale-[0.98] transition-transform">
+            <Button onClick={()=>handleCheckout("header_mobile")} disabled={isLoading} size="sm" className="bg-primary hover:bg-primary/90 text-[11px] xs:text-xs px-2.5 xs:px-3 h-8 shadow-md active:scale-[0.98] transition-transform">
               {isLoading ? "..." : "🔥 Kup"}
             </Button>
             <Button onClick={()=>navigate("/dashboard")} variant="ghost" size="sm" className="p-2 h-10 w-10">
@@ -131,7 +131,7 @@ const Index = () => {
         <div className="container mx-auto px-4 md:px-6 text-center relative z-10 max-w-5xl py-10 xs:py-12 md:py-20">
           <h1 className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl lg:text-8xl font-black mb-4 md:mb-8 tracking-tight leading-[0.95] text-balance">System, nie siła woli.</h1>
           <p className="text-sm xs:text-base sm:text-lg md:text-xl lg:text-2xl text-muted-foreground mb-6 xs:mb-8 md:mb-12 max-w-3xl mx-auto font-medium px-1">Opanuj metodę kaizen i ikigai, by rzucić palenie metodą małych kroków. Bez wstrząsów, bez powrotu do nałogu.</p>
-          <Button onClick={handleCheckout} disabled={isLoading} size="lg" className="h-11 xs:h-12 md:h-14 px-5 xs:px-6 md:px-10 font-bold shadow-premium-lg text-sm md:text-base active:scale-[0.98] transition-transform">
+          <Button onClick={()=>handleCheckout("hero")} disabled={isLoading} size="lg" className="h-11 xs:h-12 md:h-14 px-5 xs:px-6 md:px-10 font-bold shadow-premium-lg text-sm md:text-base active:scale-[0.98] transition-transform">
             {isLoading ? "Przygotowywanie płatności..." : "Kup teraz"}
           </Button>
           <div className="mt-10 xs:mt-12 md:mt-20 max-w-4xl mx-auto">
@@ -272,7 +272,7 @@ const Index = () => {
             <p className="text-sm md:text-lg text-muted-foreground mb-3">
               <span className="font-bold text-foreground">Która wersja siebie</span> chcesz być za 90 dni?
             </p>
-            <Button onClick={()=>scrollTo("purchase")} size="lg" className="h-11 md:h-14 px-6 md:px-10 font-bold text-sm md:text-base">
+            <Button onClick={()=>scrollTo("purchase","which_version_section")} size="lg" className="h-11 md:h-14 px-6 md:px-10 font-bold text-sm md:text-base">
               Wybieram wolność
             </Button>
           </div>
@@ -308,7 +308,7 @@ const Index = () => {
 
       <section className="py-12 md:py-32 bg-secondary"><div className="container mx-auto px-4 md:px-6 max-w-6xl"><h2 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-black text-center mb-4 md:mb-8 tracking-tight">Twoja transformacja</h2><p className="text-center text-sm md:text-xl text-muted-foreground mb-6 md:mb-20 max-w-3xl mx-auto">Każdy etap jest zaplanowany.</p><div className="relative"><div className="absolute left-3 md:left-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-primary via-primary to-transparent hidden md:block"/><div className="space-y-3 md:space-y-12">{[["Dzień 1-7","Fundament","Zrozumiesz mechanizmy nałogu."],["Dzień 8-14","Pierwsze kroki","Wprowadzisz mały krok Kaizen."],["Dzień 15-30","Momentum","Budujesz nowe nawyki."],["Dzień 31-60","Ikigai","Wypełniasz pustkę celem."],["Dzień 61-90","Wolność","Ciało i umysł są wolne."],["Po 90 dniach","Nowe życie","Jesteś niepalącym."]].map(([time,title,desc],i)=><div key={i} className="flex gap-3 md:gap-8 items-start"><div className="hidden md:flex w-12 h-12 md:w-16 md:h-16 rounded-full bg-primary flex-shrink-0 items-center justify-center text-white font-black text-lg md:text-xl relative z-10">{i+1}</div><Card className="flex-1 p-4 md:p-10 bg-background"><div className="text-[10px] md:text-sm font-bold text-primary mb-0.5 md:mb-2 uppercase tracking-wider">{time}</div><h3 className="text-sm md:text-2xl font-bold mb-1 md:mb-4">{title}</h3><p className="text-muted-foreground text-xs md:text-lg">{desc}</p></Card></div>)}</div></div></div></section>
 
-      <section className="py-12 md:py-32 bg-secondary"><div className="container mx-auto px-4 md:px-6 text-center max-w-3xl"><h2 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-black mb-4 md:mb-6 tracking-tight">Gotowy na życie bez dymu?</h2><p className="text-sm md:text-xl text-muted-foreground mb-5 md:mb-10">30 dni na przetestowanie kursu bez ryzyka.</p><Button onClick={()=>scrollTo("purchase")} size="lg" className="h-11 md:h-14 px-6 md:px-10 font-bold text-sm md:text-base">Dołącz za 97 zł</Button></div></section>
+      <section className="py-12 md:py-32 bg-secondary"><div className="container mx-auto px-4 md:px-6 text-center max-w-3xl"><h2 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-black mb-4 md:mb-6 tracking-tight">Gotowy na życie bez dymu?</h2><p className="text-sm md:text-xl text-muted-foreground mb-5 md:mb-10">30 dni na przetestowanie kursu bez ryzyka.</p><Button onClick={()=>scrollTo("purchase","ready_section")} size="lg" className="h-11 md:h-14 px-6 md:px-10 font-bold text-sm md:text-base">Dołącz za 97 zł</Button></div></section>
 
       <section className="py-12 md:py-32"><div className="container mx-auto px-4 md:px-6 max-w-6xl"><h2 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-black text-center mb-4 md:mb-8 tracking-tight">Historie sukcesu</h2><p className="text-center text-sm md:text-xl text-muted-foreground mb-6 md:mb-20">Osoby, które przeszły transformację.</p><div className="space-y-4 md:space-y-16">{[[45,"Anna K., 34 lata","15 lat palenia","5 mies. bez dymu","Próbowałam WSZYSTKIEGO. ZeroDymu był inny od pierwszego dnia. Metoda małych kroków to jedyna rzecz, która zadziałała.","2 190 zł oszczędzone"],[12,"Tomasz W., 41 lat","20 lat palenia","Rok bez dymu","Myślałem, że już zawsze będę palić. ZeroDymu to był game changer. Dziś minął rok. ROK.","6 570 zł oszczędzone"],[33,"Marek J., 29 lat","8 lat palenia","8 mies. bez dymu","Nie muszę być gotowy – muszę mieć SYSTEM. To działa. Wolność.","4 800 zł oszczędzone"]].map(([img,name,background,result,story,benefits],i)=><Card key={i} className="p-4 md:p-12 bg-card"><div className="flex flex-col md:flex-row gap-3 md:gap-8"><img src={`https://i.pravatar.cc/200?img=${img}`} alt={name as string} className="w-16 h-16 md:w-32 md:h-32 rounded-full mx-auto md:mx-0 flex-shrink-0"/><div className="flex-1 text-center md:text-left"><div className="mb-2 md:mb-4"><div className="text-base md:text-2xl font-bold mb-0.5">{name}</div><div className="text-primary font-semibold text-xs md:text-base">{result}</div><div className="text-[10px] md:text-sm text-muted-foreground">{background}</div></div><blockquote className="text-sm md:text-xl leading-relaxed mb-3 md:mb-6 border-l-2 md:border-l-4 border-primary pl-3 md:pl-6 italic text-left">"{story}"</blockquote><div className="bg-secondary p-2 md:p-6 rounded-lg text-xs md:text-sm text-muted-foreground">{benefits}</div></div></div></Card>)}</div></div></section>
 
@@ -371,7 +371,7 @@ const Index = () => {
           
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Button 
-              onClick={()=>scrollTo("purchase")} 
+              onClick={()=>scrollTo("purchase","promo_section")} 
               size="lg" 
               className="h-12 md:h-14 px-8 md:px-12 font-bold shadow-premium-lg text-sm md:text-base w-full sm:w-auto"
             >
@@ -390,7 +390,7 @@ const Index = () => {
       </section>
 
       {/* Additional Sales Sections */}
-      <SalesSection onCheckout={handleCheckout} isLoading={isLoading} />
+      <SalesSection onCheckout={()=>handleCheckout("sales_section")} isLoading={isLoading} />
 
       {/* Security Certificates Section */}
       <section className="py-12 md:py-28 bg-secondary">
@@ -425,7 +425,7 @@ const Index = () => {
                 </div>
                 <div className="space-y-3 md:space-y-6">
                   <Button 
-                    onClick={handleCheckout} 
+                    onClick={()=>handleCheckout("purchase_section")} 
                     disabled={isLoading}
                     size="lg" 
                     className="w-full h-11 md:h-14 font-bold text-sm md:text-base"
@@ -449,8 +449,8 @@ const Index = () => {
       {/* Spacer so the sticky mobile CTA never covers footer content */}
       <div className="h-24 lg:hidden" aria-hidden="true" />
 
-      <StickyMobileCTA onClick={handleCheckout} isLoading={isLoading} />
-      <ExitIntentPopup onCheckout={handleCheckout} />
+      <StickyMobileCTA onClick={()=>handleCheckout("sticky_mobile")} isLoading={isLoading} />
+      <ExitIntentPopup onCheckout={()=>handleCheckout("exit_intent_popup")} />
 
     </div>
   );
