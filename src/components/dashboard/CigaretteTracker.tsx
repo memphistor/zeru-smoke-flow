@@ -219,7 +219,7 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="daily-goal">Ile papierosów paliłeś dziennie przed kursem?</Label>
+            <Label htmlFor="daily-goal">Ile papierosów paliłeś dziennie przed kursem? (bazowy poziom dla wszystkich obliczeń)</Label>
             <Input
               id="daily-goal"
               type="number"

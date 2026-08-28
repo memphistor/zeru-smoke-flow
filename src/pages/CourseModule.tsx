@@ -320,7 +320,7 @@ const CourseModule = () => {
           <ModuleQuiz
             moduleId={module.id}
             userId={user.id}
-            onQuizComplete={() => setQuizCompleted(true)}
+            onQuizComplete={handleQuizComplete}
           />
         </section>
 

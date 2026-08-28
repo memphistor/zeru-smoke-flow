@@ -308,7 +308,7 @@ export const SmokeFreeTracker = ({ userId, onUpdate }: SmokeFreeTrackerProps) =>
                 Tracker Niepalenia
               </CardTitle>
               <CardDescription className="text-xs md:text-sm">
-                Twoja droga do życia bez dymu
+                Seria dni bez papierosa (na podstawie wpisów z kalkulatora)
               </CardDescription>
             </div>
             {currentMilestone && isActive && (
