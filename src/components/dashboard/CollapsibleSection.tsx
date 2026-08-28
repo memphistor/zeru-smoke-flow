@@ -46,6 +46,7 @@ export const CollapsibleSection = ({
         <CollapsibleTrigger asChild>
           <Button
             variant="ghost"
+            aria-label={`${isOpen ? "Zwiń" : "Rozwiń"} sekcję: ${title}`}
             className="w-full flex items-center justify-between p-4 md:p-6 hover:bg-muted/50 rounded-none h-auto"
           >
             <div className="flex items-center gap-2">
@@ -58,11 +59,12 @@ export const CollapsibleSection = ({
               )}
             </div>
             {isOpen ? (
-              <ChevronUp className="h-5 w-5 text-muted-foreground" />
+              <ChevronUp className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
             ) : (
-              <ChevronDown className="h-5 w-5 text-muted-foreground" />
+              <ChevronDown className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
             )}
           </Button>
+
         </CollapsibleTrigger>
         <CollapsibleContent>
           <div className="p-4 md:p-6 pt-0">{children}</div>
