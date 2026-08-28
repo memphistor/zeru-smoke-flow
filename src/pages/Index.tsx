@@ -35,8 +35,10 @@ const Index = () => {
 
 
   const handleCheckout = async () => {
+    trackCtaClick("index", "checkout");
     try {
       setIsLoading(true);
+
       
       // Guest checkout - no login required
       const { data, error } = await supabase.functions.invoke("create-payment");
@@ -71,7 +73,7 @@ const Index = () => {
     <div className="min-h-screen bg-background pb-20 lg:pb-0">
       <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-lg">
         <div className="container mx-auto px-3 xs:px-4 md:px-6 py-2 md:py-3 flex items-center justify-between">
-          <button onClick={()=>window.scrollTo({top:0,behavior:"smooth"})} className="text-lg xs:text-xl md:text-2xl font-bold cursor-pointer hover:text-primary transition-colors" aria-label="ZeroDymu - przewiń na górę">ZeroDymu</button>
+          <button onClick={()=>window.scrollTo({top:0,behavior:scrollBehavior()})} className="text-lg xs:text-xl md:text-2xl font-bold cursor-pointer hover:text-primary transition-colors" aria-label="ZeroDymu - przewiń na górę">ZeroDymu</button>
           <nav className="hidden lg:flex items-center gap-4 xl:gap-6">
             {[['for-you','Metoda'],['modules','Moduły'],['testimonials','Opinie'],['faq','FAQ']].map(([id,name])=><button key={id} onClick={()=>scrollTo(id)} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">{name}</button>)}
             <button onClick={()=>navigate("/blog")} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Blog</button>
