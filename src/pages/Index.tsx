@@ -68,7 +68,7 @@ const Index = () => {
         <div className="container mx-auto px-3 xs:px-4 md:px-6 py-2 md:py-3 flex items-center justify-between">
           <button onClick={()=>window.scrollTo({top:0,behavior:"smooth"})} className="text-lg xs:text-xl md:text-2xl font-bold cursor-pointer hover:text-primary transition-colors" aria-label="ZeroDymu - przewiń na górę">ZeroDymu</button>
           <nav className="hidden lg:flex items-center gap-4 xl:gap-6">
-            {[['method','Metoda'],['modules','Moduły'],['testimonials','Opinie'],['faq','FAQ']].map(([id,name])=><button key={id} onClick={()=>scrollTo(id)} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">{name}</button>)}
+            {[['for-you','Metoda'],['modules','Moduły'],['testimonials','Opinie'],['faq','FAQ']].map(([id,name])=><button key={id} onClick={()=>scrollTo(id)} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">{name}</button>)}
             <button onClick={()=>navigate("/blog")} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Blog</button>
             <button onClick={()=>navigate("/darmowy-ebook")} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Darmowy ebook</button>
             <ThemeToggle />
@@ -97,7 +97,7 @@ const Index = () => {
         {mobileMenuOpen && (
           <div className="lg:hidden border-t border-border bg-background/95 backdrop-blur-lg">
             <nav className="container mx-auto px-4 py-4 flex flex-col gap-3">
-              {[['method','Metoda'],['modules','Moduły'],['testimonials','Opinie'],['faq','FAQ']].map(([id,name])=>
+              {[['for-you','Metoda'],['modules','Moduły'],['testimonials','Opinie'],['faq','FAQ']].map(([id,name])=>
                 <button 
                   key={id} 
                   onClick={()=>{scrollTo(id);setMobileMenuOpen(false);}} 
@@ -141,7 +141,7 @@ const Index = () => {
         </div>
       </section>
 
-      <section className="py-12 md:py-28 bg-secondary">
+      <section id="for-you" className="py-12 md:py-28 bg-secondary">
         <div className="container mx-auto px-4 md:px-6 max-w-6xl">
           <p className="text-center text-xs md:text-sm font-semibold text-primary mb-3 md:mb-4 uppercase tracking-wider">Rozpoznajesz się?</p>
           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-center mb-8 md:mb-16 tracking-tight">ZeroDymu jest dla Ciebie, jeśli...</h2>
