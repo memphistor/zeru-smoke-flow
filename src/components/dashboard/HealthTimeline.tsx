@@ -1,6 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Heart, Clock, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BuyCourseCTA } from "@/components/dashboard/BuyCourseCTA";
 import { useNavigate } from "react-router-dom";
 
 interface HealthTimelineProps {
@@ -82,9 +83,7 @@ export const HealthTimeline = ({ daysQuit, hasPurchase }: HealthTimelineProps) =
         <p className="text-muted-foreground mb-4">
           Ta sekcja jest dostępna po zakupie kursu
         </p>
-        <Button onClick={() => navigate("/")}>
-          Kup kurs ZeroDymu
-        </Button>
+        <BuyCourseCTA className="max-w-xs mx-auto" />
       </div>
     );
   }
