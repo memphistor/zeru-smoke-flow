@@ -63,6 +63,18 @@
       .initial-spinner{width:32px;height:32px;border:3px solid hsl(var(--primary));border-top-color:transparent;border-radius:9999px}
       .initial-text{font-size:14px;color:hsl(var(--muted-foreground))}
     </style>
+
+    <!-- Apply saved theme before first paint to avoid light/dark flash on direct navigation -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme') || 'system';
+          var dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
+
     
     <!-- Load full font CSS after first paint -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'" />
