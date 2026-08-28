@@ -50,11 +50,14 @@ const Blog = () => {
       <header className="sticky top-0 z-50 backdrop-blur-lg bg-background/90 border-b border-border">
         <div className="container mx-auto px-4 py-3 md:py-4">
           <div className="flex items-center justify-between">
-            <Button variant="ghost" size="sm" onClick={() => navigate("/")}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              <span className="hidden sm:inline">Strona główna</span>
-              <span className="sm:hidden">Wróć</span>
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" size="sm" onClick={() => navigate("/")}>
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                <span className="hidden sm:inline">Strona główna</span>
+                <span className="sm:hidden">Wróć</span>
+              </Button>
+              <button onClick={() => navigate("/")} className="text-lg md:text-xl font-bold cursor-pointer hover:text-primary transition-colors" aria-label="ZeroDymu - strona główna">ZeroDymu</button>
+            </div>
             <Button size="sm" onClick={() => navigate("/dashboard")}>
               <span className="hidden sm:inline">Panel użytkownika</span>
               <span className="sm:hidden">Panel</span>
