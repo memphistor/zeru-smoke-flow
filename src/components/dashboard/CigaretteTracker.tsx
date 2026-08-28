@@ -205,8 +205,13 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
                       setDatePickerOpen(false);
                     }
                   }}
-                  disabled={(date) => date > new Date()}
-                  locale={pl}
+                  disabled={(date) => {
+                    const limit = new Date();
+                    limit.setHours(0, 0, 0, 0);
+                    limit.setDate(limit.getDate() - 7);
+                    return date > new Date() || date < limit;
+                  }}
+
                   initialFocus
                 />
               </PopoverContent>
