@@ -8,6 +8,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { ModuleQuiz } from "@/components/course/ModuleQuiz";
+import { logDailyActivity } from "@/lib/activity";
+import { getErrorMessage } from "@/lib/errors";
 
 interface Module {
   id: string;
