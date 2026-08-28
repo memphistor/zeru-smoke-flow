@@ -8,6 +8,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Target, Plus, X, CheckCircle2, Calendar } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { logDailyActivity } from "@/lib/activity";
+import { getErrorMessage } from "@/lib/errors";
 
 interface Habit {
   id: string;
