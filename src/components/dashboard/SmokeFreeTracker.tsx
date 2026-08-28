@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { getErrorMessage } from "@/lib/errors";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -180,7 +181,7 @@ export const SmokeFreeTracker = ({ userId, onUpdate }: SmokeFreeTrackerProps) =>
     } catch (error: any) {
       toast({
         title: "Błąd",
-        description: error.message,
+        description: getErrorMessage(error),
         variant: "destructive",
       });
     }
@@ -216,7 +217,7 @@ export const SmokeFreeTracker = ({ userId, onUpdate }: SmokeFreeTrackerProps) =>
     } catch (error: any) {
       toast({
         title: "Błąd",
-        description: error.message,
+        description: getErrorMessage(error),
         variant: "destructive",
       });
     } finally {
