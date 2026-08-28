@@ -385,16 +385,20 @@ export default function Dashboard() {
             </div>
 
             {/* Stats Grid */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6 md:mb-8">
+            <div
+              className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6 md:mb-8"
+              aria-live="polite"
+              aria-label="Twoje statystyki"
+            >
               <Card className="border-border/50 shadow-lg">
                 <CardHeader className="pb-2 md:pb-3 p-3 md:p-6">
-                  <CardDescription className="text-[10px] md:text-xs uppercase tracking-wide font-semibold">
+                  <CardDescription className="text-xs uppercase tracking-wide font-semibold">
                     Postęp kursu
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="p-3 md:p-6 pt-0">
                   <div className="flex items-center gap-2 md:gap-3">
-                    <Target className="h-6 w-6 md:h-8 md:w-8 text-primary" />
+                    <Target className="h-6 w-6 md:h-8 md:w-8 text-primary" aria-hidden="true" />
                     <div className="text-xl md:text-3xl font-black">{Math.round(progressPercentage)}%</div>
                   </div>
                 </CardContent>
@@ -402,13 +406,13 @@ export default function Dashboard() {
 
               <Card className="border-border/50 shadow-lg">
                 <CardHeader className="pb-2 md:pb-3 p-3 md:p-6">
-                  <CardDescription className="text-[10px] md:text-xs uppercase tracking-wide font-semibold">
+                  <CardDescription className="text-xs uppercase tracking-wide font-semibold">
                     Ukończone lekcje
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="p-3 md:p-6 pt-0">
                   <div className="flex items-center gap-2 md:gap-3">
-                    <CheckCircle2 className="h-6 w-6 md:h-8 md:w-8 text-primary" />
+                    <CheckCircle2 className="h-6 w-6 md:h-8 md:w-8 text-primary" aria-hidden="true" />
                     <div className="text-xl md:text-3xl font-black">
                       {completedLessons}/{totalLessons}
                     </div>
@@ -418,13 +422,13 @@ export default function Dashboard() {
 
               <Card className="border-border/50 shadow-lg">
                 <CardHeader className="pb-2 md:pb-3 p-3 md:p-6">
-                  <CardDescription className="text-[10px] md:text-xs uppercase tracking-wide font-semibold">
+                  <CardDescription className="text-xs uppercase tracking-wide font-semibold">
                     Dni w kursie
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="p-3 md:p-6 pt-0">
                   <div className="flex items-center gap-2 md:gap-3">
-                    <Calendar className="h-6 w-6 md:h-8 md:w-8 text-primary" />
+                    <Calendar className="h-6 w-6 md:h-8 md:w-8 text-primary" aria-hidden="true" />
                     <div className="text-xl md:text-3xl font-black">{daysActive}</div>
                   </div>
                 </CardContent>
@@ -432,6 +436,7 @@ export default function Dashboard() {
 
               <StreakCounter currentStreak={currentStreak} longestStreak={longestStreak} />
             </div>
+
 
             {/* Overall Progress */}
             <Card className="mb-6 md:mb-8 border-border/50 shadow-lg">
