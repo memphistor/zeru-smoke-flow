@@ -175,7 +175,7 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
           Kalkulator papierosów
         </CardTitle>
         <CardDescription>
-          Śledź swój postęp i oszczędności
+          Codzienny wpis papierosów, oszczędności i redukcja (edycja do 7 dni wstecz)
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
