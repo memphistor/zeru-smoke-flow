@@ -54,7 +54,7 @@ export const ModuleUnlockStatus = () => {
 
   if (loading) {
     return (
-      <Card className="p-6">
+      <Card className="p-4 md:p-6">
         <p className="text-muted-foreground">Ładowanie modułów...</p>
       </Card>
     );
