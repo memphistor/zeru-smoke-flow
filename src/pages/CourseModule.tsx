@@ -151,6 +151,26 @@ const CourseModule = () => {
     }
   };
 
+  // Zdany quiz = moduł ukończony (jedno źródło prawdy dla postępu)
+  const handleQuizComplete = async () => {
+    setQuizCompleted(true);
+
+    if (!progress || progress.completed) return;
+
+    const { error } = await supabase
+      .from("user_progress")
+      .update({ completed: true, completed_at: new Date().toISOString() })
+      .eq("id", progress.id);
+
+    if (error) {
+      console.error("Nie udało się oznaczyć modułu jako ukończonego:", error.message);
+      return;
+    }
+
+    setProgress({ ...progress, completed: true });
+    await logDailyActivity(user?.id);
+  };
+
   const goToNextModule = () => {
     const nextModule = parseInt(moduleNumber!) + 1;
     if (nextModule <= 6) {
