@@ -118,7 +118,7 @@ const EbookLanding = () => {
               <p className="text-base md:text-xl text-muted-foreground mb-6 md:mb-8 font-medium px-2 md:px-0">
                 Odkryj sprawdzone metody, które pomogły tysiącom osób uwolnić się od nałogu. Bez gum, plastrów i siły woli.
               </p>
-              <div className="space-y-3 md:space-y-4 mb-8 md:mb-10 text-left max-w-md mx-auto md:mx-0">
+              <div className="space-y-3 md:space-y-4 mb-6 md:mb-8 text-left max-w-md mx-auto md:mx-0">
                 {[
                   "Zrozum psychologię nałogu nikotynowego",
                   "Poznaj metodę małych kroków (Kaizen)",
@@ -132,6 +132,9 @@ const EbookLanding = () => {
                   </div>
                 ))}
               </div>
+              <Button onClick={() => navigate("/#purchase")} size="lg" className="h-12 md:h-14 px-6 md:px-10 font-bold shadow-premium-lg text-sm md:text-base mb-8 md:mb-10">
+                Zobacz kurs główny
+              </Button>
             </div>
             
             <div className="card-reveal">
@@ -244,8 +247,8 @@ const EbookLanding = () => {
             <p className="text-base md:text-xl text-muted-foreground mb-6 md:mb-8 max-w-2xl mx-auto px-2">
               Ten ebook to dopiero początek. Kurs ZeroDymu to kompletny, 90-dniowy program z quizami, śledzeniem postępów i wsparciem społeczności.
             </p>
-            <Button onClick={() => navigate("/")} size="lg" className="h-12 md:h-14 px-6 md:px-10 font-bold shadow-premium-lg text-sm md:text-base">
-              Zobacz kurs główny (97 zł)
+            <Button onClick={() => navigate("/#purchase")} size="lg" className="h-12 md:h-14 px-6 md:px-10 font-bold shadow-premium-lg text-sm md:text-base">
+              Zobacz kurs główny
             </Button>
           </div>
         </div>
