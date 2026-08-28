@@ -14,7 +14,8 @@ import TrustBadges from "@/components/TrustBadges";
 import ThemeToggle from "@/components/ThemeToggle";
 import SalesSection from "@/components/SalesSection";
 import SecurityCertificates from "@/components/SecurityCertificates";
-import heroVideo from "@/assets/hero-video.mp4";
+import heroVideoAsset from "@/assets/hero-video.mp4.asset.json";
+const heroVideo = (heroVideoAsset as { url: string }).url;
 
 const Index = () => {
   const navigate = useNavigate();
