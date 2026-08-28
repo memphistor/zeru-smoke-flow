@@ -245,12 +245,16 @@ export const HabitsTracker = ({ userId, habits, onUpdate }: HabitsTrackerProps) 
       <CardContent className="space-y-4">
         {showAddForm && (
           <div className="p-4 border border-border/50 rounded-lg space-y-3 bg-secondary/20">
+            <label htmlFor="habit-name" className="sr-only">Nazwa nawyku</label>
             <Input
+              id="habit-name"
               placeholder="Nazwa nawyku (np. 'Medytacja poranna')"
               value={newHabitName}
               onChange={(e) => setNewHabitName(e.target.value)}
             />
+            <label htmlFor="habit-desc" className="sr-only">Opis nawyku (opcjonalnie)</label>
             <Textarea
+              id="habit-desc"
               placeholder="Opis (opcjonalnie)"
               value={newHabitDescription}
               onChange={(e) => setNewHabitDescription(e.target.value)}

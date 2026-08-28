@@ -191,6 +191,15 @@ export function MyCourses({ userId }: MyCourseProps) {
             <Card 
               key={course.id}
               className="group relative overflow-hidden border-border/50 bg-gradient-to-br from-card to-muted/20 hover:border-primary/30 transition-all cursor-pointer"
+              role="button"
+              tabIndex={0}
+              aria-label={`Otwórz kurs ${course.title}`}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  handleCourseClick(course);
+                }
+              }}
               onClick={() => handleCourseClick(course)}
             >
               <CardContent className="p-6">
