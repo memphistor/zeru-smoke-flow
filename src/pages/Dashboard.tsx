@@ -115,100 +115,85 @@ export default function Dashboard() {
 
   const fetchData = async () => {
     try {
-      // Check for purchase
-      const { data: purchaseData } = await supabase
-        .from("purchases")
-        .select("purchased_at")
-        .eq("user_id", user?.id)
-        .eq("status", "completed")
-        .order("purchased_at", { ascending: true })
-        .limit(1)
-        .maybeSingle();
+      const uid = user?.id;
+      const today = new Date().toISOString().split("T")[0];
 
-      if (purchaseData?.purchased_at) {
+      // Wszystkie zapytania równolegle zamiast jedno po drugim
+      const [
+        purchaseRes,
+        modulesRes,
+        progressRes,
+        lessonsRes,
+        completedLessonsRes,
+        activitiesRes,
+        todayLogRes,
+        habitsRes,
+        achievementsRes,
+      ] = await Promise.all([
+        supabase
+          .from("purchases")
+          .select("purchased_at")
+          .eq("user_id", uid)
+          .eq("status", "completed")
+          .order("purchased_at", { ascending: true })
+          .limit(1)
+          .maybeSingle(),
+        supabase.from("course_modules").select("*").order("module_number"),
+        supabase.from("user_progress").select("*").eq("user_id", uid),
+        supabase.from("lessons").select("*", { count: "exact", head: true }),
+        supabase
+          .from("user_lesson_progress")
+          .select("*", { count: "exact", head: true })
+          .eq("user_id", uid)
+          .eq("completed", true),
+        supabase
+          .from("daily_activities")
+          .select("activity_date")
+          .eq("user_id", uid)
+          .order("activity_date", { ascending: false }),
+        supabase
+          .from("cigarette_logs")
+          .select("*")
+          .eq("user_id", uid)
+          .eq("log_date", today)
+          .maybeSingle(),
+        supabase
+          .from("user_habits")
+          .select("*")
+          .eq("user_id", uid)
+          .eq("is_active", true)
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("user_achievements")
+          .select("*")
+          .eq("user_id", uid)
+          .order("earned_at", { ascending: false }),
+      ]);
+
+      if (modulesRes.error) throw modulesRes.error;
+      if (progressRes.error) throw progressRes.error;
+
+      const purchasedAt = purchaseRes.data?.purchased_at;
+      if (purchasedAt) {
         setHasPurchase(true);
-        const purchaseDate = new Date(purchaseData.purchased_at);
-        const today = new Date();
-        const daysDiff = Math.floor((today.getTime() - purchaseDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+        const purchaseDate = new Date(purchasedAt);
+        const daysDiff =
+          Math.floor((new Date().getTime() - purchaseDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
         setDaysSincePurchase(daysDiff);
       } else {
         setHasPurchase(false);
         setDaysSincePurchase(0);
       }
 
-      // Fetch modules
-      const { data: modulesData, error: modulesError } = await supabase
-        .from("course_modules")
-        .select("*")
-        .order("module_number");
+      setTotalLessons(lessonsRes.count || 0);
+      setCompletedLessons(completedLessonsRes.count || 0);
+      calculateStreak(activitiesRes.data || []);
+      setTodayLog(todayLogRes.data);
+      setHabits(habitsRes.data || []);
+      setAchievements(achievementsRes.data || []);
+      setModules(modulesRes.data || []);
+      setProgress(progressRes.data || []);
 
-      if (modulesError) throw modulesError;
-
-      // Fetch user progress (module-based)
-      const { data: progressData, error: progressError } = await supabase
-        .from("user_progress")
-        .select("*")
-        .eq("user_id", user?.id);
-
-      if (progressError) throw progressError;
-
-      // Fetch lessons count
-      const { count: lessonsCount } = await supabase
-        .from("lessons")
-        .select("*", { count: "exact", head: true });
-
-      setTotalLessons(lessonsCount || 0);
-
-      // Fetch completed lessons count
-      const { count: completedCount } = await supabase
-        .from("user_lesson_progress")
-        .select("*", { count: "exact", head: true })
-        .eq("user_id", user?.id)
-        .eq("completed", true);
-
-      setCompletedLessons(completedCount || 0);
-
-      // Fetch streak data
-      const { data: activitiesData } = await supabase
-        .from("daily_activities")
-        .select("*")
-        .eq("user_id", user?.id)
-        .order("activity_date", { ascending: false });
-
-      calculateStreak(activitiesData || []);
-
-      // Fetch today's cigarette log
-      const today = new Date().toISOString().split('T')[0];
-      const { data: todayLogData } = await supabase
-        .from("cigarette_logs")
-        .select("*")
-        .eq("user_id", user?.id)
-        .eq("log_date", today)
-        .maybeSingle();
-
-      setTodayLog(todayLogData);
-
-      // Fetch habits
-      const { data: habitsData } = await supabase
-        .from("user_habits")
-        .select("*")
-        .eq("user_id", user?.id)
-        .eq("is_active", true)
-        .order("created_at", { ascending: false });
-
-      setHabits(habitsData || []);
-
-      // Fetch achievements
-      const { data: achievementsData } = await supabase
-        .from("user_achievements")
-        .select("*")
-        .eq("user_id", user?.id)
-        .order("earned_at", { ascending: false });
-
-      setAchievements(achievementsData || []);
-
-      setModules(modulesData || []);
-      setProgress(progressData || []);
       setLoadError(null);
     } catch (error: any) {
       setLoadError(getErrorMessage(error));
