@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { X, Gift, Clock } from "lucide-react";
+import { trackPopupView, trackCtaClick } from "@/lib/analytics";
 
 interface ExitIntentPopupProps {
   onCheckout: () => void;
@@ -26,8 +27,9 @@ const ExitIntentPopup = ({ onCheckout }: ExitIntentPopupProps) => {
 
     let cleanedUp = false;
 
-    const showOnce = () => {
+    const showOnce = (trigger: string) => {
       if (cleanedUp) return;
+      trackPopupView("exit_intent", trigger);
       setIsOpen(true);
       setHasShown(true);
       sessionStorage.setItem("exitPopupShown", "true");
@@ -36,7 +38,7 @@ const ExitIntentPopup = ({ onCheckout }: ExitIntentPopupProps) => {
 
     // Desktop: mouse leaves viewport through the top edge
     const handleMouseLeave = (e: MouseEvent) => {
-      if (e.clientY <= 0) showOnce();
+      if (e.clientY <= 0) showOnce("mouse_leave");
     };
 
     // Mobile: no mouseleave exists. Use exit-like signals instead:
@@ -62,12 +64,12 @@ const ExitIntentPopup = ({ onCheckout }: ExitIntentPopupProps) => {
       // user must have explored the page (or spent 20s) before we treat a
       // fast upward flick near the top as exit intent
       const scrolledEnough = engaged || maxY > window.innerHeight;
-      if (scrolledEnough && delta > 80 && y < 400) showOnce();
+      if (scrolledEnough && delta > 80 && y < 400) showOnce("scroll_up");
     };
 
 
     const handleVisibility = () => {
-      if (document.visibilityState === "hidden" && engaged) showOnce();
+      if (document.visibilityState === "hidden" && engaged) showOnce("tab_hidden");
     };
 
     if (isTouch) {
@@ -90,6 +92,7 @@ const ExitIntentPopup = ({ onCheckout }: ExitIntentPopupProps) => {
 
 
   const handleCheckout = () => {
+    trackCtaClick("exit_intent_popup", "checkout");
     setIsOpen(false);
     onCheckout();
   };
