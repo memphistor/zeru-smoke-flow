@@ -129,6 +129,10 @@ const CourseModule = () => {
       if (error) throw error;
 
       setProgress({ ...progress, completed: !progress.completed });
+
+      if (!progress.completed) {
+        await logDailyActivity(user?.id);
+      }
       
       toast({
         title: !progress.completed ? "Moduł ukończony!" : "Moduł oznaczony jako nieukończony",
