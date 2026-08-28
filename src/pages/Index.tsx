@@ -16,7 +16,8 @@ import SalesSection from "@/components/SalesSection";
 import SecurityCertificates from "@/components/SecurityCertificates";
 import heroVideoAsset from "@/assets/hero-video.mp4.asset.json";
 const heroVideo = (heroVideoAsset as { url: string }).url;
-import { trackCtaClick } from "@/lib/analytics";
+import { trackCtaClick, trackNavClick } from "@/lib/analytics";
+import { useScrollDepth } from "@/hooks/useScrollDepth";
 import { scrollToId, scrollBehavior } from "@/lib/motion";
 
 
@@ -34,8 +35,8 @@ const Index = () => {
   }, []);
 
 
-  const handleCheckout = async () => {
-    trackCtaClick("index", "checkout");
+  const handleCheckout = async (source = "unknown") => {
+    trackCtaClick(source, "kup_kurs");
     try {
       setIsLoading(true);
 
@@ -63,8 +64,10 @@ const Index = () => {
     }
   };
 
-  const scrollTo = (id: string) => {
-    trackCtaClick("index", `scroll_${id}`);
+  useScrollDepth();
+
+  const scrollTo = (id: string, source = "cta") => {
+    trackNavClick(id, source);
     scrollToId(id);
   };
 
@@ -75,7 +78,7 @@ const Index = () => {
         <div className="container mx-auto px-3 xs:px-4 md:px-6 py-2 md:py-3 flex items-center justify-between">
           <button onClick={()=>window.scrollTo({top:0,behavior:scrollBehavior()})} className="text-lg xs:text-xl md:text-2xl font-bold cursor-pointer hover:text-primary transition-colors" aria-label="ZeroDymu - przewiń na górę">ZeroDymu</button>
           <nav className="hidden lg:flex items-center gap-4 xl:gap-6">
-            {[['for-you','Metoda'],['modules','Moduły'],['testimonials','Opinie'],['faq','FAQ']].map(([id,name])=><button key={id} onClick={()=>scrollTo(id)} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">{name}</button>)}
+            {[['for-you','Metoda'],['modules','Moduły'],['testimonials','Opinie'],['faq','FAQ']].map(([id,name])=><button key={id} onClick={()=>scrollTo(id,"header_nav")} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">{name}</button>)}
             <button onClick={()=>navigate("/blog")} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Blog</button>
             <button onClick={()=>navigate("/darmowy-ebook")} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Darmowy ebook</button>
             <ThemeToggle />
@@ -107,7 +110,7 @@ const Index = () => {
               {[['for-you','Metoda'],['modules','Moduły'],['testimonials','Opinie'],['faq','FAQ']].map(([id,name])=>
                 <button 
                   key={id} 
-                  onClick={()=>{scrollTo(id);setMobileMenuOpen(false);}} 
+                  onClick={()=>{scrollTo(id,"mobile_menu");setMobileMenuOpen(false);}} 
                   className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors py-2 text-left"
                 >
                   {name}
@@ -115,7 +118,7 @@ const Index = () => {
               )}
               <button onClick={()=>{navigate("/blog");setMobileMenuOpen(false);}} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors py-2 text-left">Blog</button>
               <button onClick={()=>{navigate("/darmowy-ebook");setMobileMenuOpen(false);}} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors py-2 text-left">Darmowy ebook</button>
-                <Button onClick={()=>{handleCheckout();setMobileMenuOpen(false);}} disabled={isLoading} size="sm" className="w-full mt-2">
+                <Button onClick={()=>{handleCheckout("mobile_menu");setMobileMenuOpen(false);}} disabled={isLoading} size="sm" className="w-full mt-2">
                   {isLoading ? "Ładowanie..." : "🔥 Kup teraz"}
                </Button>
             </nav>
