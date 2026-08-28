@@ -55,74 +55,72 @@ export function MyCourses({ userId }: MyCourseProps) {
 
   const fetchCourses = async () => {
     try {
-      // Fetch all active courses
-      const { data: coursesData } = await supabase
-        .from("courses")
-        .select("*")
-        .eq("is_active", true);
+      // Trzy niezależne zapytania równolegle
+      const [coursesRes, userCoursesRes, purchasesRes] = await Promise.all([
+        supabase.from("courses").select("*").eq("is_active", true),
+        supabase.from("user_courses").select("*").eq("user_id", userId),
+        supabase.from("purchases").select("id").eq("user_id", userId).eq("status", "completed"),
+      ]);
 
-      // Fetch user's enrolled courses
-      const { data: userCoursesData } = await supabase
-        .from("user_courses")
-        .select("*")
-        .eq("user_id", userId);
+      const coursesData = coursesRes.data;
+      const userCoursesData = userCoursesRes.data;
+      const purchases = purchasesRes.data;
 
-      // Check purchases for ZeroDymu course access
-      const { data: purchases } = await supabase
-        .from("purchases")
-        .select("*")
-        .eq("user_id", userId)
-        .eq("status", "completed");
-
-      // Calculate progress for each course (based on completed lessons)
+      // Postęp liczony hurtowo (bez zapytań per kurs)
       const progressMap: Record<string, number> = {};
-      
-      if (coursesData) {
-        await Promise.all(
-          coursesData.map(async (course) => {
-            const { data: modules } = await supabase
-              .from("course_modules")
-              .select("id")
-              .eq("course_id", course.id);
 
-            if (!modules || modules.length === 0) return;
+      if (coursesData && coursesData.length > 0) {
+        const courseIds = coursesData.map((c) => c.id);
 
-            const moduleIds = modules.map((m) => m.id);
+        const { data: modules } = await supabase
+          .from("course_modules")
+          .select("id, course_id")
+          .in("course_id", courseIds);
 
-            const { data: lessons } = await supabase
-              .from("lessons")
-              .select("id")
-              .in("module_id", moduleIds);
+        const moduleIds = (modules || []).map((m) => m.id);
 
-            if (lessons && lessons.length > 0) {
-              const lessonIds = lessons.map((l) => l.id);
-              const { data: completedLessons } = await supabase
-                .from("user_lesson_progress")
-                .select("id")
+        const [lessonsRes, completedLessonsRes, completedModulesRes] = await Promise.all([
+          moduleIds.length
+            ? supabase.from("lessons").select("id, module_id").in("module_id", moduleIds)
+            : Promise.resolve({ data: [] as any[] }),
+          supabase
+            .from("user_lesson_progress")
+            .select("lesson_id")
+            .eq("user_id", userId)
+            .eq("completed", true),
+          moduleIds.length
+            ? supabase
+                .from("user_progress")
+                .select("module_id")
                 .eq("user_id", userId)
                 .eq("completed", true)
-                .in("lesson_id", lessonIds);
+                .in("module_id", moduleIds)
+            : Promise.resolve({ data: [] as any[] }),
+        ]);
 
-              progressMap[course.id] = Math.round(
-                ((completedLessons?.length || 0) / lessons.length) * 100
-              );
-              return;
-            }
+        const lessons = lessonsRes.data || [];
+        const completedLessonIds = new Set((completedLessonsRes.data || []).map((l: any) => l.lesson_id));
+        const completedModuleIds = new Set((completedModulesRes.data || []).map((m: any) => m.module_id));
+        const moduleToCourse = new Map((modules || []).map((m: any) => [m.id, m.course_id]));
 
-            // Fallback: modules when the course has no lessons yet
-            const { data: completedProgress } = await supabase
-              .from("user_progress")
-              .select("id")
-              .eq("user_id", userId)
-              .eq("completed", true)
-              .in("module_id", moduleIds);
+        for (const course of coursesData) {
+          const courseModuleIds = (modules || [])
+            .filter((m: any) => m.course_id === course.id)
+            .map((m: any) => m.id);
+          if (courseModuleIds.length === 0) continue;
 
-            progressMap[course.id] = Math.round(
-              ((completedProgress?.length || 0) / modules.length) * 100
-            );
-          })
-        );
+          const courseLessons = lessons.filter((l: any) => moduleToCourse.get(l.module_id) === course.id);
+
+          if (courseLessons.length > 0) {
+            const done = courseLessons.filter((l: any) => completedLessonIds.has(l.id)).length;
+            progressMap[course.id] = Math.round((done / courseLessons.length) * 100);
+          } else {
+            const done = courseModuleIds.filter((id) => completedModuleIds.has(id)).length;
+            progressMap[course.id] = Math.round((done / courseModuleIds.length) * 100);
+          }
+        }
       }
+
 
       setCourses(coursesData || []);
       setUserCourses(userCoursesData || []);
