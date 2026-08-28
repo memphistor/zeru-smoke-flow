@@ -8,6 +8,8 @@ interface CollapsibleSectionProps {
   icon: ReactNode;
   children: ReactNode;
   storageKey: string;
+  /** Identyfikator użytkownika — stan zwinięcia jest zapisywany per konto */
+  userId?: string;
   defaultOpen?: boolean;
   badge?: string | number;
 }
@@ -17,17 +19,26 @@ export const CollapsibleSection = ({
   icon,
   children,
   storageKey,
+  userId,
   defaultOpen = true,
   badge,
 }: CollapsibleSectionProps) => {
+  const scopedKey = `collapsible-${userId || "guest"}-${storageKey}`;
+
   const [isOpen, setIsOpen] = useState(() => {
-    const stored = localStorage.getItem(`collapsible-${storageKey}`);
+    const stored = localStorage.getItem(scopedKey);
     return stored !== null ? stored === "true" : defaultOpen;
   });
 
   useEffect(() => {
-    localStorage.setItem(`collapsible-${storageKey}`, String(isOpen));
-  }, [isOpen, storageKey]);
+    const stored = localStorage.getItem(scopedKey);
+    setIsOpen(stored !== null ? stored === "true" : defaultOpen);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scopedKey]);
+
+  useEffect(() => {
+    localStorage.setItem(scopedKey, String(isOpen));
+  }, [isOpen, scopedKey]);
 
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>

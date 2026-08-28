@@ -35,6 +35,8 @@ import { SmokeFreeTracker } from "@/components/dashboard/SmokeFreeTracker";
 import { NextLessonCard } from "@/components/dashboard/NextLessonCard";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { CollapsibleSection } from "@/components/dashboard/CollapsibleSection";
+import { getErrorMessage } from "@/lib/errors";
+import { AlertCircle } from "lucide-react";
 import InstallPWAInstructions from "@/components/InstallPWAInstructions";
 import ThemeToggle from "@/components/ThemeToggle";
 import {
@@ -75,6 +77,7 @@ export default function Dashboard() {
   const [completedLessons, setCompletedLessons] = useState(0);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [loadError, setLoadError] = useState<string | null>(null);
   const { isAdmin } = useAdminRole();
 
   useEffect(() => {
@@ -206,10 +209,12 @@ export default function Dashboard() {
 
       setModules(modulesData || []);
       setProgress(progressData || []);
+      setLoadError(null);
     } catch (error: any) {
+      setLoadError(getErrorMessage(error));
       toast({
         title: "Błąd",
-        description: error.message,
+        description: getErrorMessage(error),
         variant: "destructive",
       });
     } finally {
@@ -316,11 +321,11 @@ export default function Dashboard() {
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuItem onClick={() => navigate("/dashboard")} className="cursor-pointer">
                   <Home className="mr-2 h-4 w-4" />
-                  <span>Panel główny</span>
+                  <span>Panel użytkownika</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate("/materialy")} className="cursor-pointer">
                   <FolderOpen className="mr-2 h-4 w-4" />
-                  <span>Dodatkowe materiały</span>
+                  <span>Materiały dodatkowe</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate("/blog")} className="cursor-pointer">
                   <FileText className="mr-2 h-4 w-4" />
@@ -367,6 +372,22 @@ export default function Dashboard() {
                 Kontynuuj swoją podróż do życia bez dymu
               </p>
             </div>
+
+            {loadError && (
+              <div
+                role="alert"
+                className="mb-6 flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-4"
+              >
+                <AlertCircle className="h-5 w-5 text-destructive shrink-0 mt-0.5" aria-hidden="true" />
+                <div className="flex-1">
+                  <p className="text-sm font-semibold">Nie udało się załadować wszystkich danych</p>
+                  <p className="text-xs md:text-sm text-muted-foreground">{loadError}</p>
+                </div>
+                <Button size="sm" variant="outline" onClick={() => fetchData()}>
+                  Odśwież
+                </Button>
+              </div>
+            )}
 
             {/* Next Lesson Card - TOP PRIORITY */}
             <div id="next-lesson" className="mb-6 md:mb-8">
@@ -477,6 +498,7 @@ export default function Dashboard() {
             {/* Achievements - Collapsible */}
             <div id="achievements" className="mb-6 md:mb-8">
               <CollapsibleSection
+                userId={user?.id}
                 title="Osiągnięcia i nagrody"
                 icon={<Award className="h-5 w-5 md:h-6 md:w-6 text-primary" />}
                 storageKey="achievements"
@@ -493,6 +515,7 @@ export default function Dashboard() {
             {/* Health Timeline - Collapsible */}
             <div id="health" className="mb-6 md:mb-8">
               <CollapsibleSection
+                userId={user?.id}
                 title="Twoja regeneracja zdrowia"
                 icon={<Heart className="h-5 w-5 md:h-6 md:w-6 text-red-500" />}
                 storageKey="health"
@@ -504,6 +527,7 @@ export default function Dashboard() {
             {/* Modules List - Collapsible */}
             <div className="mb-6 md:mb-8">
               <CollapsibleSection
+                userId={user?.id}
                 title="Moduły kursu"
                 icon={<BookOpen className="h-5 w-5 md:h-6 md:w-6 text-primary" />}
                 storageKey="modules"

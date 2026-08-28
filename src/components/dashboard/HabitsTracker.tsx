@@ -167,7 +167,7 @@ export const HabitsTracker = ({ userId, habits, onUpdate }: HabitsTrackerProps) 
     } catch (error: any) {
       toast({
         title: "Błąd",
-        description: error.message,
+        description: getErrorMessage(error),
         variant: "destructive",
       });
     }
@@ -191,7 +191,7 @@ export const HabitsTracker = ({ userId, habits, onUpdate }: HabitsTrackerProps) 
     } catch (error: any) {
       toast({
         title: "Błąd",
-        description: error.message,
+        description: getErrorMessage(error),
         variant: "destructive",
       });
     }
@@ -202,10 +202,10 @@ export const HabitsTracker = ({ userId, habits, onUpdate }: HabitsTrackerProps) 
 
   return (
     <Card className="border-border/50 shadow-lg">
-      <CardHeader>
+      <CardHeader className="p-4 md:p-6">
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle className="text-2xl font-black flex items-center gap-2">
+            <CardTitle className="text-lg md:text-2xl font-black flex items-center gap-2">
               <Target className="h-6 w-6 text-primary" />
               Moje nawyki
             </CardTitle>

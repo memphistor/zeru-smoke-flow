@@ -169,16 +169,16 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
 
   return (
     <Card className="border-border/50 shadow-lg">
-      <CardHeader>
-        <CardTitle className="text-2xl font-black flex items-center gap-2">
-          <Cigarette className="h-6 w-6 text-primary" />
+      <CardHeader className="p-4 md:p-6">
+        <CardTitle className="text-lg md:text-2xl font-black flex items-center gap-2">
+          <Cigarette className="h-5 w-5 md:h-6 md:w-6 text-primary" aria-hidden="true" />
           Kalkulator papierosów
         </CardTitle>
         <CardDescription>
           Codzienny wpis papierosów, oszczędności i redukcja (edycja do 7 dni wstecz)
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="p-4 md:p-6 pt-0 space-y-4 md:space-y-6">
         <div className="grid gap-4">
           {/* Date Selector */}
           <div className="space-y-2">

@@ -5,6 +5,7 @@ import { Lock, CheckCircle, Clock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { BuyCourseCTA } from "@/components/dashboard/BuyCourseCTA";
 
 interface Module {
   id: string;
@@ -53,7 +54,7 @@ export const ModuleUnlockStatus = () => {
 
   if (loading) {
     return (
-      <Card className="p-6">
+      <Card className="p-4 md:p-6">
         <p className="text-muted-foreground">Ładowanie modułów...</p>
       </Card>
     );
@@ -67,7 +68,7 @@ export const ModuleUnlockStatus = () => {
         <p className="text-muted-foreground mb-6">
           Kup kurs, aby odblokować wszystkie moduły
         </p>
-        <Button onClick={() => navigate("/#purchase")}>Kup kurs</Button>
+        <BuyCourseCTA className="max-w-xs mx-auto" />
       </Card>
     );
   }

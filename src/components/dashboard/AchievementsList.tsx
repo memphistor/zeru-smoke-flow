@@ -19,13 +19,13 @@ interface AchievementsListProps {
 const getIconForType = (type: string) => {
   switch (type) {
     case "streak":
-      return <Zap className="h-6 w-6 text-orange-500" />;
+      return <Zap className="h-5 w-5 md:h-6 md:w-6 text-orange-500" aria-hidden="true" />;
     case "module":
-      return <Star className="h-6 w-6 text-yellow-500" />;
+      return <Star className="h-5 w-5 md:h-6 md:w-6 text-yellow-500" aria-hidden="true" />;
     case "milestone":
-      return <Crown className="h-6 w-6 text-purple-500" />;
+      return <Crown className="h-5 w-5 md:h-6 md:w-6 text-purple-500" aria-hidden="true" />;
     default:
-      return <Medal className="h-6 w-6 text-primary" />;
+      return <Medal className="h-5 w-5 md:h-6 md:w-6 text-primary" aria-hidden="true" />;
   }
 };
 
@@ -69,7 +69,7 @@ export const AchievementsList = ({ achievements, completedModules, currentStreak
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       {/* Earned Achievements */}
       {achievements.length > 0 && (
         <div>
@@ -80,11 +80,11 @@ export const AchievementsList = ({ achievements, completedModules, currentStreak
             {achievements.map((achievement) => (
               <div
                 key={achievement.id}
-                className="flex items-center gap-3 p-3 bg-primary/10 border border-primary/20 rounded-lg"
+                className="flex items-center gap-2 md:gap-3 p-2.5 md:p-3 bg-primary/10 border border-primary/20 rounded-lg"
               >
                 {getIconForType(achievement.achievement_type)}
                 <div className="flex-1">
-                  <h5 className="font-semibold">{achievement.achievement_name}</h5>
+                  <h5 className="font-semibold text-sm md:text-base">{achievement.achievement_name}</h5>
                   {achievement.description && (
                     <p className="text-xs text-muted-foreground">{achievement.description}</p>
                   )}
@@ -107,17 +107,17 @@ export const AchievementsList = ({ achievements, completedModules, currentStreak
           {upcomingAchievements.map((achievement, index) => (
             <div
               key={index}
-              className={`flex items-center gap-3 p-3 border rounded-lg ${
+              className={`flex items-center gap-2 md:gap-3 p-2.5 md:p-3 border rounded-lg ${
                 achievement.unlocked
                   ? "bg-primary/10 border-primary/20"
                   : "border-border/50"
               }`}
             >
               <div className={achievement.unlocked ? "opacity-100" : "opacity-30"}>
-                <Medal className="h-6 w-6 text-primary" />
+                <Medal className="h-5 w-5 md:h-6 md:w-6 text-primary" aria-hidden="true" />
               </div>
               <div className="flex-1">
-                <h5 className="font-semibold">{achievement.name}</h5>
+                <h5 className="font-semibold text-sm md:text-base">{achievement.name}</h5>
                 <p className="text-xs text-muted-foreground mb-1">{achievement.description}</p>
                 <div className="flex items-center gap-2">
                   <div className="flex-1 h-1.5 bg-secondary rounded-full overflow-hidden">

@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PlayCircle, BookOpen, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { BuyCourseCTA } from "@/components/dashboard/BuyCourseCTA";
 
 interface NextLessonCardProps {
   userId: string;
@@ -125,9 +126,7 @@ export const NextLessonCard = ({ userId }: NextLessonCardProps) => {
               <p className="text-muted-foreground mb-2">
                 Kup kurs, aby rozpocząć naukę
               </p>
-              <Button onClick={() => navigate("/")} size="sm">
-                Kup kurs ZeroDymu
-              </Button>
+              <BuyCourseCTA size="sm" inline />
             </div>
           </div>
         </CardContent>
