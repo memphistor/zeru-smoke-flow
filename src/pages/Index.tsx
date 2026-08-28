@@ -116,7 +116,7 @@ const Index = () => {
           <div className="mt-10 xs:mt-12 md:mt-20 max-w-4xl mx-auto">
             <div className="relative aspect-video bg-accent border rounded-xl md:rounded-2xl overflow-hidden shadow-premium-lg">
               <video
-                src={heroVideo.url}
+                src={heroVideo}
                 autoPlay
                 muted
                 loop
