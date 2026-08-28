@@ -334,23 +334,20 @@ export const SmokeFreeTracker = ({ userId, onUpdate }: SmokeFreeTrackerProps) =>
                 Tracker nieaktywny
               </p>
               <p className="text-xs md:text-sm text-muted-foreground mb-4">
-                {todayCigarettes === null 
-                  ? "Aby aktywować tracker, najpierw wpisz dzisiejsze dane w kalkulatorze papierosów."
-                  : todayCigarettes > 0 
-                    ? `Dziś wypaliłeś ${todayCigarettes} papierosów. Tracker aktywuje się, gdy wpisujesz 0.`
-                    : "Kliknij poniżej, aby rozpocząć swoją podróż!"}
+                {relapseDate
+                  ? `Ostatni wpis z papierosami: ${new Date(relapseDate).toLocaleDateString("pl-PL")}. Zresetuj licznik, aby zacząć od nowa.`
+                  : "Aby aktywować tracker, zapisz w kalkulatorze dzień z wynikiem 0 papierosów."}
               </p>
-              {todayCigarettes === null && (
-                <p className="text-xs text-muted-foreground">
-                  Tracker liczy tylko dni, w których nie zapaliłeś żadnego papierosa.
-                </p>
-              )}
-              {todayCigarettes === 0 && (
-                <Button onClick={handleStartTracker} className="mt-2">
+              <p className="text-xs text-muted-foreground">
+                Brak wpisu nie zeruje serii — liczy się tylko dzień z wpisanymi papierosami.
+              </p>
+              {!relapseDate && (
+                <Button onClick={handleStartTracker} className="mt-3">
                   <Sparkles className="h-4 w-4 mr-2" />
-                  Rozpocznij tracking
+                  Rozpocznij tracking (dziś 0 papierosów)
                 </Button>
               )}
+
             </div>
           )}
 
