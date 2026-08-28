@@ -475,7 +475,8 @@ const Index = () => {
           <div className="flex flex-col gap-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Kontakt</span>
             <a href="mailto:kontakt@zerodymu.pl" className="text-xs md:text-sm text-muted-foreground hover:text-foreground transition-colors">kontakt@zerodymu.pl</a>
-            <p className="text-xs md:text-sm text-muted-foreground">Odpowiadamy do 24h w dni robocze.</p>
+            <p className="text-xs md:text-sm text-muted-foreground">Filip Pira · ul. Pietrusińskiego 37/39 · 91-009 Łódź</p>
+            <p className="text-xs md:text-sm text-muted-foreground">NIP: 7262644280</p>
           </div>
         </div>
         <div className="container mx-auto px-4 md:px-6 mt-8 pt-6 border-t text-center text-xs text-muted-foreground">

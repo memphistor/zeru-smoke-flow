@@ -32,11 +32,13 @@ const Terms = () => {
           <section>
             <h2 className="text-xl md:text-2xl font-bold text-foreground mb-3">§2. Sprzedawca</h2>
             <p>
-              Sprzedawcą jest ZeroDymu. Kontakt w sprawach zamówień, reklamacji i odstąpienia od umowy:{" "}
-              <a href="mailto:kontakt@zerodymu.pl" className="text-primary font-medium">kontakt@zerodymu.pl</a>.
+              Sprzedawcą jest <strong className="text-foreground">Filip Pira</strong>, prowadzący działalność gospodarczą pod nazwą ZeroDymu, z siedzibą pod adresem:{" "}
+              <strong className="text-foreground"> ul. Pietrusińskiego 37/39, 91-009 Łódź</strong>, NIP:{" "}
+              <strong className="text-foreground">7262644280</strong>.
             </p>
             <p className="mt-2">
-              Pełne dane rejestrowe sprzedawcy (nazwa, adres, NIP) udostępniane są na żądanie oraz na dokumencie sprzedaży.
+              Kontakt w sprawach zamówień, reklamacji i odstąpienia od umowy:{" "}
+              <a href="mailto:kontakt@zerodymu.pl" className="text-primary font-medium">kontakt@zerodymu.pl</a>.
             </p>
           </section>
 
