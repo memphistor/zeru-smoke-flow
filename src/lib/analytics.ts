@@ -41,3 +41,9 @@ export const trackFormSubmit = (formName: string, status: "success" | "error") =
 
 export const trackPopupView = (popupName: string, trigger: string) =>
   trackEvent("popup_view", { popup_name: popupName, trigger });
+
+export const trackNavClick = (target: string, source: string) =>
+  trackEvent("nav_anchor_click", { anchor_target: target, nav_source: source });
+
+export const trackScrollDepth = (percent: number) =>
+  trackEvent("scroll_depth", { percent, depth_label: `${percent}%` });

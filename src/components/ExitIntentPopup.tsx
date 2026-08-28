@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { X, Gift, Clock } from "lucide-react";
-import { trackPopupView, trackCtaClick } from "@/lib/analytics";
+import { trackPopupView } from "@/lib/analytics";
 
 interface ExitIntentPopupProps {
   onCheckout: () => void;
@@ -92,7 +92,6 @@ const ExitIntentPopup = ({ onCheckout }: ExitIntentPopupProps) => {
 
 
   const handleCheckout = () => {
-    trackCtaClick("exit_intent_popup", "checkout");
     setIsOpen(false);
     onCheckout();
   };
