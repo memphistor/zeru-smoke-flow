@@ -337,14 +337,16 @@ export const HabitsTracker = ({ userId, habits, onUpdate }: HabitsTrackerProps) 
                   <Button
                     variant="ghost"
                     size="sm"
+                    aria-label={`Usuń nawyk ${habit.habit_name}`}
                     onClick={(e) => {
                       e.stopPropagation();
                       handleRemoveHabit(habit.id);
                     }}
                     className="shrink-0 h-8 w-8 p-0"
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-4 w-4" aria-hidden="true" />
                   </Button>
+
                 </div>
               );
             })}
