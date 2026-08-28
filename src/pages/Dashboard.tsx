@@ -373,6 +373,22 @@ export default function Dashboard() {
               </p>
             </div>
 
+            {loadError && (
+              <div
+                role="alert"
+                className="mb-6 flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-4"
+              >
+                <AlertCircle className="h-5 w-5 text-destructive shrink-0 mt-0.5" aria-hidden="true" />
+                <div className="flex-1">
+                  <p className="text-sm font-semibold">Nie udało się załadować wszystkich danych</p>
+                  <p className="text-xs md:text-sm text-muted-foreground">{loadError}</p>
+                </div>
+                <Button size="sm" variant="outline" onClick={() => fetchData()}>
+                  Odśwież
+                </Button>
+              </div>
+            )}
+
             {/* Next Lesson Card - TOP PRIORITY */}
             <div id="next-lesson" className="mb-6 md:mb-8">
               <NextLessonCard userId={user?.id!} />
