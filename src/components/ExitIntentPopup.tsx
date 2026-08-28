@@ -52,16 +52,19 @@ const ExitIntentPopup = ({ onCheckout }: ExitIntentPopupProps) => {
       engaged = true;
     }, 20000);
 
+    let maxY = window.scrollY;
+
     const handleScroll = () => {
       const y = window.scrollY;
       const delta = lastY - y;
       lastY = y;
-      // scrolled at least 40% of the page, then flicked up quickly near the top
-      const scrolledEnough =
-        engaged ||
-        y + window.innerHeight > document.body.scrollHeight * 0.4;
+      if (y > maxY) maxY = y;
+      // user must have explored the page (or spent 20s) before we treat a
+      // fast upward flick near the top as exit intent
+      const scrolledEnough = engaged || maxY > window.innerHeight;
       if (scrolledEnough && delta > 80 && y < 400) showOnce();
     };
+
 
     const handleVisibility = () => {
       if (document.visibilityState === "hidden" && engaged) showOnce();
