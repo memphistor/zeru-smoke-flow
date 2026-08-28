@@ -260,10 +260,10 @@ const Materials = () => {
                       <CardContent className="p-4 md:p-6 pt-0">
                         <CardDescription className="mb-3 md:mb-4 text-xs md:text-sm">{material.description}</CardDescription>
                         <Button 
-                          variant={material.isLocked ? "secondary" : "outline"} 
+                          variant="secondary" 
                           size="sm" 
                           className="w-full gap-2 text-xs md:text-sm h-9 md:h-10"
-                          disabled={material.isLocked}
+                          disabled
                         >
                           {material.isLocked ? (
                             <>
@@ -272,8 +272,8 @@ const Materials = () => {
                             </>
                           ) : (
                             <>
-                              <Download className="h-3.5 w-3.5 md:h-4 md:w-4" />
-                              Pobierz
+                              <Clock className="h-3.5 w-3.5 md:h-4 md:w-4" />
+                              Wkrótce dostępne
                             </>
                           )}
                         </Button>
