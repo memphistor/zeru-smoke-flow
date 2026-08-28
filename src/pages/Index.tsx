@@ -64,7 +64,7 @@ const Index = () => {
             <ThemeToggle />
             <Button onClick={()=>navigate("/dashboard")} variant="ghost" size="sm" className="gap-2">
               <User className="h-4 w-4" />
-              Panel
+              Panel użytkownika
             </Button>
             <Button onClick={handleCheckout} disabled={isLoading} size="sm" className="bg-primary hover:bg-primary/90 shadow-md">
               {isLoading ? "Ładowanie..." : "🔥 Kup teraz"}

@@ -176,7 +176,7 @@ const CourseModule = () => {
             <CardDescription>Nie udało się znaleźć tego modułu kursu.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Button onClick={() => navigate("/dashboard")}>Wróć do dashboardu</Button>
+            <Button onClick={() => navigate("/dashboard")}>Wróć do panelu użytkownika</Button>
           </CardContent>
         </Card>
       </div>
@@ -191,7 +191,7 @@ const CourseModule = () => {
           <div className="flex items-center justify-between">
             <Button variant="ghost" onClick={() => navigate("/dashboard")} className="text-muted-foreground hover:text-foreground text-xs md:text-sm px-2 md:px-4">
               <ArrowLeft className="mr-1 md:mr-2 h-3 w-3 md:h-4 md:w-4" />
-              <span className="hidden sm:inline">Dashboard</span>
+              <span className="hidden sm:inline">Panel użytkownika</span>
               <span className="sm:hidden">Wróć</span>
             </Button>
             <div className="flex items-center gap-2 md:gap-4">
