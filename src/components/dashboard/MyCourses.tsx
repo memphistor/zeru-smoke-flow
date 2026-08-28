@@ -6,51 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { BookOpen, Lock, ArrowRight, Cigarette, Heart, Dumbbell, Apple } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-
-// Separate component for purchase buttons with loading state
-function PurchaseButtons({ navigate }: { navigate: NavigateFunction }) {
-  const [isLoading, setIsLoading] = useState(false);
-  const { toast } = useToast();
-
-  const handlePurchase = async () => {
-    try {
-      setIsLoading(true);
-      const { data, error } = await supabase.functions.invoke("create-payment");
-      if (error) throw error;
-      if (data?.url) {
-        window.location.href = data.url;
-      }
-    } catch (error) {
-      console.error("Payment error:", error);
-      toast({
-        title: "Błąd płatności",
-        description: "Nie udało się utworzyć sesji płatności. Spróbuj ponownie.",
-        variant: "destructive"
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  return (
-    <div className="flex flex-col gap-2">
-      <Button 
-        className="w-full"
-        onClick={handlePurchase}
-        disabled={isLoading}
-      >
-        {isLoading ? "Przekierowuję..." : "🔥 Kup kurs"}
-      </Button>
-      <Button 
-        variant="outline" 
-        className="w-full"
-        onClick={() => navigate("/")}
-      >
-        Dowiedz się więcej
-      </Button>
-    </div>
-  );
-}
+import { BuyCourseCTA } from "@/components/dashboard/BuyCourseCTA";
 
 interface Course {
   id: string;
@@ -301,7 +257,7 @@ export function MyCourses({ userId }: MyCourseProps) {
                   {course.description}
                 </p>
                 
-                <PurchaseButtons navigate={navigate} />
+                <BuyCourseCTA />
               </CardContent>
             </Card>
           );
