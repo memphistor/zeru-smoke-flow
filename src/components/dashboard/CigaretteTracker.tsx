@@ -211,7 +211,7 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
                     limit.setDate(limit.getDate() - 7);
                     return date > new Date() || date < limit;
                   }}
-
+                  locale={pl}
                   initialFocus
                 />
               </PopoverContent>
