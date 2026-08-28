@@ -118,29 +118,54 @@ export function MyCourses({ userId }: MyCourseProps) {
         .eq("user_id", userId)
         .eq("status", "completed");
 
-      // Calculate progress for each course
+      // Calculate progress for each course (based on completed lessons)
       const progressMap: Record<string, number> = {};
       
       if (coursesData) {
-        for (const course of coursesData) {
-          const { data: modules } = await supabase
-            .from("course_modules")
-            .select("id")
-            .eq("course_id", course.id);
+        await Promise.all(
+          coursesData.map(async (course) => {
+            const { data: modules } = await supabase
+              .from("course_modules")
+              .select("id")
+              .eq("course_id", course.id);
 
-          if (modules && modules.length > 0) {
-            const moduleIds = modules.map(m => m.id);
+            if (!modules || modules.length === 0) return;
+
+            const moduleIds = modules.map((m) => m.id);
+
+            const { data: lessons } = await supabase
+              .from("lessons")
+              .select("id")
+              .in("module_id", moduleIds);
+
+            if (lessons && lessons.length > 0) {
+              const lessonIds = lessons.map((l) => l.id);
+              const { data: completedLessons } = await supabase
+                .from("user_lesson_progress")
+                .select("id")
+                .eq("user_id", userId)
+                .eq("completed", true)
+                .in("lesson_id", lessonIds);
+
+              progressMap[course.id] = Math.round(
+                ((completedLessons?.length || 0) / lessons.length) * 100
+              );
+              return;
+            }
+
+            // Fallback: modules when the course has no lessons yet
             const { data: completedProgress } = await supabase
               .from("user_progress")
-              .select("*")
+              .select("id")
               .eq("user_id", userId)
               .eq("completed", true)
               .in("module_id", moduleIds);
 
-            const completedCount = completedProgress?.length || 0;
-            progressMap[course.id] = Math.round((completedCount / modules.length) * 100);
-          }
-        }
+            progressMap[course.id] = Math.round(
+              ((completedProgress?.length || 0) / modules.length) * 100
+            );
+          })
+        );
       }
 
       setCourses(coursesData || []);
