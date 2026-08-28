@@ -8,6 +8,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { ModuleQuiz } from "@/components/course/ModuleQuiz";
+import { logDailyActivity } from "@/lib/activity";
+import { getErrorMessage } from "@/lib/errors";
 
 interface Module {
   id: string;
@@ -106,7 +108,7 @@ const CourseModule = () => {
     } catch (error: any) {
       toast({
         title: "Błąd",
-        description: error.message,
+        description: getErrorMessage(error),
         variant: "destructive",
       });
     } finally {
@@ -129,6 +131,10 @@ const CourseModule = () => {
       if (error) throw error;
 
       setProgress({ ...progress, completed: !progress.completed });
+
+      if (!progress.completed) {
+        await logDailyActivity(user?.id);
+      }
       
       toast({
         title: !progress.completed ? "Moduł ukończony!" : "Moduł oznaczony jako nieukończony",
@@ -139,7 +145,7 @@ const CourseModule = () => {
     } catch (error: any) {
       toast({
         title: "Błąd",
-        description: error.message,
+        description: getErrorMessage(error),
         variant: "destructive",
       });
     }

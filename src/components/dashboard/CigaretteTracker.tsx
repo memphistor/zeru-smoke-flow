@@ -10,6 +10,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { pl } from "date-fns/locale";
+import { logDailyActivity } from "@/lib/activity";
+import { getErrorMessage } from "@/lib/errors";
 
 interface CigaretteTrackerProps {
   userId: string;
@@ -128,6 +130,8 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
 
       if (error) throw error;
 
+      await logDailyActivity(userId);
+
       toast({
         title: "Zapisano!",
         description: isToday 
@@ -141,7 +145,7 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
     } catch (error: any) {
       toast({
         title: "Błąd",
-        description: error.message,
+        description: getErrorMessage(error),
         variant: "destructive",
       });
     }
