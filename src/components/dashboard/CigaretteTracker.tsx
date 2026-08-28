@@ -128,6 +128,8 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
 
       if (error) throw error;
 
+      await logDailyActivity(userId);
+
       toast({
         title: "Zapisano!",
         description: isToday 
@@ -141,7 +143,7 @@ export const CigaretteTracker = ({ userId, todayLog, onUpdate }: CigaretteTracke
     } catch (error: any) {
       toast({
         title: "Błąd",
-        description: error.message,
+        description: getErrorMessage(error),
         variant: "destructive",
       });
     }
