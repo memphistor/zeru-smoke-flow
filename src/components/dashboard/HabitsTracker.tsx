@@ -109,6 +109,8 @@ export const HabitsTracker = ({ userId, habits, onUpdate }: HabitsTrackerProps) 
           return next;
         });
 
+        await logDailyActivity(userId);
+
         toast({
           title: "Świetna robota! 🎉",
           description: "Nawyk oznaczony jako ukończony na dziś.",
@@ -117,7 +119,7 @@ export const HabitsTracker = ({ userId, habits, onUpdate }: HabitsTrackerProps) 
     } catch (error: any) {
       toast({
         title: "Błąd",
-        description: error.message,
+        description: getErrorMessage(error),
         variant: "destructive",
       });
     }
