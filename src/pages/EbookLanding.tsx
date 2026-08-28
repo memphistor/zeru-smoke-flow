@@ -94,7 +94,7 @@ const EbookLanding = () => {
             </button>
             <Button onClick={() => navigate("/dashboard")} variant="ghost" size="sm" className="gap-2 p-2 md:px-4">
               <User className="h-4 w-4" />
-              <span className="hidden sm:inline">Dashboard</span>
+              <span className="hidden sm:inline">Panel użytkownika</span>
             </Button>
             <Button onClick={() => navigate("/")} size="sm" className="text-xs md:text-sm px-3 md:px-4">
               <span className="hidden sm:inline">Kurs główny</span>
@@ -304,7 +304,7 @@ const EbookLanding = () => {
               Blog
             </button>
             <button onClick={() => navigate("/dashboard")} className="hover:text-foreground transition-colors">
-              Dashboard
+              Panel użytkownika
             </button>
           </div>
           <div className="flex items-center justify-center gap-2 md:gap-4 text-muted-foreground">

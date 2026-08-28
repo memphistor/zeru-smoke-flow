@@ -44,9 +44,9 @@ const EbookDownload = () => {
             <button onClick={() => navigate("/blog")} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
               Blog
             </button>
-            <Button onClick={() => navigate("/dashboard")} variant="outline" size="sm" className="gap-2">
+            <Button onClick={() => navigate("/dashboard")} variant="ghost" size="sm" className="gap-2">
               <User className="h-4 w-4" />
-              Dashboard
+              Panel użytkownika
             </Button>
             <Button onClick={() => navigate("/")} size="sm">Kurs główny</Button>
           </nav>

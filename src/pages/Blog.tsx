@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Clock, Calendar } from "lucide-react";
+import { ArrowLeft, Clock, Calendar, User } from "lucide-react";
 import { format } from "date-fns";
 import { pl } from "date-fns/locale";
 
@@ -58,7 +58,8 @@ const Blog = () => {
               </Button>
               <button onClick={() => navigate("/")} className="text-lg md:text-xl font-bold cursor-pointer hover:text-primary transition-colors" aria-label="ZeroDymu - strona główna">ZeroDymu</button>
             </div>
-            <Button size="sm" onClick={() => navigate("/dashboard")}>
+            <Button variant="ghost" size="sm" onClick={() => navigate("/dashboard")} className="gap-2">
+              <User className="h-4 w-4" />
               <span className="hidden sm:inline">Panel użytkownika</span>
               <span className="sm:hidden">Panel</span>
             </Button>
