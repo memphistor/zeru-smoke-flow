@@ -65,7 +65,7 @@ const Index = () => {
               Panel
             </Button>
             <Button onClick={handleCheckout} disabled={isLoading} size="sm" className="bg-primary hover:bg-primary/90 shadow-md">
-              {isLoading ? "Ładowanie..." : "🔥 Kup teraz - 97 zł"}
+              {isLoading ? "Ładowanie..." : "🔥 Kup teraz"}
             </Button>
           </nav>
           <div className="flex lg:hidden items-center gap-1.5 xs:gap-2">
@@ -96,8 +96,8 @@ const Index = () => {
               )}
               <button onClick={()=>{navigate("/blog");setMobileMenuOpen(false);}} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors py-2 text-left">Blog</button>
               <button onClick={()=>{navigate("/darmowy-ebook");setMobileMenuOpen(false);}} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors py-2 text-left">Darmowy ebook</button>
-               <Button onClick={()=>{handleCheckout();setMobileMenuOpen(false);}} disabled={isLoading} size="sm" className="w-full mt-2">
-                 {isLoading ? "Ładowanie..." : "🔥 Kup teraz - 97 zł"}
+                <Button onClick={()=>{handleCheckout();setMobileMenuOpen(false);}} disabled={isLoading} size="sm" className="w-full mt-2">
+                  {isLoading ? "Ładowanie..." : "🔥 Kup teraz"}
                </Button>
             </nav>
           </div>
@@ -110,7 +110,7 @@ const Index = () => {
           <h1 className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl lg:text-8xl font-black mb-4 md:mb-8 tracking-tight leading-[0.95] text-balance">System, nie siła woli.</h1>
           <p className="text-sm xs:text-base sm:text-lg md:text-xl lg:text-2xl text-muted-foreground mb-6 xs:mb-8 md:mb-12 max-w-3xl mx-auto font-medium px-1">Opanuj metodę kaizen i ikigai, by rzucić palenie metodą małych kroków. Bez wstrząsów, bez powrotu do nałogu.</p>
           <Button onClick={handleCheckout} disabled={isLoading} size="lg" className="h-11 xs:h-12 md:h-14 px-5 xs:px-6 md:px-10 font-bold shadow-premium-lg text-sm md:text-base active:scale-[0.98] transition-transform">
-            {isLoading ? "Przygotowywanie płatności..." : "Kup teraz za 97 zł"}
+            {isLoading ? "Przygotowywanie płatności..." : "Kup teraz"}
           </Button>
           <div className="mt-10 xs:mt-12 md:mt-20 max-w-4xl mx-auto">
             <div className="relative aspect-video bg-accent border rounded-xl md:rounded-2xl flex items-center justify-center group cursor-pointer hover:border-primary transition-all shadow-premium-lg active:scale-[0.99]">
