@@ -23,13 +23,9 @@ const StickyMobileCTA = ({ onClick, isLoading = false }: StickyMobileCTAProps) =
     >
       <div className="flex items-center justify-between gap-2 px-3 pt-3 sm:px-4 sm:gap-3">
         <div className="flex-1 min-w-0">
-          <div className="flex items-baseline gap-1.5 sm:gap-2">
-            <span className="text-lg sm:text-xl font-black whitespace-nowrap">97 zł</span>
-            <span className="text-xs sm:text-sm text-muted-foreground line-through">197 zł</span>
-          </div>
           <div className="flex items-center gap-1 text-[10px] sm:text-xs text-muted-foreground">
             <Lock className="w-3 h-3 text-primary flex-shrink-0" />
-            <span className="truncate">Bezpieczna płatność</span>
+            <span className="truncate">Bezpieczna płatność · 30 dni gwarancji</span>
           </div>
         </div>
         <Button 

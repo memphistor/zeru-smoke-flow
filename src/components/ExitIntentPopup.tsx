@@ -19,51 +19,32 @@ const ExitIntentPopup = ({ onCheckout }: ExitIntentPopupProps) => {
 
   useEffect(() => {
     // Check if popup was already shown in this session
-    const popupShown = sessionStorage.getItem("exitPopupShown");
-    if (popupShown) {
+    if (sessionStorage.getItem("exitPopupShown")) {
       setHasShown(true);
       return;
     }
 
+    const showOnce = () => {
+      setIsOpen(true);
+      setHasShown(true);
+      sessionStorage.setItem("exitPopupShown", "true");
+      document.removeEventListener("mouseleave", handleMouseLeave);
+    };
+
     const handleMouseLeave = (e: MouseEvent) => {
-      // Trigger when mouse leaves viewport from the top
-      if (e.clientY <= 0 && !hasShown) {
-        setIsOpen(true);
-        setHasShown(true);
-        sessionStorage.setItem("exitPopupShown", "true");
+      // Trigger only when mouse leaves the viewport through the top edge
+      // (user moving toward the tab bar / close button = intent to leave)
+      if (e.clientY <= 0) {
+        showOnce();
       }
     };
-
-    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (!hasShown) {
-        setIsOpen(true);
-        setHasShown(true);
-        sessionStorage.setItem("exitPopupShown", "true");
-      }
-    };
-
-    // Handle back button
-    const handlePopState = () => {
-      if (!hasShown) {
-        setIsOpen(true);
-        setHasShown(true);
-        sessionStorage.setItem("exitPopupShown", "true");
-        // Push state again to prevent actual navigation
-        window.history.pushState(null, "", window.location.href);
-      }
-    };
-
-    // Push initial state for back button detection
-    window.history.pushState(null, "", window.location.href);
 
     document.addEventListener("mouseleave", handleMouseLeave);
-    window.addEventListener("popstate", handlePopState);
 
     return () => {
       document.removeEventListener("mouseleave", handleMouseLeave);
-      window.removeEventListener("popstate", handlePopState);
     };
-  }, [hasShown]);
+  }, []);
 
   const handleCheckout = () => {
     setIsOpen(false);
