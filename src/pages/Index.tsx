@@ -16,6 +16,9 @@ import SalesSection from "@/components/SalesSection";
 import SecurityCertificates from "@/components/SecurityCertificates";
 import heroVideoAsset from "@/assets/hero-video.mp4.asset.json";
 const heroVideo = (heroVideoAsset as { url: string }).url;
+import { trackCtaClick } from "@/lib/analytics";
+import { scrollToId, scrollBehavior } from "@/lib/motion";
+
 
 const Index = () => {
   const navigate = useNavigate();
@@ -26,12 +29,10 @@ const Index = () => {
   useEffect(() => {
     if (window.location.hash) {
       const id = window.location.hash.replace("#", "");
-      const el = document.getElementById(id);
-      if (el) {
-        setTimeout(() => el.scrollIntoView({ behavior: "smooth" }), 100);
-      }
+      setTimeout(() => scrollToId(id), 100);
     }
   }, []);
+
 
   const handleCheckout = async () => {
     try {
@@ -60,7 +61,11 @@ const Index = () => {
     }
   };
 
-  const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  const scrollTo = (id: string) => {
+    trackCtaClick("index", `scroll_${id}`);
+    scrollToId(id);
+  };
+
 
   return (
     <div className="min-h-screen bg-background pb-20 lg:pb-0">
