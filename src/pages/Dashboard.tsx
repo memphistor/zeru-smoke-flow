@@ -498,6 +498,7 @@ export default function Dashboard() {
             {/* Achievements - Collapsible */}
             <div id="achievements" className="mb-6 md:mb-8">
               <CollapsibleSection
+                userId={user?.id}
                 title="Osiągnięcia i nagrody"
                 icon={<Award className="h-5 w-5 md:h-6 md:w-6 text-primary" />}
                 storageKey="achievements"
@@ -514,6 +515,7 @@ export default function Dashboard() {
             {/* Health Timeline - Collapsible */}
             <div id="health" className="mb-6 md:mb-8">
               <CollapsibleSection
+                userId={user?.id}
                 title="Twoja regeneracja zdrowia"
                 icon={<Heart className="h-5 w-5 md:h-6 md:w-6 text-red-500" />}
                 storageKey="health"
@@ -525,6 +527,7 @@ export default function Dashboard() {
             {/* Modules List - Collapsible */}
             <div className="mb-6 md:mb-8">
               <CollapsibleSection
+                userId={user?.id}
                 title="Moduły kursu"
                 icon={<BookOpen className="h-5 w-5 md:h-6 md:w-6 text-primary" />}
                 storageKey="modules"
