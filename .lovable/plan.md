@@ -1,58 +1,79 @@
-# Audyt strony sprzedażowej ZeroDymu — co poprawić
+# Audyt panelu użytkownika (po zalogowaniu)
 
-Przetestowałem stronę główną na desktopie (1280px) i mobile (390px): brak błędów w konsoli, brak poziomego scrolla, jeden `<h1>`, wszystkie obrazy mają `alt`. Technicznie jest OK — problemy dotyczą **konwersji, wiarygodności i wymogów prawnych**.
+Zakres: `/dashboard`, `/course/module/:n`, `/materialy`, `/pomoc`, `/auth`, strony płatności oraz wszystkie komponenty dashboardu.
 
-## 1. Wymogi prawne (priorytet — ryzyko przy sprzedaży)
+Podsumowanie: panel działa i ma poprawne zabezpieczenia po stronie bazy (RLS na modułach i lekcjach realnie sprawdza zakup i harmonogram odblokowania — potwierdzone w migracjach). Problemy są głównie funkcjonalne i UX-owe: jedna funkcja jest całkowicie martwa, jeden główny przycisk prowadzi donikąd, a postęp kursu liczony jest na dwa różne sposoby.
 
-- Stopka ma linki „Regulamin" i „Polityka Prywatności" jako `href="#"` — prowadzą donikąd. Przy sprzedaży online w PL to obowiązek (i wymóg Stripe).
-  Plan: utworzyć strony `/regulamin` i `/polityka-prywatnosci` z pełną treścią (dane sprzedawcy, prawo odstąpienia 14 dni, reklamacje, RODO, cookies) i podlinkować w stopce oraz w checkoutcie.
-- Brak danych sprzedawcy i kontaktu (email, forma prawna) — dodać sekcję kontaktową w stopce.
-- Rok w stopce: „© 2024" — zaktualizować dynamicznie.
+## 1. Błędy krytyczne (do naprawy w pierwszej kolejności)
 
-## 2. Wiarygodność / zgodność treści
+1. **Seria dni („streak”) nigdy nie działa.** Dashboard czyta tabelę `daily_activities`, ale nic w aplikacji nigdy do niej nie zapisuje. Licznik serii zawsze pokazuje 0, a osiągnięcia „Tydzień mocy” i „Miesiąc determinacji” są nieosiągalne. Dodatkowo FAQ w `/pomoc` opisuje tę mechanikę jako działającą.
+   Naprawa: zapisywać aktywność przy logowaniu papierosów / odznaczeniu nawyku / ukończeniu lekcji, albo usunąć licznik i te osiągnięcia.
+2. **Przycisk „Kontynuuj naukę” prowadzi donikąd.** `NextLessonCard` kieruje na `/course/module/X/lesson/Y`, a taka trasa nie istnieje w routerze — użytkownik trafia na 404. To najważniejszy przycisk panelu.
+   Naprawa: dodać trasę lekcji albo kierować na `/course/module/X`.
+3. **Przycisk „Pobierz” w Materiałach nic nie robi.** Lista materiałów jest zahardkodowana, a przycisk nie ma żadnej akcji ani pliku.
+   Naprawa: podpiąć realne pliki (storage) albo oznaczyć pozycje jako „wkrótce”.
+4. **Dwa różne mierniki postępu.** Dashboard liczy procent z lekcji, a „Moje kursy” z modułów — te same dane mogą pokazywać sprzeczne wartości (np. 100% modułów i 60% lekcji).
+   Naprawa: jedno źródło prawdy (rekomendacja: lekcje) wszędzie.
 
-- Opinie używają zdjęć z `i.pravatar.cc` (generyczne awatary stockowe) i te same osoby powtarzają się w dwóch sekcjach z **różnymi** danymi: Marek J. „8 mies." vs „rok", Tomasz W. „rok" vs „20 lat palenia / rok". To rzuca się w oczy.
-  Plan: scalić do jednej sekcji opinii, ujednolicić dane osób, dodać dopisek „wizualizacja / imiona zmienione" lub zastąpić realnymi opiniami.
-- Niespójne liczby: „12 847 osób uwolnionych" vs „847 osób dołączyło w tym miesiącu"; „€4 380 oszczędność" (euro!) vs „4 380 zł"; cena regularna raz 197 zł, raz „wartość 997 zł".
-  Plan: jeden zestaw spójnych liczb w całej stronie (waluta zawsze zł, jedna cena odniesienia).
-- „94% skuteczności" i porównanie z plastrami (23%/18%/5%) bez źródła — dodać przypis o pochodzeniu danych albo złagodzić sformułowanie.
-- Countdown „tylko do końca tego miesiąca" resetuje się co miesiąc — sprawdzić i albo zrobić uczciwą, realnie kończącą się ofertę, albo zmienić komunikat.
+## 2. Logika trackerów
 
-## 3. Struktura i długość
+5. **Tracker niepalenia zeruje się przy braku wpisu.** Uznaje dzień za „palony”, jeśli nie ma wpisu — brak wpisu to nie to samo co zapalenie. Użytkownik traci serię za zapomnienie.
+   Naprawa: brak wpisu = dzień neutralny/oczekujący, seria zerowana tylko przy wpisie > 0 lub jawnym resecie.
+6. **Oszczędności można sztucznie zawyżyć.** Można edytować dowolny dzień wstecz i zmienić w nim „cel dzienny”, co przelicza sumę oszczędności. Brak walidacji i oznaczenia wpisów uzupełnianych wstecznie.
+   Naprawa: cel dzienny jako ustawienie profilu (a nie pole per-dzień), ograniczenie edycji wstecz np. do 7 dni.
+7. **Dwa nakładające się trackery.** `CigaretteTracker` i `SmokeFreeTracker` bazują na tych samych danych, ale mają osobne UI i osobną definicję „sukcesu” — mylące.
+   Naprawa: scalić w jedną kartę z dwiema zakładkami albo jasno rozdzielić role.
+8. **Rozjazd „ukończenie modułu” vs „quiz”.** Można przejść do następnego modułu po quizie, nie mając modułu oznaczonego jako ukończony — dwa niezsynchronizowane systemy.
 
-Strona ma ~24 000 px wysokości (20 sekcji) — to bardzo dużo, a treści się powielają:
-- „Co otrzymujesz?" występuje 2× (osobna sekcja + karta zakupowa),
-- 3 osobne sekcje CTA-przypominajki („Gotowy na życie bez dymu?", „Wybieram wolność", „Dlaczego teraz?"),
-- 2 sekcje opinii, 2 sekcje o gwarancji.
+## 3. Dostęp i komunikaty błędów
 
-Plan: skrócić do ~12–13 sekcji w kolejności Hero → Dla kogo → Jak działa → Przed/Po → Koszt palenia → Metoda (3 filary) → Moduły → Opinie (scalone) → Co otrzymujesz → Gwarancja → FAQ → Zakup. Usunąć duplikaty, zachować 3 CTA rozłożone równomiernie.
+9. Blokada modułów po stronie bazy działa poprawnie, ale gdy użytkownik wejdzie na zablokowany moduł, widzi surowy techniczny komunikat błędu zamiast ekranu „Ten moduł odblokuje się za X dni”.
+10. `ModuleUnlockStatus` pobiera zakupy bez filtra po użytkowniku (polega tylko na RLS) — do poprawy dla bezpieczeństwa na przyszłość.
+11. Wszystkie trackery pokazują nieprzetłumaczone błędy techniczne z bazy. W `/auth` istnieje gotowa funkcja tłumacząca błędy — do reużycia w całym panelu.
 
-## 4. Spójność CTA
+## 4. Spójność i UX
 
-Etykiety przycisków są różne: „🔥 Kup teraz", „Kup teraz", „Kupuję (97 zł)", „Dołącz za 97 zł", „Wybieram wolność", „Skorzystaj z promocji teraz". Wcześniej ustaliliśmy, że przyciski nie pokazują ceny — dwa nadal ją pokazują.
-Plan: jedna główna etykieta („Kup teraz" / „Zaczynam") dla wszystkich przycisków płatności; cena wyłącznie w karcie zakupowej.
+12. **Pięć różnych przycisków „Kup kurs”** w panelu (karta lekcji, moje kursy, zdrowie, moduły, materiały) — różny wygląd i różne zachowanie: część otwiera płatność, część tylko przenosi na stronę główną.
+    Naprawa: jeden wspólny komponent CTA.
+13. Niespójne nazewnictwo: „Panel użytkownika” / „Panel główny”; „Dodatkowe materiały” w menu vs „Materiały dodatkowe” w nagłówku strony.
+14. Gdy dane się nie załadują, panel i tak renderuje same zera bez informacji o błędzie.
+15. Stan zwinięcia sekcji zapisywany w przeglądarce bez rozróżnienia konta — przenosi się między użytkownikami na wspólnym urządzeniu.
 
-## 5. SEO i social
+## 5. Mobile
 
-- `og:image` wskazuje na domyślny obrazek Lovable — zastąpić własną grafiką 1200×630.
-- `canonical` = `https://zerodymu.pl`, a opublikowana domena to `zeru-smoke-flow.lovable.app` — ujednolicić.
-- Brak JSON-LD: dodać `Product` (z ceną i ofertą), `FAQPage` (FAQ jest już na stronie) i `Organization`.
-- `public/sitemap.xml` nie istnieje — dodać z listą tras (`/`, `/blog`, `/darmowy-ebook`, wpisy bloga).
+16. `CigaretteTracker`, `HabitsTracker`, `AchievementsList` i `ModuleUnlockStatus` nie mają wariantów mobilnych rozmiarów (stałe duże czcionki i paddingi), w odróżnieniu od reszty panelu — karty wyglądają nieproporcjonalnie na telefonie.
 
-## 6. Drobne UX
+## 6. Wydajność
 
-- Ikony Instagram/Facebook w stopce nie są linkami ani przyciskami (kursor „pointer", ale brak akcji) — podlinkować lub usunąć.
-- Sekcja porównawcza (tabela) wymaga poziomego przewijania na mobile — dodać czytelną wskazówkę „przesuń w bok" lub przerobić na karty.
-- Nawigacja nie ma linku do sekcji zakupowej; przydałby się skrót „Cena".
-- Wideo hero: dodać `poster`, żeby przed załadowaniem nie było szarego prostokąta.
+17. Dashboard wykonuje 8 zapytań jeden po drugim zamiast równolegle.
+18. „Moje kursy” robi 2 dodatkowe zapytania na każdy kurs w pętli (N+1).
+19. Każdy zapis (papierosy, nawyk) przeładowuje cały dashboard (wszystkie 8 zapytań).
+20. Brak cache (react-query) — powrót z lekcji do panelu pobiera wszystko od nowa.
+21. Oszczędności liczone przez pobranie wszystkich historycznych wpisów do przeglądarki zamiast agregacji w bazie.
 
-## Kolejność wdrożenia
+## 7. Dostępność
 
-1. Strony prawne + stopka (regulamin, polityka, kontakt, rok).
-2. Ujednolicenie liczb, cen i etykiet CTA.
-3. Skrócenie strony i usunięcie duplikatów sekcji.
-4. Scalenie i uspójnienie opinii.
-5. SEO: og:image, canonical, JSON-LD, sitemap.
-6. Drobne UX (stopka social, tabela mobile, poster wideo).
+22. Klikalne karty i divy (nawyki, moduły, kursy) bez obsługi klawiatury i roli przycisku.
+23. Brak `aria-hidden` na ikonach dekoracyjnych, brak `aria-live` na dynamicznych licznikach.
+24. Etykiety `text-[10px]` w kafelkach statystyk — zbyt małe wg WCAG.
+25. Formularz dodawania nawyku bez etykiet pól.
 
-Powiedz, które punkty wdrażam — mogę zrobić całość albo zacząć od 1–2.
+## Proponowana kolejność wdrożenia
+
+- **Etap 1 (krytyczne, szybkie):** punkty 1–4 + 9 — martwa seria dni, martwy przycisk lekcji, przycisk pobierania, jeden miernik postępu, czytelny ekran zablokowanego modułu.
+- **Etap 2 (logika trackerów):** punkty 5–8.
+- **Etap 3 (spójność i mobile):** punkty 11–16.
+- **Etap 4 (wydajność i dostępność):** punkty 17–25.
+
+## Szczegóły techniczne
+
+- `src/pages/Dashboard.tsx:169-175, 220-269` — odczyt `daily_activities` bez żadnego zapisu w repo; `fetchData` (116-205) sekwencyjny.
+- `src/components/dashboard/NextLessonCard.tsx:181` — nawigacja do nieistniejącej trasy (`src/App.tsx:61` ma tylko `/course/module/:moduleNumber`).
+- `src/components/dashboard/MyCourses.tsx:124-144` — pętla `for ... await` (N+1); postęp z `user_progress` (moduły).
+- `src/components/dashboard/SmokeFreeTracker.tsx:86-88` — `isActive` tylko przy dzisiejszym logu = 0.
+- `src/components/dashboard/CigaretteTracker.tsx:74-101, 105-148` — sumowanie oszczędności po stronie klienta, edycja `daily_goal` wstecz; brak klas `md:`.
+- `src/components/dashboard/ModuleUnlockStatus.tsx:26-32` — `purchases` bez `.eq("user_id", ...)`.
+- `src/pages/CourseModule.tsx:64-70, 83-95, 117-146, 335` — brak obsługi braku dostępu, insert `user_progress` dla zablokowanych modułów, rozjazd quiz/ukończenie.
+- `src/pages/Materials.tsx:56-137, 262-279` — dane zahardkodowane, przycisk bez akcji.
+- `src/pages/Auth.tsx:85-108` — `getErrorMessage` do reużycia.
+- Pozytywy: `ModuleQuiz` waliduje odpowiedzi przez RPC po stronie serwera; RLS na `course_modules` i `lessons` sprawdza zakup i harmonogram.
