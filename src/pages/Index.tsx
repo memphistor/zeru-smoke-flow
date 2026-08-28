@@ -14,6 +14,8 @@ import TrustBadges from "@/components/TrustBadges";
 import ThemeToggle from "@/components/ThemeToggle";
 import SalesSection from "@/components/SalesSection";
 import SecurityCertificates from "@/components/SecurityCertificates";
+import heroVideoAsset from "@/assets/hero-video.mp4.asset.json";
+const heroVideo = (heroVideoAsset as { url: string }).url;
 
 const Index = () => {
   const navigate = useNavigate();
@@ -54,7 +56,7 @@ const Index = () => {
     <div className="min-h-screen bg-background pb-20 lg:pb-0">
       <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-lg">
         <div className="container mx-auto px-3 xs:px-4 md:px-6 py-2 md:py-3 flex items-center justify-between">
-          <div className="text-lg xs:text-xl md:text-2xl font-bold">ZeroDymu</div>
+          <button onClick={()=>window.scrollTo({top:0,behavior:"smooth"})} className="text-lg xs:text-xl md:text-2xl font-bold cursor-pointer hover:text-primary transition-colors" aria-label="ZeroDymu - przewiń na górę">ZeroDymu</button>
           <nav className="hidden lg:flex items-center gap-4 xl:gap-6">
             {[['method','Metoda'],['modules','Moduły'],['testimonials','Opinie'],['faq','FAQ']].map(([id,name])=><button key={id} onClick={()=>scrollTo(id)} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">{name}</button>)}
             <button onClick={()=>navigate("/blog")} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Blog</button>
@@ -113,9 +115,17 @@ const Index = () => {
             {isLoading ? "Przygotowywanie płatności..." : "Kup teraz"}
           </Button>
           <div className="mt-10 xs:mt-12 md:mt-20 max-w-4xl mx-auto">
-            <div className="relative aspect-video bg-accent border rounded-xl md:rounded-2xl flex items-center justify-center group cursor-pointer hover:border-primary transition-all shadow-premium-lg active:scale-[0.99]">
-              <div className="absolute inset-0 bg-gradient-subtle rounded-xl md:rounded-2xl"/>
-              <div className="relative w-12 h-12 xs:w-14 xs:h-14 md:w-20 md:h-20 rounded-full bg-primary flex items-center justify-center group-hover:scale-110 transition-transform"><Play className="w-5 h-5 xs:w-6 xs:h-6 md:w-8 md:h-8 text-primary-foreground ml-0.5 md:ml-1" fill="currentColor"/></div>
+            <div className="relative aspect-video bg-accent border rounded-xl md:rounded-2xl overflow-hidden shadow-premium-lg">
+              <video
+                src={heroVideo}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                className="absolute inset-0 w-full h-full object-cover"
+                aria-label="Wideo prezentujące wolność od palenia"
+              />
             </div>
           </div>
         </div>

@@ -140,16 +140,19 @@ const BlogPost = () => {
       <header className="sticky top-0 z-50 backdrop-blur-lg bg-background/90 border-b border-border">
         <div className="container mx-auto px-4 py-3 md:py-4">
           <div className="flex items-center justify-between max-w-4xl mx-auto">
-            <Button 
-              variant="ghost" 
-              size="sm"
-              onClick={() => navigate("/blog")}
-              className="hover:bg-muted/50 transition-all gap-2"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              <span className="hidden sm:inline font-medium">Wszystkie artykuły</span>
-              <span className="sm:hidden font-medium">Blog</span>
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => navigate("/blog")}
+                className="hover:bg-muted/50 transition-all gap-2"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span className="hidden sm:inline font-medium">Wszystkie artykuły</span>
+                <span className="sm:hidden font-medium">Blog</span>
+              </Button>
+              <button onClick={() => navigate("/")} className="text-lg md:text-xl font-bold cursor-pointer hover:text-primary transition-colors" aria-label="ZeroDymu - strona główna">ZeroDymu</button>
+            </div>
             <div className="flex items-center gap-2">
               <Button 
                 variant="ghost" 
