@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { BuyCourseCTA } from "@/components/dashboard/BuyCourseCTA";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { 
@@ -188,7 +189,7 @@ const Materials = () => {
             <Button variant="ghost" size="icon" onClick={() => navigate("/dashboard")}>
               <ArrowLeft className="h-5 w-5" />
             </Button>
-            <h1 className="text-lg md:text-xl font-semibold text-foreground">Dodatkowe materiały</h1>
+            <h1 className="text-lg md:text-xl font-semibold text-foreground">Materiały dodatkowe</h1>
           </div>
         </div>
       </header>
@@ -211,13 +212,10 @@ const Materials = () => {
               <div className="flex items-center gap-3">
                 <Lock className="h-4 w-4 md:h-5 md:w-5 text-primary flex-shrink-0" />
                 <p className="text-xs md:text-sm text-foreground">
-                  Niektóre materiały są dostępne tylko dla kursantów. 
-                  <Button variant="link" className="px-1 h-auto text-xs md:text-sm" onClick={() => navigate("/")}>
-                    Kup kurs
-                  </Button>
-                  aby odblokować wszystkie zasoby.
+                  Niektóre materiały są dostępne tylko dla kursantów.
                 </p>
               </div>
+              <BuyCourseCTA size="sm" inline className="mt-3" />
             </CardContent>
           </Card>
         )}

@@ -35,6 +35,8 @@ import { SmokeFreeTracker } from "@/components/dashboard/SmokeFreeTracker";
 import { NextLessonCard } from "@/components/dashboard/NextLessonCard";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { CollapsibleSection } from "@/components/dashboard/CollapsibleSection";
+import { getErrorMessage } from "@/lib/errors";
+import { AlertCircle } from "lucide-react";
 import InstallPWAInstructions from "@/components/InstallPWAInstructions";
 import ThemeToggle from "@/components/ThemeToggle";
 import {
@@ -75,6 +77,7 @@ export default function Dashboard() {
   const [completedLessons, setCompletedLessons] = useState(0);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [loadError, setLoadError] = useState<string | null>(null);
   const { isAdmin } = useAdminRole();
 
   useEffect(() => {
@@ -206,10 +209,12 @@ export default function Dashboard() {
 
       setModules(modulesData || []);
       setProgress(progressData || []);
+      setLoadError(null);
     } catch (error: any) {
+      setLoadError(getErrorMessage(error));
       toast({
         title: "Błąd",
-        description: error.message,
+        description: getErrorMessage(error),
         variant: "destructive",
       });
     } finally {
@@ -316,11 +321,11 @@ export default function Dashboard() {
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuItem onClick={() => navigate("/dashboard")} className="cursor-pointer">
                   <Home className="mr-2 h-4 w-4" />
-                  <span>Panel główny</span>
+                  <span>Panel użytkownika</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate("/materialy")} className="cursor-pointer">
                   <FolderOpen className="mr-2 h-4 w-4" />
-                  <span>Dodatkowe materiały</span>
+                  <span>Materiały dodatkowe</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate("/blog")} className="cursor-pointer">
                   <FileText className="mr-2 h-4 w-4" />
