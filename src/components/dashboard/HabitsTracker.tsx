@@ -295,19 +295,32 @@ export const HabitsTracker = ({ userId, habits, onUpdate }: HabitsTrackerProps) 
               return (
                 <div
                   key={habit.id}
-                  className={`flex items-start gap-3 p-3 border rounded-lg transition-all cursor-pointer ${
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isCompleted}
+                  aria-label={`${habit.habit_name} — ${isCompleted ? "wykonane dzisiaj" : "oznacz jako wykonane"}`}
+                  className={`flex items-start gap-3 p-3 border rounded-lg transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     isCompleted 
                       ? "bg-primary/10 border-primary/30" 
                       : "border-border/50 hover:border-primary/50"
                   }`}
                   onClick={() => toggleHabitCompletion(habit.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      toggleHabitCompletion(habit.id);
+                    }
+                  }}
                 >
                   <Checkbox 
                     checked={isCompleted}
                     onCheckedChange={() => toggleHabitCompletion(habit.id)}
                     className="mt-1"
+                    tabIndex={-1}
+                    aria-hidden="true"
                     onClick={(e) => e.stopPropagation()}
                   />
+
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <h4 className={`font-semibold ${isCompleted ? "line-through text-muted-foreground" : ""}`}>
