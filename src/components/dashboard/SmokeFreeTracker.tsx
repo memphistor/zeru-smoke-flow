@@ -64,6 +64,7 @@ export const SmokeFreeTracker = ({ userId, onUpdate }: SmokeFreeTrackerProps) =>
   const [resetting, setResetting] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const [todayCigarettes, setTodayCigarettes] = useState<number | null>(null);
+  const [relapseDate, setRelapseDate] = useState<string | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
