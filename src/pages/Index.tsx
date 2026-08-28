@@ -436,8 +436,12 @@ const Index = () => {
 
       <footer className="py-10 md:py-16 border-t"><div className="container mx-auto px-4 md:px-6 flex flex-col md:flex-row items-center justify-between gap-4 md:gap-6"><div className="text-xs md:text-sm text-muted-foreground text-center md:text-left">© 2024 ZeroDymu. Wszystkie prawa zastrzeżone.</div><div className="flex gap-4 md:gap-6"><a href="#" className="text-xs md:text-sm text-muted-foreground hover:text-foreground transition-colors">Regulamin</a><a href="#" className="text-xs md:text-sm text-muted-foreground hover:text-foreground transition-colors">Polityka Prywatności</a></div><div className="flex gap-4"><Instagram className="w-4 h-4 md:w-5 md:h-5 text-muted-foreground hover:text-foreground cursor-pointer transition-colors"/><Facebook className="w-4 h-4 md:w-5 md:h-5 text-muted-foreground hover:text-foreground cursor-pointer transition-colors"/></div></div></footer>
 
+      {/* Spacer so the sticky mobile CTA never covers footer content */}
+      <div className="h-24 lg:hidden" aria-hidden="true" />
+
       <StickyMobileCTA onClick={handleCheckout} isLoading={isLoading} />
       <ExitIntentPopup onCheckout={handleCheckout} />
+
     </div>
   );
 };

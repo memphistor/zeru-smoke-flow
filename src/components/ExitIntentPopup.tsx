@@ -24,27 +24,70 @@ const ExitIntentPopup = ({ onCheckout }: ExitIntentPopupProps) => {
       return;
     }
 
+    let cleanedUp = false;
+
     const showOnce = () => {
+      if (cleanedUp) return;
       setIsOpen(true);
       setHasShown(true);
       sessionStorage.setItem("exitPopupShown", "true");
-      document.removeEventListener("mouseleave", handleMouseLeave);
+      cleanup();
     };
 
+    // Desktop: mouse leaves viewport through the top edge
     const handleMouseLeave = (e: MouseEvent) => {
-      // Trigger only when mouse leaves the viewport through the top edge
-      // (user moving toward the tab bar / close button = intent to leave)
-      if (e.clientY <= 0) {
-        showOnce();
-      }
+      if (e.clientY <= 0) showOnce();
     };
 
-    document.addEventListener("mouseleave", handleMouseLeave);
+    // Mobile: no mouseleave exists. Use exit-like signals instead:
+    // 1) fast upward scroll (user heading back to the address bar / back button)
+    // 2) tab hidden after meaningful engagement
+    const isTouch =
+      typeof window !== "undefined" &&
+      window.matchMedia("(pointer: coarse)").matches;
 
-    return () => {
+    let lastY = window.scrollY;
+    let engaged = false;
+    const engageTimer = window.setTimeout(() => {
+      engaged = true;
+    }, 20000);
+
+    let maxY = window.scrollY;
+
+    const handleScroll = () => {
+      const y = window.scrollY;
+      const delta = lastY - y;
+      lastY = y;
+      if (y > maxY) maxY = y;
+      // user must have explored the page (or spent 20s) before we treat a
+      // fast upward flick near the top as exit intent
+      const scrolledEnough = engaged || maxY > window.innerHeight;
+      if (scrolledEnough && delta > 80 && y < 400) showOnce();
+    };
+
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "hidden" && engaged) showOnce();
+    };
+
+    if (isTouch) {
+      window.addEventListener("scroll", handleScroll, { passive: true });
+      document.addEventListener("visibilitychange", handleVisibility);
+    } else {
+      document.addEventListener("mouseleave", handleMouseLeave);
+    }
+
+    function cleanup() {
+      cleanedUp = true;
+      window.clearTimeout(engageTimer);
+      window.removeEventListener("scroll", handleScroll);
+      document.removeEventListener("visibilitychange", handleVisibility);
       document.removeEventListener("mouseleave", handleMouseLeave);
-    };
+    }
+
+    return cleanup;
   }, []);
+
 
   const handleCheckout = () => {
     setIsOpen(false);
@@ -53,7 +96,8 @@ const ExitIntentPopup = ({ onCheckout }: ExitIntentPopupProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent className="sm:max-w-md border-primary/20 bg-background">
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-md max-h-[85vh] overflow-y-auto rounded-2xl border-primary/20 bg-background p-4 sm:p-6">
+
         <DialogHeader className="text-center">
           <div className="mx-auto mb-4 w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
             <Gift className="w-8 h-8 text-primary" />
