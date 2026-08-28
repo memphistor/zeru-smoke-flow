@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { ZapOff, RefreshCw, AlertTriangle, TrendingUp, Compass, Workflow, Check, X, Play, ShieldCheck, Instagram, Facebook, User, Menu, X as CloseIcon, ArrowRight, Frown, Smile } from "lucide-react";
+import { TrendingUp, Compass, Workflow, Check, X, Play, ShieldCheck, User, Menu, X as CloseIcon, ArrowRight, Frown, Smile } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -12,8 +12,8 @@ import CountdownTimer from "@/components/CountdownTimer";
 import StickyMobileCTA from "@/components/StickyMobileCTA";
 import TrustBadges from "@/components/TrustBadges";
 import ThemeToggle from "@/components/ThemeToggle";
-import SalesSection from "@/components/SalesSection";
 import SecurityCertificates from "@/components/SecurityCertificates";
+import heroPoster from "@/assets/hero-poster.jpg";
 import heroVideoAsset from "@/assets/hero-video.mp4.asset.json";
 const heroVideo = (heroVideoAsset as { url: string }).url;
 import { trackCtaClick, trackNavClick } from "@/lib/analytics";
@@ -87,13 +87,13 @@ const Index = () => {
               Panel użytkownika
             </Button>
             <Button onClick={()=>handleCheckout("header_desktop")} disabled={isLoading} size="sm" className="bg-primary hover:bg-primary/90 shadow-md">
-              {isLoading ? "Ładowanie..." : "🔥 Kup teraz"}
+              {isLoading ? "Ładowanie..." : "Kup teraz"}
             </Button>
           </nav>
           <div className="flex lg:hidden items-center gap-1.5 xs:gap-2">
             <ThemeToggle />
             <Button onClick={()=>handleCheckout("header_mobile")} disabled={isLoading} size="sm" className="bg-primary hover:bg-primary/90 text-[11px] xs:text-xs px-2.5 xs:px-3 h-8 shadow-md active:scale-[0.98] transition-transform">
-              {isLoading ? "..." : "🔥 Kup"}
+              {isLoading ? "..." : "Kup"}
             </Button>
             <Button onClick={()=>navigate("/dashboard")} variant="ghost" size="sm" className="p-2 h-10 w-10">
               <User className="h-5 w-5" />
@@ -119,7 +119,7 @@ const Index = () => {
               <button onClick={()=>{navigate("/blog");setMobileMenuOpen(false);}} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors py-2 text-left">Blog</button>
               <button onClick={()=>{navigate("/darmowy-ebook");setMobileMenuOpen(false);}} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors py-2 text-left">Darmowy ebook</button>
                 <Button onClick={()=>{handleCheckout("mobile_menu");setMobileMenuOpen(false);}} disabled={isLoading} size="sm" className="w-full mt-2">
-                  {isLoading ? "Ładowanie..." : "🔥 Kup teraz"}
+                  {isLoading ? "Ładowanie..." : "Kup teraz"}
                </Button>
             </nav>
           </div>
@@ -138,6 +138,7 @@ const Index = () => {
             <div className="relative aspect-video bg-accent border rounded-xl md:rounded-2xl overflow-hidden shadow-premium-lg">
               <video
                 src={heroVideo}
+                poster={heroPoster}
                 autoPlay
                 muted
                 loop
@@ -227,7 +228,7 @@ const Index = () => {
               <ul className="space-y-2 md:space-y-4">
                 {[
                   "Ciągły kaszel i duszność",
-                  "450+ zł miesięcznie w dymie",
+                  "365 zł miesięcznie w dymie",
                   "Smród papierosów w ubraniach",
                   "Strach o zdrowie",
                   "Uzależnienie od przerw",
@@ -253,7 +254,7 @@ const Index = () => {
               <ul className="space-y-2 md:space-y-4">
                 {[
                   "Pełne płuca i energia",
-                  "5 400+ zł oszczędności rocznie",
+                  "4 380 zł oszczędności rocznie",
                   "Świeży oddech",
                   "Spokój ducha",
                   "Wolność od nałogu 24/7",
