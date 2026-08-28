@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Lock } from "lucide-react";
+import { trackCtaClick } from "@/lib/analytics";
 
 interface StickyMobileCTAProps {
   onClick: () => void;
@@ -29,7 +30,10 @@ const StickyMobileCTA = ({ onClick, isLoading = false }: StickyMobileCTAProps) =
           </div>
         </div>
         <Button 
-          onClick={onClick}
+          onClick={() => {
+            trackCtaClick("sticky_mobile_cta", "kup_teraz");
+            onClick();
+          }}
           disabled={isLoading}
           size="lg"
           className="h-11 sm:h-12 px-4 sm:px-6 font-bold shadow-lg text-xs sm:text-sm whitespace-nowrap flex-shrink-0 active:scale-[0.98] transition-transform"

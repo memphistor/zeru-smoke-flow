@@ -10,6 +10,7 @@ import { pl } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
 import ReactMarkdown from "react-markdown";
 import { gsap } from "gsap";
+import { prefersReducedMotion } from "@/lib/motion";
 
 interface BlogPostData {
   id: string;
@@ -39,7 +40,7 @@ const BlogPost = () => {
   }, [slug]);
 
   useEffect(() => {
-    if (post && articleRef.current) {
+    if (post && articleRef.current && !prefersReducedMotion()) {
       // Animate content on load
       const ctx = gsap.context(() => {
         gsap.fromTo(

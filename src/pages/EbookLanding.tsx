@@ -11,6 +11,9 @@ import { toast } from "sonner";
 import { z } from "zod";
 import ebookCover from "@/assets/ebook-cover.jpg";
 
+import { prefersReducedMotion, isMobileViewport } from "@/lib/motion";
+import { trackFormSubmit } from "@/lib/analytics";
+
 gsap.registerPlugin(ScrollTrigger);
 
 const formSchema = z.object({
@@ -26,15 +29,18 @@ const EbookLanding = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
+    if (prefersReducedMotion()) return;
+    const mobile = isMobileViewport();
+
     const ctx = gsap.context(() => {
-      if (gradientRef.current) {
+      if (gradientRef.current && !mobile) {
         gsap.to(gradientRef.current, { backgroundPosition: "200% 50%", duration: 20, repeat: -1, ease: "none" });
       }
       document.querySelectorAll(".reveal-section").forEach((section) => {
-        gsap.fromTo(section, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", scrollTrigger: { trigger: section, start: "top 85%" } });
+        gsap.fromTo(section, { opacity: 0, y: mobile ? 12 : 30 }, { opacity: 1, y: 0, duration: mobile ? 0.4 : 0.8, ease: "power2.out", force3D: true, scrollTrigger: { trigger: section, start: "top 85%", once: true } });
       });
       document.querySelectorAll(".card-reveal").forEach((card, i) => {
-        gsap.fromTo(card, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, delay: i * 0.1, ease: "power2.out", scrollTrigger: { trigger: card, start: "top 90%" } });
+        gsap.fromTo(card, { opacity: 0, y: mobile ? 8 : 20 }, { opacity: 1, y: 0, duration: mobile ? 0.35 : 0.6, delay: mobile ? 0 : i * 0.1, ease: "power2.out", force3D: true, scrollTrigger: { trigger: card, start: "top 90%", once: true } });
       });
     });
     
@@ -59,18 +65,12 @@ const EbookLanding = () => {
 
       if (error) throw error;
 
-      // Track in Google Analytics
-      if (typeof window !== 'undefined' && (window as any).gtag) {
-        (window as any).gtag('event', 'ebook_download', {
-          'event_category': 'conversion',
-          'event_label': 'Darmowy Ebook',
-          'value': 0
-        });
-      }
+      trackFormSubmit("ebook_lead", "success");
 
       toast.success("Świetnie! Przekierowuję Cię do ebooka...");
       setTimeout(() => navigate("/ebook/pobierz"), 1500);
     } catch (err) {
+      trackFormSubmit("ebook_lead", "error");
       if (err instanceof z.ZodError) {
         toast.error(err.errors[0].message);
       } else {
