@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { 
   ArrowLeft, 
   FileText, 
-  Download, 
+  Clock, 
   BookOpen, 
   Video, 
   Headphones,
