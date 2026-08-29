@@ -205,10 +205,8 @@ export const HabitsTracker = ({ userId, habits, onUpdate }: HabitsTrackerProps) 
       <CardHeader className="p-4 md:p-6">
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle className="text-lg md:text-2xl font-black flex items-center gap-2">
-              <Target className="h-6 w-6 text-primary" />
-              Moje nawyki
-            </CardTitle>
+            <CardTitle className="sr-only">Moje nawyki</CardTitle>
+
             <CardDescription className="flex items-center gap-2">
               <Calendar className="h-3 w-3" />
               Zaznacz nawyki ukończone dziś
@@ -303,7 +301,7 @@ export const HabitsTracker = ({ userId, habits, onUpdate }: HabitsTrackerProps) 
                   tabIndex={0}
                   aria-pressed={isCompleted}
                   aria-label={`${habit.habit_name} — ${isCompleted ? "wykonane dzisiaj" : "oznacz jako wykonane"}`}
-                  className={`flex items-start gap-3 p-3 border rounded-lg transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  className={`flex flex-row items-center gap-3 p-3 border rounded-lg transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     isCompleted 
                       ? "bg-primary/10 border-primary/30" 
                       : "border-border/50 hover:border-primary/50"
@@ -319,11 +317,12 @@ export const HabitsTracker = ({ userId, habits, onUpdate }: HabitsTrackerProps) 
                   <Checkbox 
                     checked={isCompleted}
                     onCheckedChange={() => toggleHabitCompletion(habit.id)}
-                    className="mt-1"
+                    className="h-5 w-5 shrink-0 self-center"
                     tabIndex={-1}
                     aria-hidden="true"
                     onClick={(e) => e.stopPropagation()}
                   />
+
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">

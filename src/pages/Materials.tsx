@@ -60,7 +60,7 @@ const Materials = () => {
       title: "Dziennik rzucającego palenie",
       description: "Codzienny tracker do zapisywania postępów, emocji i wyzwań. Wydrukuj i używaj przez cały kurs.",
       type: "pdf",
-      category: "Worksheety",
+      category: "Arkusze robocze",
       isLocked: false
     },
     {
@@ -68,7 +68,7 @@ const Materials = () => {
       title: "Arkusz Ikigai",
       description: "Interaktywny arkusz do odkrywania swojego Ikigai - głębszego celu życiowego, który pomoże Ci w rzucaniu palenia.",
       type: "worksheet",
-      category: "Worksheety",
+      category: "Arkusze robocze",
       isLocked: false
     },
     {
@@ -116,7 +116,7 @@ const Materials = () => {
       title: "Webinar: Q&A z ekspertem",
       description: "Nagranie webinaru z psychologiem specjalizującym się w uzależnieniach.",
       type: "video",
-      category: "Video",
+      category: "Wideo",
       isLocked: !hasPurchase
     },
     {
@@ -159,7 +159,7 @@ const Materials = () => {
       case "pdf":
         return "PDF";
       case "video":
-        return "Video";
+        return "Wideo";
       case "audio":
         return "Audio";
       case "worksheet":
@@ -202,7 +202,7 @@ const Materials = () => {
           </div>
           <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3 md:mb-4">Materiały dodatkowe</h2>
           <p className="text-sm md:text-lg text-muted-foreground max-w-2xl mx-auto px-2">
-            Pobierz worksheety, słuchaj medytacji i korzystaj z dodatkowych zasobów wspierających Twoją drogę do wolności od nałogu.
+            Pobierz arkusze robocze, słuchaj medytacji i korzystaj z dodatkowych zasobów wspierających Twoją drogę do wolności od nałogu.
           </p>
         </div>
 

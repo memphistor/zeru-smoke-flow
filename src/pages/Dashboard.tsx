@@ -20,7 +20,9 @@ import {
   Home,
   FileText,
   Settings,
-  Heart
+  Heart,
+  PlayCircle
+
 } from "lucide-react";
 import { User } from "@supabase/supabase-js";
 import { StreakCounter } from "@/components/dashboard/StreakCounter";
@@ -383,14 +385,28 @@ export default function Dashboard() {
               </div>
             )}
 
-            {/* Next Lesson Card - TOP PRIORITY */}
+            {/* Kontynuuj naukę - TOP PRIORITY */}
             <div id="next-lesson" className="mb-6 md:mb-8">
-              <NextLessonCard userId={user?.id!} />
+              <CollapsibleSection
+                userId={user?.id}
+                title="Kontynuuj naukę"
+                icon={<PlayCircle className="h-5 w-5 md:h-6 md:w-6 text-primary" />}
+                storageKey="next-lesson"
+              >
+                <NextLessonCard userId={user?.id!} />
+              </CollapsibleSection>
             </div>
 
             {/* My Courses Section */}
             <div id="courses" className="mb-6 md:mb-10">
-              <MyCourses userId={user?.id!} />
+              <CollapsibleSection
+                userId={user?.id}
+                title="Moje kursy"
+                icon={<BookOpen className="h-5 w-5 md:h-6 md:w-6 text-primary" />}
+                storageKey="courses"
+              >
+                <MyCourses userId={user?.id!} />
+              </CollapsibleSection>
             </div>
 
             {/* Stats Grid */}
@@ -464,35 +480,58 @@ export default function Dashboard() {
             </Card>
 
             {/* Cigarette Tracker - BEFORE Smoke Free */}
-            <div id="cigarettes" className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8 mb-6 md:mb-8">
-              <CigaretteTracker 
-                userId={user?.id!} 
-                todayLog={todayLog}
-                onUpdate={handleCigaretteUpdate}
-              />
-              {/* Cigarette Chart */}
-              <CigaretteChart 
-                userId={user?.id!}
-                refreshTrigger={chartRefresh}
-              />
+            <div id="cigarettes" className="mb-6 md:mb-8">
+              <CollapsibleSection
+                userId={user?.id}
+                title="Tracker papierosów"
+                icon={<TrendingUp className="h-5 w-5 md:h-6 md:w-6 text-primary" />}
+                storageKey="cigarettes"
+              >
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8">
+                  <CigaretteTracker
+                    userId={user?.id!}
+                    todayLog={todayLog}
+                    onUpdate={handleCigaretteUpdate}
+                  />
+                  <CigaretteChart
+                    userId={user?.id!}
+                    refreshTrigger={chartRefresh}
+                  />
+                </div>
+              </CollapsibleSection>
             </div>
 
             {/* Smoke Free Tracker - AFTER Cigarettes */}
             <div className="mb-6 md:mb-8">
-              <SmokeFreeTracker 
-                userId={user?.id!} 
-                onUpdate={fetchData}
-              />
+              <CollapsibleSection
+                userId={user?.id}
+                title="Życie bez dymu"
+                icon={<Heart className="h-5 w-5 md:h-6 md:w-6 text-red-500" />}
+                storageKey="smoke-free"
+              >
+                <SmokeFreeTracker
+                  userId={user?.id!}
+                  onUpdate={fetchData}
+                />
+              </CollapsibleSection>
             </div>
 
             {/* Habits Tracker */}
             <div id="habits" className="mb-6 md:mb-8">
-              <HabitsTracker 
-                userId={user?.id!} 
-                habits={habits}
-                onUpdate={fetchData}
-              />
+              <CollapsibleSection
+                userId={user?.id}
+                title="Moje nawyki"
+                icon={<Target className="h-5 w-5 md:h-6 md:w-6 text-primary" />}
+                storageKey="habits"
+              >
+                <HabitsTracker
+                  userId={user?.id!}
+                  habits={habits}
+                  onUpdate={fetchData}
+                />
+              </CollapsibleSection>
             </div>
+
 
             {/* Achievements - Collapsible */}
             <div id="achievements" className="mb-6 md:mb-8">
