@@ -132,9 +132,11 @@ const EbookLanding = () => {
                   </div>
                 ))}
               </div>
-              <Button onClick={() => navigate("/#purchase")} size="lg" className="h-12 md:h-14 px-6 md:px-10 font-bold shadow-premium-lg text-sm md:text-base mb-8 md:mb-10">
-                Zobacz kurs główny
-              </Button>
+              {!hasAccess && (
+                <Button onClick={() => navigate("/#purchase")} size="lg" className="h-12 md:h-14 px-6 md:px-10 font-bold shadow-premium-lg text-sm md:text-base mb-8 md:mb-10">
+                  Zobacz kurs główny
+                </Button>
+              )}
             </div>
             
             <div className="card-reveal">
