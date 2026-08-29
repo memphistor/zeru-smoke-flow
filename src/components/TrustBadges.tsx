@@ -9,7 +9,7 @@ const TrustBadges = ({ className = "", variant = "horizontal" }: TrustBadgesProp
   const badges = [
     { icon: ShieldCheck, label: "14 dni gwarancji" },
     { icon: CreditCard, label: "Stripe" },
-    { icon: Wallet, label: "Apple Pay • Google Pay" },
+    { icon: Wallet, label: "Apple Pay • Google Pay • Amazon Pay" },
   ];
 
   if (variant === "vertical") {
