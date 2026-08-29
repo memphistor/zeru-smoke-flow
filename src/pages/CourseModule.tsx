@@ -18,6 +18,14 @@ interface Module {
   description: string;
 }
 
+interface Lesson {
+  id: string;
+  lesson_number: number;
+  title: string;
+  description: string | null;
+  content: string | null;
+}
+
 interface UserProgress {
   id: string;
   completed: boolean;
@@ -30,6 +38,9 @@ const CourseModule = () => {
   const { toast } = useToast();
   const [user, setUser] = useState<any>(null);
   const [module, setModule] = useState<Module | null>(null);
+  const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [completedLessonIds, setCompletedLessonIds] = useState<Set<string>>(new Set());
+  const [totalModules, setTotalModules] = useState(0);
   const [progress, setProgress] = useState<UserProgress | null>(null);
   const [loading, setLoading] = useState(true);
   const [quizCompleted, setQuizCompleted] = useState(false);
@@ -62,28 +73,62 @@ const CourseModule = () => {
 
   const fetchModuleData = async () => {
     try {
-      // Fetch module
-      const { data: moduleData, error: moduleError } = await supabase
+      // Wszystkie moduły pochodzą z bazy — brak danych zaszytych w kodzie
+      const { data: modulesData, error: modulesError } = await supabase
         .from("course_modules")
-        .select("*")
-        .eq("module_number", parseInt(moduleNumber!))
-        .single();
+        .select("id, module_number, title, description")
+        .order("module_number", { ascending: true });
 
-      if (moduleError) throw moduleError;
+      if (modulesError) throw modulesError;
+
+      setTotalModules(modulesData?.length || 0);
+
+      const moduleData = (modulesData || []).find(
+        (m) => m.module_number === parseInt(moduleNumber!)
+      ) as Module | undefined;
+
+      if (!moduleData) {
+        setModule(null);
+        return;
+      }
+
       setModule(moduleData);
 
-      // Fetch or create user progress
-      const { data: progressData, error: progressError } = await supabase
-        .from("user_progress")
-        .select("*")
-        .eq("user_id", user.id)
-        .eq("module_id", moduleData.id)
-        .maybeSingle();
+      const [lessonsRes, progressRes, lessonProgressRes, quizRes] = await Promise.all([
+        supabase
+          .from("lessons")
+          .select("id, lesson_number, title, description, content")
+          .eq("module_id", moduleData.id)
+          .order("lesson_number", { ascending: true }),
+        supabase
+          .from("user_progress")
+          .select("*")
+          .eq("user_id", user.id)
+          .eq("module_id", moduleData.id)
+          .maybeSingle(),
+        supabase
+          .from("user_lesson_progress")
+          .select("lesson_id, completed")
+          .eq("user_id", user.id)
+          .eq("completed", true),
+        supabase
+          .from("user_quiz_attempts")
+          .select("completed")
+          .eq("user_id", user.id)
+          .eq("module_id", moduleData.id)
+          .maybeSingle(),
+      ]);
 
-      if (progressError && progressError.code !== "PGRST116") throw progressError;
+      if (lessonsRes.error) throw lessonsRes.error;
+      setLessons(lessonsRes.data || []);
 
-      if (!progressData) {
-        // Create progress entry
+      setCompletedLessonIds(
+        new Set((lessonProgressRes.data || []).map((l: any) => l.lesson_id))
+      );
+
+      if (progressRes.error && progressRes.error.code !== "PGRST116") throw progressRes.error;
+
+      if (!progressRes.data) {
         const { data: newProgress, error: createError } = await supabase
           .from("user_progress")
           .insert([{ user_id: user.id, module_id: moduleData.id, completed: false }])
@@ -93,18 +138,10 @@ const CourseModule = () => {
         if (createError) throw createError;
         setProgress(newProgress);
       } else {
-        setProgress(progressData);
+        setProgress(progressRes.data);
       }
 
-      // Check quiz completion
-      const { data: quizAttempt } = await supabase
-        .from("user_quiz_attempts")
-        .select("*")
-        .eq("user_id", user.id)
-        .eq("module_id", moduleData.id)
-        .maybeSingle();
-
-      setQuizCompleted(quizAttempt?.completed || false);
+      setQuizCompleted(quizRes.data?.completed || false);
     } catch (error: any) {
       toast({
         title: "Błąd",
@@ -113,6 +150,45 @@ const CourseModule = () => {
       });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const toggleLesson = async (lessonId: string) => {
+    if (!user) return;
+    const isCompleted = completedLessonIds.has(lessonId);
+
+    const next = new Set(completedLessonIds);
+    if (isCompleted) {
+      next.delete(lessonId);
+    } else {
+      next.add(lessonId);
+    }
+    setCompletedLessonIds(next);
+
+    const { error } = await supabase
+      .from("user_lesson_progress")
+      .upsert(
+        {
+          user_id: user.id,
+          lesson_id: lessonId,
+          completed: !isCompleted,
+          completed_at: !isCompleted ? new Date().toISOString() : null,
+        },
+        { onConflict: "user_id,lesson_id" }
+      );
+
+    if (error) {
+      setCompletedLessonIds(completedLessonIds);
+      toast({
+        title: "Błąd",
+        description: getErrorMessage(error),
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!isCompleted) {
+      await logDailyActivity(user.id);
     }
   };
 
@@ -173,7 +249,7 @@ const CourseModule = () => {
 
   const goToNextModule = () => {
     const nextModule = parseInt(moduleNumber!) + 1;
-    if (nextModule <= 6) {
+    if (nextModule <= totalModules) {
       navigate(`/course/module/${nextModule}`);
     }
   };
@@ -209,6 +285,10 @@ const CourseModule = () => {
     );
   }
 
+  const completedInModule = lessons.filter((l) => completedLessonIds.has(l.id)).length;
+  const lessonProgressPercent = lessons.length > 0 ? (completedInModule / lessons.length) * 100 : 0;
+  const isLastModule = totalModules > 0 && parseInt(moduleNumber!) >= totalModules;
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -222,9 +302,14 @@ const CourseModule = () => {
             </Button>
             <div className="flex items-center gap-2 md:gap-4">
               <span className="text-xs md:text-sm text-muted-foreground font-medium">
-                <span className="hidden sm:inline">Moduł </span>{module.module_number}/6
+                <span className="hidden sm:inline">Moduł </span>
+                {module.module_number}
+                {totalModules > 0 ? `/${totalModules}` : ""}
               </span>
-              <Progress value={(module.module_number / 6) * 100} className="w-16 md:w-32" />
+              <Progress
+                value={totalModules > 0 ? (module.module_number / totalModules) * 100 : 0}
+                className="w-16 md:w-32"
+              />
             </div>
           </div>
         </div>
@@ -233,7 +318,7 @@ const CourseModule = () => {
       {/* Main Content */}
       <main className="container mx-auto px-4 py-8 md:py-16 max-w-3xl">
         {/* Module Header */}
-        <header className="mb-8 md:mb-16">
+        <header className="mb-8 md:mb-12">
           <div className="flex flex-wrap items-center gap-2 md:gap-3 mb-4 md:mb-6">
             <span className="text-[10px] md:text-xs font-semibold uppercase tracking-wider text-primary bg-primary/10 px-2 md:px-3 py-1 rounded-full">
               Moduł {module.module_number}
@@ -250,9 +335,24 @@ const CourseModule = () => {
             {module.title}
           </h1>
           
-          <p className="text-base md:text-xl text-muted-foreground leading-relaxed mb-6 md:mb-8">
-            {module.description}
-          </p>
+          {module.description && (
+            <p className="text-base md:text-xl text-muted-foreground leading-relaxed mb-6 md:mb-8">
+              {module.description}
+            </p>
+          )}
+
+          {/* Postęp lekcji w module */}
+          <div className="mb-6 md:mb-8 p-4 md:p-5 border border-border rounded-xl bg-muted/20">
+            <div className="flex items-center justify-between gap-3 mb-3">
+              <span className="text-sm md:text-base font-medium text-foreground">
+                Ukończone lekcje w module
+              </span>
+              <span className="text-sm md:text-base font-semibold text-primary">
+                {completedInModule} z {lessons.length}
+              </span>
+            </div>
+            <Progress value={lessonProgressPercent} className="h-2" />
+          </div>
 
           {progress && !progress.completed && (
             <Button
@@ -266,73 +366,69 @@ const CourseModule = () => {
           )}
         </header>
 
-        {/* Course Content */}
-        <article className="mb-8 md:mb-16">
-          <div className="prose prose-sm md:prose-lg max-w-none
-            prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-foreground
-            prose-h2:text-lg prose-h2:md:text-2xl prose-h2:mt-8 prose-h2:md:mt-16 prose-h2:mb-4 prose-h2:md:mb-6 prose-h2:pb-3 prose-h2:md:pb-4 prose-h2:border-b prose-h2:border-border
-            prose-h3:text-base prose-h3:md:text-xl prose-h3:mt-6 prose-h3:md:mt-10 prose-h3:mb-3 prose-h3:md:mb-4
-            prose-p:text-muted-foreground prose-p:leading-relaxed prose-p:mb-4 prose-p:md:mb-6 prose-p:text-sm prose-p:md:text-base
-            prose-li:text-muted-foreground prose-li:leading-relaxed prose-li:text-sm prose-li:md:text-base
-            prose-ul:my-4 prose-ul:md:my-6 prose-ul:space-y-2
-            prose-strong:text-foreground prose-strong:font-semibold
-            prose-a:text-primary prose-a:no-underline hover:prose-a:underline
-          ">
-            <h2>Wprowadzenie</h2>
-            <p>
-              Witaj w module kursu ZeroDymu. To kolejny krok na Twojej drodze do wolności od nałogu.
-              W tym module poznasz kluczowe elementy metody małych kroków i zrozumiesz, dlaczego tradycyjne
-              podejścia często zawodzą.
-            </p>
+        {/* Lekcje z bazy danych */}
+        <section className="mb-8 md:mb-16">
+          <h2 className="text-lg md:text-2xl font-bold text-foreground mb-4 md:mb-6 pb-3 border-b border-border">
+            Lekcje w tym module
+          </h2>
 
-            <h2>Kluczowe zagadnienia</h2>
+          {lessons.length === 0 ? (
+            <p className="text-muted-foreground text-sm md:text-base">
+              Lekcje dla tego modułu pojawią się wkrótce.
+            </p>
+          ) : (
             <ul className="space-y-3">
-              <li className="flex items-start gap-3">
-                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-sm font-medium shrink-0 mt-0.5">1</span>
-                <span>Zrozumienie mechanizmów nałogu nikotynowego</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-sm font-medium shrink-0 mt-0.5">2</span>
-                <span>Dlaczego siła woli nie wystarcza</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-sm font-medium shrink-0 mt-0.5">3</span>
-                <span>Wprowadzenie do metody Kaizen</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-sm font-medium shrink-0 mt-0.5">4</span>
-                <span>Pierwsze małe kroki w kierunku wolności</span>
-              </li>
+              {lessons.map((lesson) => {
+                const isDone = completedLessonIds.has(lesson.id);
+                return (
+                  <li key={lesson.id}>
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      aria-pressed={isDone}
+                      aria-label={`Lekcja ${lesson.lesson_number}: ${lesson.title}`}
+                      onClick={() => toggleLesson(lesson.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          toggleLesson(lesson.id);
+                        }
+                      }}
+                      className={`flex flex-row items-center gap-3 p-3 md:p-4 border rounded-lg cursor-pointer transition-all ${
+                        isDone
+                          ? "bg-primary/5 border-primary/30"
+                          : "border-border/60 hover:border-primary/40"
+                      }`}
+                    >
+                      <Checkbox
+                        checked={isDone}
+                        onCheckedChange={() => toggleLesson(lesson.id)}
+                        onClick={(e) => e.stopPropagation()}
+                        className="h-5 w-5 shrink-0"
+                        tabIndex={-1}
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0">
+                        <p
+                          className={`text-sm md:text-base font-medium ${
+                            isDone ? "text-muted-foreground line-through" : "text-foreground"
+                          }`}
+                        >
+                          {lesson.lesson_number}. {lesson.title}
+                        </p>
+                        {lesson.description && (
+                          <p className="text-xs md:text-sm text-muted-foreground">
+                            {lesson.description}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
-
-            <h2>Ćwiczenia praktyczne</h2>
-            <p>
-              W tym tygodniu Twoim zadaniem jest obserwacja własnych nawyków związanych z paleniem.
-              Zapisuj w dzienniku: kiedy palisz, co się wtedy dzieje, jak się czujesz przed i po.
-            </p>
-
-            <div className="not-prose my-6 md:my-10 p-4 md:p-8 bg-gradient-to-br from-primary/5 via-primary/3 to-transparent border border-primary/10 rounded-xl md:rounded-2xl">
-              <div className="flex items-start gap-3 md:gap-4">
-                <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg md:rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                  <span className="text-base md:text-xl">💡</span>
-                </div>
-                <div>
-                  <p className="font-semibold text-foreground mb-1 md:mb-2 text-sm md:text-base">Wskazówka</p>
-                  <p className="text-muted-foreground leading-relaxed text-xs md:text-base">
-                    Nie próbuj jeszcze ograniczać palenia. Po prostu obserwuj i notuj. To fundament
-                    dla kolejnych kroków.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <h2>Podsumowanie</h2>
-            <p>
-              Ukończenie tego modułu to kolejny krok na drodze do wolności. Pamiętaj: małe kroki,
-              konsekwencja, zrozumienie siebie.
-            </p>
-          </div>
-        </article>
+          )}
+        </section>
 
         {/* Quiz Section */}
         <section className="mb-8 md:mb-16 p-4 md:p-8 bg-muted/30 border border-border rounded-xl md:rounded-2xl">
@@ -358,7 +454,7 @@ const CourseModule = () => {
           </Button>
           <Button
             onClick={goToNextModule}
-            disabled={parseInt(moduleNumber!) === 6 || !quizCompleted}
+            disabled={isLastModule || !quizCompleted}
             className="bg-primary hover:bg-primary/90 text-xs md:text-sm px-2 md:px-4"
           >
             <span className="hidden sm:inline">Następny moduł</span>
@@ -367,7 +463,7 @@ const CourseModule = () => {
           </Button>
         </nav>
         
-        {!quizCompleted && parseInt(moduleNumber!) < 6 && (
+        {!quizCompleted && !isLastModule && (
           <p className="text-center text-xs md:text-sm text-muted-foreground mt-4 md:mt-6">
             Ukończ quiz, aby przejść do kolejnego modułu
           </p>

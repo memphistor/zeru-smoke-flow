@@ -16,6 +16,7 @@ interface Module {
 
 export const ModuleUnlockStatus = () => {
   const [modules, setModules] = useState<Module[]>([]);
+  const [lessonStats, setLessonStats] = useState<Record<string, { total: number; done: number }>>({});
   const [hasPurchase, setHasPurchase] = useState(false);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
@@ -25,7 +26,7 @@ export const ModuleUnlockStatus = () => {
       try {
         const { data: { user } } = await supabase.auth.getUser();
 
-        const [purchaseRes, modulesRes] = await Promise.all([
+        const [purchaseRes, modulesRes, lessonsRes, lessonProgressRes] = await Promise.all([
           user
             ? supabase
                 .from("purchases")
@@ -38,8 +39,26 @@ export const ModuleUnlockStatus = () => {
             .from("course_modules")
             .select("*")
             .order("module_number", { ascending: true }),
+          supabase.from("lessons").select("id, module_id"),
+          user
+            ? supabase
+                .from("user_lesson_progress")
+                .select("lesson_id")
+                .eq("user_id", user.id)
+                .eq("completed", true)
+            : Promise.resolve({ data: [] as any[] }),
         ]);
 
+        const completedIds = new Set((lessonProgressRes.data || []).map((l: any) => l.lesson_id));
+        const stats: Record<string, { total: number; done: number }> = {};
+        for (const lesson of (lessonsRes.data || []) as any[]) {
+          const entry = stats[lesson.module_id] || { total: 0, done: 0 };
+          entry.total += 1;
+          if (completedIds.has(lesson.id)) entry.done += 1;
+          stats[lesson.module_id] = entry;
+        }
+
+        setLessonStats(stats);
         setHasPurchase(!!purchaseRes.data?.length);
         setModules(modulesRes.data || []);
       } catch (error) {
@@ -73,19 +92,15 @@ export const ModuleUnlockStatus = () => {
     );
   }
 
-  // Total modules expected (6 modules in the course)
-  const totalModules = 6;
-  const allModules = Array.from({ length: totalModules }, (_, i) => {
-    const moduleNum = i + 1;
-    const module = modules.find((m) => m.module_number === moduleNum);
-    return {
-      module_number: moduleNum,
-      title: module?.title || `Moduł ${moduleNum}`,
-      description: module?.description || null,
-      id: module?.id || null,
-      isUnlocked: !!module,
-    };
-  });
+  // Wszystkie moduły pochodzą z bazy danych
+  const totalModules = modules.length;
+  const allModules = modules.map((module) => ({
+    module_number: module.module_number,
+    title: module.title,
+    description: module.description,
+    id: module.id,
+    isUnlocked: true,
+  }));
 
   const unlockedCount = allModules.filter((m) => m.isUnlocked).length;
 
@@ -116,6 +131,7 @@ export const ModuleUnlockStatus = () => {
           </div>
         </div>
       </div>
+
 
       <div className="grid gap-4">
         {allModules.map((module) => (
@@ -166,7 +182,16 @@ export const ModuleUnlockStatus = () => {
                 {module.description && (
                   <p className="text-sm md:text-base text-muted-foreground">{module.description}</p>
                 )}
+                {lessonStats[module.id!]?.total > 0 && (
+                  <p className="mt-2 text-xs md:text-sm text-muted-foreground">
+                    Ukończone lekcje w module:{" "}
+                    <span className="font-semibold text-foreground">
+                      {lessonStats[module.id!].done} z {lessonStats[module.id!].total}
+                    </span>
+                  </p>
+                )}
               </div>
+
               {module.isUnlocked ? (
                 <CheckCircle className="w-6 h-6 md:w-8 md:h-8 text-primary flex-shrink-0" />
               ) : (
