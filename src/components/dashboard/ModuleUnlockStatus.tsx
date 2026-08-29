@@ -182,7 +182,16 @@ export const ModuleUnlockStatus = () => {
                 {module.description && (
                   <p className="text-sm md:text-base text-muted-foreground">{module.description}</p>
                 )}
+                {lessonStats[module.id!]?.total > 0 && (
+                  <p className="mt-2 text-xs md:text-sm text-muted-foreground">
+                    Ukończone lekcje w module:{" "}
+                    <span className="font-semibold text-foreground">
+                      {lessonStats[module.id!].done} z {lessonStats[module.id!].total}
+                    </span>
+                  </p>
+                )}
               </div>
+
               {module.isUnlocked ? (
                 <CheckCircle className="w-6 h-6 md:w-8 md:h-8 text-primary flex-shrink-0" />
               ) : (
