@@ -165,13 +165,24 @@ const BlogPost = () => {
               >
                 <Share2 className="h-4 w-4" />
               </Button>
-              <Button 
-                size="sm" 
-                onClick={() => navigate("/#purchase")}
-                className="hidden sm:flex"
-              >
-                Kup kurs
-              </Button>
+              {hasAccess ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => navigate("/dashboard")}
+                  className="hidden sm:flex"
+                >
+                  Panel użytkownika
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  onClick={() => navigate("/#purchase")}
+                  className="hidden sm:flex"
+                >
+                  Kup kurs
+                </Button>
+              )}
             </div>
           </div>
         </div>
