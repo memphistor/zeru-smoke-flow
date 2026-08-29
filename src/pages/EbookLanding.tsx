@@ -13,6 +13,7 @@ import ebookCover from "@/assets/ebook-cover.jpg";
 
 import { prefersReducedMotion, isMobileViewport } from "@/lib/motion";
 import { trackFormSubmit } from "@/lib/analytics";
+import { useCourseAccess } from "@/hooks/useCourseAccess";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -24,6 +25,7 @@ const formSchema = z.object({
 const EbookLanding = () => {
   const gradientRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+  const { hasAccess } = useCourseAccess();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -132,9 +134,11 @@ const EbookLanding = () => {
                   </div>
                 ))}
               </div>
-              <Button onClick={() => navigate("/#purchase")} size="lg" className="h-12 md:h-14 px-6 md:px-10 font-bold shadow-premium-lg text-sm md:text-base mb-8 md:mb-10">
-                Zobacz kurs główny
-              </Button>
+              {!hasAccess && (
+                <Button onClick={() => navigate("/#purchase")} size="lg" className="h-12 md:h-14 px-6 md:px-10 font-bold shadow-premium-lg text-sm md:text-base mb-8 md:mb-10">
+                  Zobacz kurs główny
+                </Button>
+              )}
             </div>
             
             <div className="card-reveal">
@@ -238,21 +242,24 @@ const EbookLanding = () => {
         </div>
       </section>
 
-      <section className="py-12 md:py-24 reveal-section">
-        <div className="container mx-auto px-4 max-w-5xl">
-          <div className="bg-primary/5 rounded-xl md:rounded-2xl p-6 md:p-12 text-center border border-primary/20">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black mb-4 md:mb-6 tracking-tight">
-              Chcesz pełen program?
-            </h2>
-            <p className="text-base md:text-xl text-muted-foreground mb-6 md:mb-8 max-w-2xl mx-auto px-2">
-              Ten ebook to dopiero początek. Kurs ZeroDymu to kompletny, 90-dniowy program z quizami, śledzeniem postępów i wsparciem społeczności.
-            </p>
-            <Button onClick={() => navigate("/#purchase")} size="lg" className="h-12 md:h-14 px-6 md:px-10 font-bold shadow-premium-lg text-sm md:text-base">
-              Zobacz kurs główny
-            </Button>
+      {!hasAccess && (
+        <section className="py-12 md:py-24 reveal-section">
+          <div className="container mx-auto px-4 max-w-5xl">
+            <div className="bg-primary/5 rounded-xl md:rounded-2xl p-6 md:p-12 text-center border border-primary/20">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black mb-4 md:mb-6 tracking-tight">
+                Chcesz pełen program?
+              </h2>
+              <p className="text-base md:text-xl text-muted-foreground mb-6 md:mb-8 max-w-2xl mx-auto px-2">
+                Ten ebook to dopiero początek. Kurs ZeroDymu to kompletny, 90-dniowy program z quizami, śledzeniem postępów i wsparciem społeczności.
+              </p>
+              <Button onClick={() => navigate("/#purchase")} size="lg" className="h-12 md:h-14 px-6 md:px-10 font-bold shadow-premium-lg text-sm md:text-base">
+                Zobacz kurs główny
+              </Button>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
+
 
       <section className="py-12 md:py-24 bg-gray-50 reveal-section">
         <div className="container mx-auto px-4 max-w-4xl">

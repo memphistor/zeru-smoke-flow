@@ -28,6 +28,8 @@ import { User } from "@supabase/supabase-js";
 import { StreakCounter } from "@/components/dashboard/StreakCounter";
 import { CigaretteTracker } from "@/components/dashboard/CigaretteTracker";
 import { CigaretteChart } from "@/components/dashboard/CigaretteChart";
+import { RewardsDiscount } from "@/components/dashboard/RewardsDiscount";
+import { Gift } from "lucide-react";
 import { HabitsTracker } from "@/components/dashboard/HabitsTracker";
 import { AchievementsList } from "@/components/dashboard/AchievementsList";
 import { HealthTimeline } from "@/components/dashboard/HealthTimeline";
@@ -479,7 +481,25 @@ export default function Dashboard() {
               </CardContent>
             </Card>
 
+            {/* Zniżki za osiągnięcia */}
+            <div id="rewards" className="mb-6 md:mb-8">
+              <CollapsibleSection
+                userId={user?.id}
+                title="Zniżki za osiągnięcia"
+                icon={<Gift className="h-5 w-5 md:h-6 md:w-6 text-primary" />}
+                storageKey="rewards"
+              >
+                <RewardsDiscount
+                  userId={user?.id!}
+                  completedModules={completedModulesCount}
+                  totalModules={totalModules}
+                  refreshTrigger={chartRefresh}
+                />
+              </CollapsibleSection>
+            </div>
+
             {/* Cigarette Tracker - BEFORE Smoke Free */}
+
             <div id="cigarettes" className="mb-6 md:mb-8">
               <CollapsibleSection
                 userId={user?.id}

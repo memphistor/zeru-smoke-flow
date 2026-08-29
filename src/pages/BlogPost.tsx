@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import ReactMarkdown from "react-markdown";
 import { gsap } from "gsap";
 import { prefersReducedMotion } from "@/lib/motion";
+import { useCourseAccess } from "@/hooks/useCourseAccess";
 
 interface BlogPostData {
   id: string;
@@ -29,6 +30,7 @@ const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { hasAccess } = useCourseAccess();
   const [post, setPost] = useState<BlogPostData | null>(null);
   const [loading, setLoading] = useState(true);
   const articleRef = useRef<HTMLElement>(null);
@@ -163,13 +165,24 @@ const BlogPost = () => {
               >
                 <Share2 className="h-4 w-4" />
               </Button>
-              <Button 
-                size="sm" 
-                onClick={() => navigate("/#purchase")}
-                className="hidden sm:flex"
-              >
-                Kup kurs
-              </Button>
+              {hasAccess ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => navigate("/dashboard")}
+                  className="hidden sm:flex"
+                >
+                  Panel użytkownika
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  onClick={() => navigate("/#purchase")}
+                  className="hidden sm:flex"
+                >
+                  Kup kurs
+                </Button>
+              )}
             </div>
           </div>
         </div>
@@ -301,41 +314,44 @@ const BlogPost = () => {
             </ReactMarkdown>
           </div>
 
-          {/* CTA Card */}
-          <Card className="blog-cta mt-12 md:mt-16 lg:mt-20 p-6 md:p-8 lg:p-10 bg-gradient-to-br from-primary/5 via-primary/10 to-primary/5 border-primary/20 relative overflow-hidden">
-            {/* Decorative element */}
-            <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-            
-            <div className="relative">
-              <Badge className="mb-4 bg-primary/20 text-primary border-0 font-semibold">
-                Dołącz do kursu
-              </Badge>
-              <h3 className="text-xl md:text-2xl lg:text-3xl font-black mb-3 md:mb-4 tracking-tight text-foreground">
-                Podobał Ci się ten artykuł?
-              </h3>
-              <p className="text-sm md:text-base lg:text-lg text-muted-foreground mb-6 md:mb-8 leading-relaxed max-w-xl">
-                Poznaj pełny kurs ZeroDymu i zacznij swoją drogę do wolności od nałogu
-                metodą małych kroków. Dołącz do grona osób, które odzyskały kontrolę nad swoim życiem.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-3">
-                <Button 
-                  size="lg" 
-                  onClick={() => navigate("/#purchase")}
-                  className="font-semibold shadow-lg hover:shadow-xl transition-all"
-                >
-                  Sprawdź kurs za 97 zł
-                </Button>
-                <Button 
-                  size="lg" 
-                  variant="outline"
-                  onClick={() => navigate("/darmowy-ebook")}
-                  className="font-medium"
-                >
-                  Pobierz darmowy ebook
-                </Button>
+          {/* CTA Card - ukryta dla osób, które mają już kurs */}
+          {!hasAccess && (
+            <Card className="blog-cta mt-12 md:mt-16 lg:mt-20 p-6 md:p-8 lg:p-10 bg-gradient-to-br from-primary/5 via-primary/10 to-primary/5 border-primary/20 relative overflow-hidden">
+              {/* Decorative element */}
+              <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+
+              <div className="relative">
+                <Badge className="mb-4 bg-primary/20 text-primary border-0 font-semibold">
+                  Dołącz do kursu
+                </Badge>
+                <h3 className="text-xl md:text-2xl lg:text-3xl font-black mb-3 md:mb-4 tracking-tight text-foreground">
+                  Podobał Ci się ten artykuł?
+                </h3>
+                <p className="text-sm md:text-base lg:text-lg text-muted-foreground mb-6 md:mb-8 leading-relaxed max-w-xl">
+                  Poznaj pełny kurs ZeroDymu i zacznij swoją drogę do wolności od nałogu
+                  metodą małych kroków. Dołącz do grona osób, które odzyskały kontrolę nad swoim życiem.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <Button
+                    size="lg"
+                    onClick={() => navigate("/#purchase")}
+                    className="font-semibold shadow-lg hover:shadow-xl transition-all"
+                  >
+                    Sprawdź kurs za 97 zł
+                  </Button>
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    onClick={() => navigate("/darmowy-ebook")}
+                    className="font-medium"
+                  >
+                    Pobierz darmowy ebook
+                  </Button>
+                </div>
               </div>
-            </div>
-          </Card>
+            </Card>
+          )}
+
 
           {/* Back to blog */}
           <div className="mt-8 md:mt-12 pt-8 border-t border-border text-center">
