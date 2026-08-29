@@ -28,6 +28,8 @@ import { User } from "@supabase/supabase-js";
 import { StreakCounter } from "@/components/dashboard/StreakCounter";
 import { CigaretteTracker } from "@/components/dashboard/CigaretteTracker";
 import { CigaretteChart } from "@/components/dashboard/CigaretteChart";
+import { RewardsDiscount } from "@/components/dashboard/RewardsDiscount";
+import { Gift } from "lucide-react";
 import { HabitsTracker } from "@/components/dashboard/HabitsTracker";
 import { AchievementsList } from "@/components/dashboard/AchievementsList";
 import { HealthTimeline } from "@/components/dashboard/HealthTimeline";
