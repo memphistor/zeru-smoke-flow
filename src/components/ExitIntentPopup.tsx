@@ -19,6 +19,14 @@ const ExitIntentPopup = ({ onCheckout }: ExitIntentPopupProps) => {
   const [hasShown, setHasShown] = useState(false);
 
   useEffect(() => {
+    // Popup only makes sense on desktop (real mouse-leave exit intent).
+    // On touch devices it fired on fast scroll-up and rendered in a broken,
+    // unclosable position — disable it entirely there.
+    const isTouchDevice =
+      typeof window !== "undefined" &&
+      window.matchMedia("(pointer: coarse)").matches;
+    if (isTouchDevice) return;
+
     // Check if popup was already shown in this session
     if (sessionStorage.getItem("exitPopupShown")) {
       setHasShown(true);
