@@ -353,12 +353,13 @@ export const SmokeFreeTracker = ({ userId, onUpdate, refreshTrigger = 0 }: Smoke
               </p>
               <p className="text-xs md:text-sm text-muted-foreground mb-4">
                 {relapseDate
-                  ? `Ostatni wpis z papierosami: ${new Date(relapseDate).toLocaleDateString("pl-PL")}. Zresetuj licznik, aby zacząć od nowa.`
+                  ? `Ostatni dzień z papierosami: ${new Date(relapseDate).toLocaleDateString("pl-PL")}. Zapisz w kalkulatorze kolejny dzień z wynikiem 0, a licznik ruszy automatycznie.`
                   : "Aby aktywować tracker, zapisz w kalkulatorze dzień z wynikiem 0 papierosów."}
               </p>
               <p className="text-xs text-muted-foreground">
                 Brak wpisu nie zeruje serii — liczy się tylko dzień z wpisanymi papierosami.
               </p>
+
               {!relapseDate && (
                 <Button onClick={handleStartTracker} className="mt-3">
                   <Sparkles className="h-4 w-4 mr-2" />
