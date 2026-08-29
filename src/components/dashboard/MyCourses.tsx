@@ -177,9 +177,7 @@ export function MyCourses({ userId }: MyCourseProps) {
 
   return (
     <section className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-foreground">Moje kursy</h2>
-      </div>
+
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {/* Active enrolled courses */}
