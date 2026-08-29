@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Clock, Calendar, User } from "lucide-react";
 import { format } from "date-fns";
 import { pl } from "date-fns/locale";
+import { useCourseAccess } from "@/hooks/useCourseAccess";
 
 interface BlogPost {
   id: string;
@@ -21,6 +22,7 @@ interface BlogPost {
 
 const Blog = () => {
   const navigate = useNavigate();
+  const { hasAccess } = useCourseAccess();
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -129,20 +131,23 @@ const Blog = () => {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-12 md:py-20 border-t border-border">
-        <div className="container mx-auto px-4 max-w-3xl text-center">
-          <h2 className="text-2xl md:text-4xl font-bold mb-4 md:mb-6">
-            Gotowy na pierwsze kroki?
-          </h2>
-          <p className="text-base md:text-xl text-muted-foreground mb-6 md:mb-8 px-2">
-            Poznaj pełny system ZeroDymu i zacznij swoją drogę do wolności od nałogu.
-          </p>
-          <Button size="lg" onClick={() => navigate("/#offer")} className="h-12 md:h-14 px-6 md:px-10 text-sm md:text-base">
-            Sprawdź kurs ZeroDymu
-          </Button>
-        </div>
-      </section>
+      {/* CTA Section - ukryta dla osób, które mają już kurs */}
+      {!hasAccess && (
+        <section className="py-12 md:py-20 border-t border-border">
+          <div className="container mx-auto px-4 max-w-3xl text-center">
+            <h2 className="text-2xl md:text-4xl font-bold mb-4 md:mb-6">
+              Gotowy na pierwsze kroki?
+            </h2>
+            <p className="text-base md:text-xl text-muted-foreground mb-6 md:mb-8 px-2">
+              Poznaj pełny system ZeroDymu i zacznij swoją drogę do wolności od nałogu.
+            </p>
+            <Button size="lg" onClick={() => navigate("/#offer")} className="h-12 md:h-14 px-6 md:px-10 text-sm md:text-base">
+              Sprawdź kurs ZeroDymu
+            </Button>
+          </div>
+        </section>
+      )}
+
     </div>
   );
 };
