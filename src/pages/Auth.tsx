@@ -125,10 +125,14 @@ export default function Auth() {
         
         if (error) throw error;
         
-        toast({
-          title: "Zalogowano pomyślnie",
-          description: "Witaj z powrotem!",
-        });
+        // Na mobile pomijamy toast — zasłania widok i trudno go zamknąć
+        if (typeof window !== "undefined" && window.innerWidth >= 768) {
+          toast({
+            title: "Zalogowano pomyślnie",
+            description: "Witaj z powrotem!",
+          });
+        }
+
         navigate("/dashboard");
       } else {
         const { error } = await supabase.auth.signUp({
