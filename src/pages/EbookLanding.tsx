@@ -13,6 +13,7 @@ import ebookCover from "@/assets/ebook-cover.jpg";
 
 import { prefersReducedMotion, isMobileViewport } from "@/lib/motion";
 import { trackFormSubmit } from "@/lib/analytics";
+import { useCourseAccess } from "@/hooks/useCourseAccess";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -24,6 +25,7 @@ const formSchema = z.object({
 const EbookLanding = () => {
   const gradientRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+  const { hasAccess } = useCourseAccess();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
