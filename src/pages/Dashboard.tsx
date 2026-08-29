@@ -20,7 +20,9 @@ import {
   Home,
   FileText,
   Settings,
-  Heart
+  Heart,
+  PlayCircle
+
 } from "lucide-react";
 import { User } from "@supabase/supabase-js";
 import { StreakCounter } from "@/components/dashboard/StreakCounter";
