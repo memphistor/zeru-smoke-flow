@@ -479,7 +479,25 @@ export default function Dashboard() {
               </CardContent>
             </Card>
 
+            {/* Zniżki za osiągnięcia */}
+            <div id="rewards" className="mb-6 md:mb-8">
+              <CollapsibleSection
+                userId={user?.id}
+                title="Zniżki za osiągnięcia"
+                icon={<Gift className="h-5 w-5 md:h-6 md:w-6 text-primary" />}
+                storageKey="rewards"
+              >
+                <RewardsDiscount
+                  userId={user?.id!}
+                  completedModules={completedModulesCount}
+                  totalModules={totalModules}
+                  refreshTrigger={chartRefresh}
+                />
+              </CollapsibleSection>
+            </div>
+
             {/* Cigarette Tracker - BEFORE Smoke Free */}
+
             <div id="cigarettes" className="mb-6 md:mb-8">
               <CollapsibleSection
                 userId={user?.id}
