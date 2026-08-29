@@ -33,6 +33,7 @@ import type { Tables } from "@/integrations/supabase/types";
 interface SmokeFreeTrackerProps {
   userId: string;
   onUpdate: () => void;
+  refreshTrigger?: number;
 }
 
 type SmokeFreeRow = Tables<"smoke_free_tracker">;
