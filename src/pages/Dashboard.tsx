@@ -512,7 +512,9 @@ export default function Dashboard() {
                 <SmokeFreeTracker
                   userId={user?.id!}
                   onUpdate={fetchData}
+                  refreshTrigger={chartRefresh}
                 />
+
               </CollapsibleSection>
             </div>
 
