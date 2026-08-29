@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import ExitIntentPopup from "@/components/ExitIntentPopup";
 import CountdownTimer from "@/components/CountdownTimer";
-import StickyMobileCTA from "@/components/StickyMobileCTA";
+
 import TrustBadges from "@/components/TrustBadges";
 import ThemeToggle from "@/components/ThemeToggle";
 import SecurityCertificates from "@/components/SecurityCertificates";
@@ -93,7 +93,7 @@ const Index = () => {
           <div className="flex lg:hidden items-center gap-1.5 xs:gap-2">
             <ThemeToggle />
             <Button onClick={()=>handleCheckout("header_mobile")} disabled={isLoading} size="sm" className="bg-primary hover:bg-primary/90 text-[11px] xs:text-xs px-2.5 xs:px-3 h-8 shadow-md active:scale-[0.98] transition-transform">
-              {isLoading ? "..." : "Kup"}
+              {isLoading ? "..." : "Kup teraz"}
             </Button>
             <Button onClick={()=>navigate("/dashboard")} variant="ghost" size="sm" className="p-2 h-10 w-10">
               <User className="h-5 w-5" />
@@ -484,10 +484,6 @@ const Index = () => {
         </div>
       </footer>
 
-      {/* Spacer so the sticky mobile CTA never covers footer content */}
-      <div className="h-24 lg:hidden" aria-hidden="true" />
-
-      <StickyMobileCTA onClick={()=>handleCheckout("sticky_mobile")} isLoading={isLoading} />
       <ExitIntentPopup onCheckout={()=>handleCheckout("exit_intent_popup")} />
 
     </div>
