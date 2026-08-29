@@ -284,6 +284,19 @@ const Index = () => {
 
       <section className="py-12 md:py-32 bg-secondary"><div className="container mx-auto px-4 md:px-6 max-w-6xl"><h2 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-black text-center mb-4 md:mb-8 tracking-tight">Ile kosztuje Cię palenie?</h2><p className="text-center text-sm md:text-xl text-muted-foreground mb-8 md:mb-20 max-w-3xl mx-auto">Nie tylko pieniądze. To inwestycja w Twoje zdrowie.</p><div className="grid md:grid-cols-2 gap-4 md:gap-12"><Card className="p-5 md:p-12 bg-background"><h3 className="text-lg md:text-3xl font-bold mb-4 md:mb-8">Koszt finansowy</h3><div className="space-y-3 md:space-y-6">{[["1 miesiąc","365 zł","Paczka dziennie"],["1 rok","4 380 zł","52 kartony"],["5 lat","21 900 zł","Nowy samochód"],["10 lat","43 800 zł","Wkład własny"]].map(([t,c,d])=><div key={t} className="flex items-center justify-between border-b pb-2 md:pb-4"><div><div className="font-bold text-xs md:text-lg">{t}</div><div className="text-[10px] md:text-sm text-muted-foreground">{d}</div></div><div className="text-base md:text-2xl font-black text-primary">{c}</div></div>)}</div></Card><Card className="p-5 md:p-12 bg-background"><h3 className="text-lg md:text-3xl font-bold mb-4 md:mb-8">Koszt zdrowotny</h3><div className="space-y-3 md:space-y-6">{[["Ryzyko raka płuc","20x wyższe","Palaczy vs. niepalących"],["Choroby serca","+50%","Ryzyko zawału"],["Długość życia","-10 lat","Statystyczna strata"],["Jakość życia","Spadek","Duszność, zmęczenie"]].map(([t,c,d])=><div key={t} className="border-b pb-2 md:pb-4"><div className="font-bold text-xs md:text-lg mb-1">{t}</div><div className="text-base md:text-2xl font-black text-primary mb-0.5">{c}</div><div className="text-[10px] md:text-sm text-muted-foreground">{d}</div></div>)}</div></Card></div><div className="mt-8 md:mt-16 text-center"><p className="text-sm md:text-2xl font-bold mb-3 md:mb-6">ZeroDymu kosztuje mniej niż <span className="text-primary">3 paczki</span>.</p></div></div></section>
 
+      <section className="py-12 md:py-32 bg-background">
+        <div className="container mx-auto px-4 md:px-6 max-w-4xl text-center">
+          <p className="text-center text-xs md:text-sm font-semibold text-primary mb-3 md:mb-4 uppercase tracking-wider">Oferta</p>
+          <h2 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-black mb-4 md:mb-6 tracking-tight">Inwestycja, która zwraca się w 8 dni</h2>
+          <p className="text-sm md:text-xl text-muted-foreground mb-6 md:mb-10 max-w-2xl mx-auto">
+            Za mniej niż 3 paczki papierosów otrzymujesz kompletny system, który może zaoszczędzić Ci nawet 4 380 zł rocznie.
+          </p>
+          <Button onClick={()=>scrollTo("purchase","sales_bridge")} size="lg" className="h-12 md:h-14 px-8 md:px-12 font-bold shadow-premium-lg text-sm md:text-base">
+            Zacznij teraz
+          </Button>
+        </div>
+      </section>
+
       <section id="method" className="py-12 md:py-32 bg-secondary">
         <div className="container mx-auto px-4 md:px-6 max-w-7xl">
           <h2 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-black text-center mb-4 md:mb-8 tracking-tight">ZeroDymu to system.</h2>
