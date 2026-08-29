@@ -202,7 +202,7 @@ const Materials = () => {
           </div>
           <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3 md:mb-4">Materiały dodatkowe</h2>
           <p className="text-sm md:text-lg text-muted-foreground max-w-2xl mx-auto px-2">
-            Pobierz worksheety, słuchaj medytacji i korzystaj z dodatkowych zasobów wspierających Twoją drogę do wolności od nałogu.
+            Pobierz arkusze robocze, słuchaj medytacji i korzystaj z dodatkowych zasobów wspierających Twoją drogę do wolności od nałogu.
           </p>
         </div>
 
