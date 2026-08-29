@@ -144,9 +144,18 @@ All colors MUST be HSL.
   }
 
   /* Minimum touch target size (44x44px recommended by Apple) */
-  button, a, [role="button"] {
+  button:not([role="checkbox"]):not([role="radio"]):not([role="switch"]),
+  a,
+  [role="button"] {
     min-height: 44px;
   }
+
+  /* Checkboxy/przełączniki muszą zachować kwadratowy kształt */
+  [role="checkbox"], [role="radio"], [role="switch"] {
+    min-height: 0;
+    flex: none;
+  }
+
 
   /* Prevent zoom on input focus (iOS Safari) - 16px minimum */
   input, textarea, select {
