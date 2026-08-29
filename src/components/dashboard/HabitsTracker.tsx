@@ -205,10 +205,8 @@ export const HabitsTracker = ({ userId, habits, onUpdate }: HabitsTrackerProps) 
       <CardHeader className="p-4 md:p-6">
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle className="text-lg md:text-2xl font-black flex items-center gap-2">
-              <Target className="h-6 w-6 text-primary" />
-              Moje nawyki
-            </CardTitle>
+            <CardTitle className="sr-only">Moje nawyki</CardTitle>
+
             <CardDescription className="flex items-center gap-2">
               <Calendar className="h-3 w-3" />
               Zaznacz nawyki ukończone dziś
