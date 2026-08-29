@@ -1,4 +1,6 @@
-import { lazy, Suspense, memo } from "react";
+import { Suspense, memo } from "react";
+import { lazyWithRetry } from "@/lib/lazyWithRetry";
+import { RouteErrorBoundary } from "@/components/RouteErrorBoundary";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -10,21 +12,21 @@ import PageLoader from "@/components/ui/PageLoader";
 import Index from "./pages/Index";
 
 // Lazy load all other pages for faster initial bundle
-const Auth = lazy(() => import("./pages/Auth"));
-const Dashboard = lazy(() => import("./pages/Dashboard"));
-const SystemMetrics = lazy(() => import("./pages/SystemMetrics"));
-const CourseModule = lazy(() => import("./pages/CourseModule"));
-const Blog = lazy(() => import("./pages/Blog"));
-const BlogPost = lazy(() => import("./pages/BlogPost"));
-const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
-const PaymentCanceled = lazy(() => import("./pages/PaymentCanceled"));
-const EbookLanding = lazy(() => import("./pages/EbookLanding"));
-const EbookDownload = lazy(() => import("./pages/EbookDownload"));
-const Help = lazy(() => import("./pages/Help"));
-const Materials = lazy(() => import("./pages/Materials"));
-const Terms = lazy(() => import("./pages/Terms"));
-const Privacy = lazy(() => import("./pages/Privacy"));
-const NotFound = lazy(() => import("./pages/NotFound"));
+const Auth = lazyWithRetry(() => import("./pages/Auth"));
+const Dashboard = lazyWithRetry(() => import("./pages/Dashboard"));
+const SystemMetrics = lazyWithRetry(() => import("./pages/SystemMetrics"));
+const CourseModule = lazyWithRetry(() => import("./pages/CourseModule"));
+const Blog = lazyWithRetry(() => import("./pages/Blog"));
+const BlogPost = lazyWithRetry(() => import("./pages/BlogPost"));
+const PaymentSuccess = lazyWithRetry(() => import("./pages/PaymentSuccess"));
+const PaymentCanceled = lazyWithRetry(() => import("./pages/PaymentCanceled"));
+const EbookLanding = lazyWithRetry(() => import("./pages/EbookLanding"));
+const EbookDownload = lazyWithRetry(() => import("./pages/EbookDownload"));
+const Help = lazyWithRetry(() => import("./pages/Help"));
+const Materials = lazyWithRetry(() => import("./pages/Materials"));
+const Terms = lazyWithRetry(() => import("./pages/Terms"));
+const Privacy = lazyWithRetry(() => import("./pages/Privacy"));
+const NotFound = lazyWithRetry(() => import("./pages/NotFound"));
 
 // Configure QueryClient with optimized settings
 const queryClient = new QueryClient({
@@ -40,7 +42,9 @@ const queryClient = new QueryClient({
 
 // Memoized route wrapper for performance
 const LazyRoute = memo(({ element }: { element: React.ReactNode }) => (
-  <Suspense fallback={<PageLoader />}>{element}</Suspense>
+  <RouteErrorBoundary>
+    <Suspense fallback={<PageLoader />}>{element}</Suspense>
+  </RouteErrorBoundary>
 ));
 LazyRoute.displayName = "LazyRoute";
 
