@@ -312,7 +312,7 @@ const EbookLanding = () => {
           </div>
           <div className="flex items-center justify-center gap-2 md:gap-4 text-muted-foreground">
             <ShieldCheck className="w-3.5 h-3.5 md:w-4 md:h-4" />
-            <span className="text-xs md:text-sm">SSL Secure • 30-dniowa gwarancja zwrotu pieniędzy</span>
+            <span className="text-xs md:text-sm">Płatność przez Stripe • 14-dniowa gwarancja zwrotu pieniędzy</span>
           </div>
           <p className="text-xs md:text-sm text-muted-foreground mt-4 md:mt-6">© 2024 ZeroDymu. Wszystkie prawa zastrzeżone.</p>
         </div>

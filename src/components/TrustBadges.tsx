@@ -1,4 +1,4 @@
-import { Lock, ShieldCheck, CreditCard } from "lucide-react";
+import { ShieldCheck, CreditCard, Wallet } from "lucide-react";
 
 interface TrustBadgesProps {
   className?: string;
@@ -7,9 +7,9 @@ interface TrustBadgesProps {
 
 const TrustBadges = ({ className = "", variant = "horizontal" }: TrustBadgesProps) => {
   const badges = [
-    { icon: Lock, label: "SSL 256-bit" },
-    { icon: ShieldCheck, label: "Bezpieczna płatność" },
+    { icon: ShieldCheck, label: "14 dni gwarancji" },
     { icon: CreditCard, label: "Stripe" },
+    { icon: Wallet, label: "Apple Pay • Google Pay • Amazon Pay" },
   ];
 
   if (variant === "vertical") {

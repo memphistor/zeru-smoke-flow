@@ -25,7 +25,7 @@ const StickyMobileCTA = ({ onClick, isLoading = false }: StickyMobileCTAProps) =
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1 text-[10px] sm:text-xs text-muted-foreground">
             <Lock className="w-3 h-3 text-primary flex-shrink-0" />
-            <span className="truncate">Bezpieczna płatność · 30 dni gwarancji</span>
+            <span className="truncate">Bezpieczna płatność · 14 dni gwarancji</span>
           </div>
         </div>
         <Button 

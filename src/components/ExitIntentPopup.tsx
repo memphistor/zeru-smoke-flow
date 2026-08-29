@@ -139,7 +139,7 @@ const ExitIntentPopup = ({ onCheckout }: ExitIntentPopupProps) => {
             </li>
             <li className="flex items-center gap-2">
               <span className="w-5 h-5 bg-primary/20 rounded-full flex items-center justify-center text-primary text-xs">✓</span>
-              30-dniowa gwarancja zwrotu pieniędzy
+              14-dniowa gwarancja zwrotu pieniędzy
             </li>
             <li className="flex items-center gap-2">
               <span className="w-5 h-5 bg-primary/20 rounded-full flex items-center justify-center text-primary text-xs">✓</span>

@@ -348,10 +348,10 @@ const Index = () => {
 
       <section className="py-12 md:py-32 bg-secondary"><div className="container mx-auto px-4 md:px-6 max-w-6xl"><h2 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-black text-center mb-4 md:mb-8 tracking-tight">Poparte nauką</h2><p className="text-center text-sm md:text-xl text-muted-foreground mb-6 md:mb-20 max-w-3xl mx-auto">Metodologia oparta na badaniach.</p><div className="grid md:grid-cols-2 gap-4 md:gap-12">{[["Kaizen","Stanford University","Małe zmiany mają 300% wyższą skuteczność."],["Ikigai","Okinawa Research","Cel życiowy zmniejsza siłę nałogu."],["Nawyki","MIT, Charles Duhigg","System zamiast siły woli."],["Neuroplastyczność","Dr. Dispenza","Mózg zmienia się w 60-90 dni."]].map(([title,sources,desc])=><Card key={title} className="p-4 md:p-10 bg-background"><h3 className="text-sm md:text-2xl font-bold mb-1 md:mb-3">{title}</h3><p className="text-[10px] md:text-sm text-primary font-semibold mb-2 md:mb-4">{sources}</p><p className="text-muted-foreground text-xs md:text-base">{desc}</p></Card>)}</div></div></section>
 
-      <section className="py-12 md:py-32"><div className="container mx-auto px-4 md:px-6 max-w-5xl"><h2 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-black text-center mb-4 md:mb-8 tracking-tight">Co otrzymujesz?</h2><p className="text-center text-sm md:text-xl text-muted-foreground mb-6 md:mb-20">Kompletny ekosystem transformacji.</p><div className="space-y-2 md:space-y-6">{[["6 modułów wideo","4+ godziny szczegółowego programu"],["Arkusze ćwiczeń PDF","Interaktywne materiały"],["Tracker 90 dni","System śledzenia postępów"],["Społeczność","Wsparcie i motywacja"],["Gwarancja 30 dni","Zwrot bez pytań"]].map(([title,desc])=><Card key={title} className="p-3 md:p-8 bg-card"><div className="flex items-start gap-3 md:gap-6"><Check className="w-5 h-5 md:w-8 md:h-8 text-primary flex-shrink-0"/><div><h3 className="text-sm md:text-xl font-bold">{title}</h3><p className="text-muted-foreground text-xs md:text-base">{desc}</p></div></div></Card>)}</div></div></section>
+      <section className="py-12 md:py-32"><div className="container mx-auto px-4 md:px-6 max-w-5xl"><h2 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-black text-center mb-4 md:mb-8 tracking-tight">Co otrzymujesz?</h2><p className="text-center text-sm md:text-xl text-muted-foreground mb-6 md:mb-20">Kompletny ekosystem transformacji.</p><div className="space-y-2 md:space-y-6">{[["6 modułów wideo","4+ godziny szczegółowego programu"],["Arkusze ćwiczeń PDF","Interaktywne materiały"],["Tracker 90 dni","System śledzenia postępów"],["Społeczność","Wsparcie i motywacja"],["Gwarancja 14 dni","Zwrot bez pytań"]].map(([title,desc])=><Card key={title} className="p-3 md:p-8 bg-card"><div className="flex items-start gap-3 md:gap-6"><Check className="w-5 h-5 md:w-8 md:h-8 text-primary flex-shrink-0"/><div><h3 className="text-sm md:text-xl font-bold">{title}</h3><p className="text-muted-foreground text-xs md:text-base">{desc}</p></div></div></Card>)}</div></div></section>
 
 
-      <section id="faq" className="py-12 md:py-32 bg-secondary"><div className="container mx-auto px-4 md:px-6 max-w-4xl"><h2 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-black text-center mb-4 md:mb-8 tracking-tight">Pytania i odpowiedzi</h2><Accordion type="single" collapsible className="space-y-2 md:space-y-4">{[["Co jeśli nie mam czasu?","10-15 minut dziennie wystarczy."],["Skąd mam wiedzieć, że zadziała?","30-dniowa gwarancja. 94% sukcesu."],["Czy płatność jest bezpieczna?","Stripe – jak Apple, Amazon."],["Na jak długo dostęp?","Dożywotni, plus aktualizacje."],["Czy to działa dla każdego?","Wymaga 10-15 min dziennie konsekwentnie."]].map(([q,a],i)=><AccordionItem key={i} value={`f${i}`} className="border rounded-lg px-3 md:px-8 bg-card"><AccordionTrigger className="text-sm md:text-xl font-bold hover:no-underline py-3 md:py-6 text-left">{q}</AccordionTrigger><AccordionContent className="text-xs md:text-lg text-muted-foreground pb-3 md:pb-6">{a}</AccordionContent></AccordionItem>)}</Accordion></div></section>
+      <section id="faq" className="py-12 md:py-32 bg-secondary"><div className="container mx-auto px-4 md:px-6 max-w-4xl"><h2 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-black text-center mb-4 md:mb-8 tracking-tight">Pytania i odpowiedzi</h2><Accordion type="single" collapsible className="space-y-2 md:space-y-4">{[["Co jeśli nie mam czasu?","10-15 minut dziennie wystarczy."],["Skąd mam wiedzieć, że zadziała?","14-dniowa gwarancja. 94% sukcesu."],["Czy płatność jest bezpieczna?","Stripe – jak Apple, Amazon."],["Na jak długo dostęp?","Dożywotni, plus aktualizacje."],["Czy to działa dla każdego?","Wymaga 10-15 min dziennie konsekwentnie."]].map(([q,a],i)=><AccordionItem key={i} value={`f${i}`} className="border rounded-lg px-3 md:px-8 bg-card"><AccordionTrigger className="text-sm md:text-xl font-bold hover:no-underline py-3 md:py-6 text-left">{q}</AccordionTrigger><AccordionContent className="text-xs md:text-lg text-muted-foreground pb-3 md:pb-6">{a}</AccordionContent></AccordionItem>)}</Accordion></div></section>
 
       {/* Guarantee Section */}
       <section className="py-16 md:py-28 bg-primary/5 reveal-section">
@@ -360,10 +360,10 @@ const Index = () => {
             <ShieldCheck className="w-10 h-10 md:w-14 md:h-14 text-primary" />
           </div>
           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black mb-4 md:mb-6 tracking-tight">
-            30-dniowa gwarancja satysfakcji
+            14-dniowa gwarancja satysfakcji
           </h2>
           <p className="text-base md:text-xl text-muted-foreground mb-6 md:mb-10 max-w-2xl mx-auto">
-            Przetestuj ZeroDymu przez pełne 30 dni. Jeśli z <span className="font-bold text-foreground">jakiegokolwiek powodu</span> uznasz, że to nie dla Ciebie – wystarczy jeden email. Zwracamy 100% pieniędzy, bez zadawania pytań.
+            Przetestuj ZeroDymu przez pełne 14 dni. Jeśli z <span className="font-bold text-foreground">jakiegokolwiek powodu</span> uznasz, że to nie dla Ciebie – wystarczy jeden email. Zwracamy 100% pieniędzy, bez zadawania pytań.
           </p>
           <div className="grid sm:grid-cols-3 gap-4 md:gap-6 max-w-3xl mx-auto">
             {[
@@ -436,7 +436,7 @@ const Index = () => {
               <div>
                 <h3 className="text-lg md:text-3xl font-bold mb-3 md:mb-8">Co otrzymujesz:</h3>
                 <ul className="space-y-2 md:space-y-6">
-                  {["Dożywotni dostęp","Przyszłe aktualizacje","Społeczność","Arkusze PDF","30-dniowa gwarancja"].map(t=>
+                  {["Dożywotni dostęp","Przyszłe aktualizacje","Społeczność","Arkusze PDF","14-dniowa gwarancja"].map(t=>
                     <li key={t} className="flex items-start gap-2 md:gap-4">
                       <Check className="w-4 h-4 md:w-6 md:h-6 text-primary flex-shrink-0 mt-0.5"/>
                       <span className="text-sm md:text-lg">{t}</span>
@@ -463,7 +463,7 @@ const Index = () => {
                   </Button>
                   <div className="flex items-center justify-center gap-2 text-[10px] md:text-sm text-muted-foreground">
                     <ShieldCheck className="w-3 h-3 md:w-5 md:h-5 text-primary"/>
-                    <span>Bezpieczna płatność. 30-dniowa gwarancja.</span>
+                    <span>Bezpieczna płatność. 14-dniowa gwarancja.</span>
                   </div>
                   <TrustBadges className="mb-2" />
                 </div>
