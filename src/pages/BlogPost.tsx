@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import ReactMarkdown from "react-markdown";
 import { gsap } from "gsap";
 import { prefersReducedMotion } from "@/lib/motion";
+import { useCourseAccess } from "@/hooks/useCourseAccess";
 
 interface BlogPostData {
   id: string;
@@ -29,6 +30,7 @@ const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { hasAccess } = useCourseAccess();
   const [post, setPost] = useState<BlogPostData | null>(null);
   const [loading, setLoading] = useState(true);
   const articleRef = useRef<HTMLElement>(null);
