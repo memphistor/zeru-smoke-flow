@@ -104,8 +104,8 @@ export const SmokeFreeTracker = ({ userId, onUpdate, refreshTrigger = 0 }: Smoke
         existingData = newData;
       }
 
-      // Logs from the start date onwards. Missing days are NEUTRAL — they do
-      // not break the streak. Only an explicit log > 0 counts as a relapse.
+      // Wszystkie wpisy od daty startu. Brak wpisu jest NEUTRALNY — nie zeruje
+      // serii. Serię przerywa tylko dzień z wpisaną liczbą papierosów > 0.
       const { data: logs, error: logsError } = await supabase
         .from("cigarette_logs")
         .select("log_date, cigarettes_smoked")
@@ -115,26 +115,41 @@ export const SmokeFreeTracker = ({ userId, onUpdate, refreshTrigger = 0 }: Smoke
 
       if (logsError) throw logsError;
 
-      const relapse = (logs || []).find((l) => l.cigarettes_smoked > 0) || null;
-      const hasZeroDay = (logs || []).some((l) => l.cigarettes_smoked === 0);
-      const todayLog = (logs || []).find((l) => l.log_date === today) || null;
+      const allLogs = logs || [];
+      // Ostatni dzień z papierosami (dane z kalkulatora, także uzupełnione wstecz)
+      const lastRelapse = allLogs.find((l) => l.cigarettes_smoked > 0) || null;
+      const todayLog = allLogs.find((l) => l.log_date === today) || null;
 
       setTodayCigarettes(todayLog?.cigarettes_smoked ?? null);
-      setRelapseDate(relapse?.log_date ?? null);
+      setRelapseDate(lastRelapse?.log_date ?? null);
 
-      const trackerActive = hasZeroDay && !relapse;
+      // Seria startuje dzień po ostatnim papierosie (albo od daty startu trackera)
+      let effectiveStart = existingData.start_date;
+      if (lastRelapse) {
+        const next = new Date(lastRelapse.log_date + "T00:00:00");
+        next.setDate(next.getDate() + 1);
+        effectiveStart = next.toISOString().split("T")[0];
+      }
+
+      // Aktywny, gdy po ostatnim papierosie istnieje dzień z wpisanym 0
+      const zeroAfterRelapse = allLogs.some(
+        (l) => l.cigarettes_smoked === 0 && l.log_date >= effectiveStart
+      );
+      const trackerActive = zeroAfterRelapse && effectiveStart <= today;
       setIsActive(trackerActive);
 
-      const startDate = new Date(existingData.start_date);
+      const startDate = new Date(effectiveStart + "T00:00:00");
       const diffDays = Math.floor(
-        (new Date(today).getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)
+        (new Date(today + "T00:00:00").getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)
       );
 
-      setStartDateStr(existingData.start_date);
+      setStartDateStr(effectiveStart);
       setData({
         ...existingData,
-        current_streak_days: trackerActive ? Math.max(0, diffDays) : 0,
+        start_date: effectiveStart,
+        current_streak_days: trackerActive ? Math.max(0, diffDays) + 1 : 0,
       } as SmokeFreeData);
+
 
     } catch (error: any) {
       console.error("Error fetching smoke free data:", error);
