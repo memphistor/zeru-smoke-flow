@@ -7,6 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { BookOpen, Lock, ArrowRight, Cigarette, Heart, Dumbbell, Apple } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { BuyCourseCTA } from "@/components/dashboard/BuyCourseCTA";
+import { useCourseAccess } from "@/hooks/useCourseAccess";
 
 interface Course {
   id: string;
@@ -45,6 +46,7 @@ const upcomingCourses = [
 export function MyCourses({ userId }: MyCourseProps) {
   const navigate = useNavigate();
   const [courses, setCourses] = useState<Course[]>([]);
+  const { hasAccess } = useCourseAccess();
   const [userCourses, setUserCourses] = useState<UserCourse[]>([]);
   const [courseProgress, setCourseProgress] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
