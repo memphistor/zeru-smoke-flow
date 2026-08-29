@@ -59,7 +59,7 @@ const MILESTONES = [
   { days: 365, label: "1 rok", icon: "🎉", description: "ROK BEZ DYMU!" },
 ];
 
-export const SmokeFreeTracker = ({ userId, onUpdate }: SmokeFreeTrackerProps) => {
+export const SmokeFreeTracker = ({ userId, onUpdate, refreshTrigger = 0 }: SmokeFreeTrackerProps) => {
   const [data, setData] = useState<SmokeFreeData | null>(null);
   const [startDateStr, setStartDateStr] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -71,7 +71,8 @@ export const SmokeFreeTracker = ({ userId, onUpdate }: SmokeFreeTrackerProps) =>
 
   useEffect(() => {
     fetchData();
-  }, [userId]);
+  }, [userId, refreshTrigger]);
+
 
   const fetchData = async () => {
     try {
