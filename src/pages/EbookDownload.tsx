@@ -82,7 +82,7 @@ const EbookDownload = () => {
                 {[
                   "32 strony praktycznej wiedzy",
                   "Sprawdzone metody bez siły woli",
-                  "Plan na pierwsze 30 dni",
+                  "Plan na pierwsze 14 dni",
                   "Format PDF - czytaj na dowolnym urządzeniu",
                   "Bez limitu czasowego - Twój na zawsze"
                 ].map((feature) => (
@@ -127,7 +127,7 @@ const EbookDownload = () => {
                 "Monitorowanie zdrowia",
                 "Wsparcie społeczności",
                 "Lifetime dostęp do materiałów",
-                "30-dniowa gwarancja zwrotu"
+                "14-dniowa gwarancja zwrotu"
               ].map((feature) => (
                 <div key={feature} className="flex items-start gap-3">
                   <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />

@@ -69,7 +69,7 @@ const Terms = () => {
             </p>
             <p className="mt-2">
               Niezależnie od powyższego Sprzedawca udziela <span className="font-semibold text-foreground">umownej
-              gwarancji satysfakcji: 30 dni na zwrot 100% ceny</span> bez podania przyczyny. Wystarczy wiadomość
+              gwarancji satysfakcji: 14 dni na zwrot 100% ceny</span> bez podania przyczyny. Wystarczy wiadomość
               na kontakt@zerodymu.pl. Zwrot następuje tą samą metodą płatności, do 14 dni od zgłoszenia.
             </p>
           </section>

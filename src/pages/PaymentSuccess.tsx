@@ -152,7 +152,7 @@ const PaymentSuccess = () => {
               "Materiały do pobrania (PDF, arkusze pracy)",
               "Narzędzia do śledzenia postępów",
               "Dożywotni dostęp do wszystkich aktualizacji",
-              "30-dniowa gwarancja zwrotu pieniędzy"
+              "14-dniowa gwarancja zwrotu pieniędzy"
             ].map((item, index) => (
               <li key={index} className="flex items-start gap-2 sm:gap-3">
                 <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 text-primary flex-shrink-0 mt-0.5" />

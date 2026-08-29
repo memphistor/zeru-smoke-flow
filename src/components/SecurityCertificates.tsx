@@ -1,4 +1,4 @@
-import { Lock, ShieldCheck, CreditCard, CheckCircle, Award, Globe } from "lucide-react";
+import { ShieldCheck, CreditCard, Wallet, BadgeCheck, Lock } from "lucide-react";
 import { Card } from "@/components/ui/card";
 
 interface SecurityCertificatesProps {
@@ -9,39 +9,39 @@ interface SecurityCertificatesProps {
 const SecurityCertificates = ({ className = "", variant = "full" }: SecurityCertificatesProps) => {
   const certificates = [
     {
-      icon: Lock,
-      title: "SSL 256-bit",
-      description: "Wszystkie dane są szyfrowane zaawansowanym protokołem SSL. Twoje informacje są w pełni bezpieczne.",
-      badge: "Aktywny"
+      icon: CreditCard,
+      title: "Płatności Stripe",
+      description: "Transakcje obsługuje Stripe – ten sam system, któremu ufają Apple, Amazon i Google.",
+      badge: "Certyfikowany"
+    },
+    {
+      icon: Wallet,
+      title: "Apple Pay",
+      description: "Szybka i bezpieczna płatność jednym dotykiem na urządzeniach Apple.",
+      badge: "Dostępny"
+    },
+    {
+      icon: Wallet,
+      title: "Google Pay",
+      description: "Płać wygodnie z poziomu telefonu, tabletu lub przeglądarki Google.",
+      badge: "Dostępny"
+    },
+    {
+      icon: Wallet,
+      title: "Amazon Pay",
+      description: "Korzystaj z danych swojego konta Amazon dla szybkiego finalizowania zakupu.",
+      badge: "Dostępny"
     },
     {
       icon: ShieldCheck,
-      title: "RODO (GDPR)",
-      description: "Przestrzegamy europejskich standardów ochrony danych osobowych. Twoja prywatność jest dla nas priorytetem.",
-      badge: "Zgodny"
-    },
-    {
-      icon: CreditCard,
-      title: "Stripe Payments",
-      description: "Płatności obsługiwane przez Stripe - ten sam system, któremu ufają Apple, Amazon i Google.",
-      badge: "Certyfikowany"
-    },
-    {
-      icon: Award,
-      title: "PCI DSS Level 1",
-      description: "Najwyższy poziom bezpieczeństwa płatności kartami. Twoje dane karty nigdy nie trafiają na nasz serwer.",
-      badge: "Certyfikowany"
-    },
-    {
-      icon: CheckCircle,
-      title: "30-dniowa gwarancja",
-      description: "Pełny zwrot pieniędzy bez pytań w ciągu 30 dni. Zero ryzyka dla Ciebie.",
+      title: "14-dniowa gwarancja",
+      description: "Pełny zwrot pieniędzy bez pytań w ciągu 14 dni. Zero ryzyka dla Ciebie.",
       badge: "Aktywna"
     },
     {
-      icon: Globe,
-      title: "HTTPS Everywhere",
-      description: "Każda strona w naszym serwisie jest chroniona protokołem HTTPS. Bezpieczne połączenie gwarantowane.",
+      icon: Lock,
+      title: "Bezpieczne transakcje",
+      description: "Twoje dane płatnicze są chronione na każdym etapie zakupu. Nie przechowujemy danych karty.",
       badge: "Aktywny"
     }
   ];
@@ -67,11 +67,11 @@ const SecurityCertificates = ({ className = "", variant = "full" }: SecurityCert
     <div className={`${className}`}>
       <div className="text-center mb-8 md:mb-12">
         <div className="inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 rounded-full bg-primary/10 mb-4 md:mb-6">
-          <ShieldCheck className="w-8 h-8 md:w-10 md:h-10 text-primary" />
+          <BadgeCheck className="w-8 h-8 md:w-10 md:h-10 text-primary" />
         </div>
-        <h2 className="text-2xl md:text-4xl font-black mb-2 md:mb-4">Twoje bezpieczeństwo to nasz priorytet</h2>
+        <h2 className="text-2xl md:text-4xl font-black mb-2 md:mb-4">Bezpieczne płatności i gwarancja</h2>
         <p className="text-muted-foreground text-sm md:text-lg max-w-2xl mx-auto">
-          Korzystamy z najnowocześniejszych technologii zabezpieczeń, aby chronić Twoje dane i transakcje.
+          Korzystamy z nowoczesnych metod płatności, które znasz i którym ufasz. Twoje transakcje są chronione, a zakup objęty gwarancją zwrotu pieniędzy.
         </p>
       </div>
       
@@ -102,7 +102,7 @@ const SecurityCertificates = ({ className = "", variant = "full" }: SecurityCert
       {/* Trust Footer */}
       <div className="mt-8 md:mt-12 text-center p-4 md:p-6 bg-secondary rounded-xl">
         <p className="text-xs md:text-sm text-muted-foreground">
-          🔒 Wszystkie transakcje są szyfrowane i bezpieczne. Nigdy nie przechowujemy pełnych danych Twojej karty.
+          Płatności realizowane przez Stripe. Akceptujemy Apple Pay, Google Pay i Amazon Pay. 14-dniowa gwarancja zwrotu pieniędzy.
         </p>
       </div>
     </div>
