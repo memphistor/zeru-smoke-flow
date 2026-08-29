@@ -124,7 +124,7 @@ const EbookLanding = () => {
                   "Poznaj metodę małych kroków (Kaizen)",
                   "Odkryj swoje głębokie \"dlaczego\"",
                   "Naucz się radzić z głodem nikotynowym",
-                  "Strategia na pierwsze 14 dni bez papierosów"
+                  "Strategia na pierwsze 30 dni bez papierosów"
                 ].map((benefit) => (
                   <div key={benefit} className="flex items-start gap-3">
                     <Check className="w-5 h-5 md:w-6 md:h-6 text-primary flex-shrink-0 mt-0.5" />
@@ -224,8 +224,8 @@ const EbookLanding = () => {
               },
               {
                 title: "Rozdział 3",
-                subtitle: "Pierwsze 14 dni",
-                description: "Kompletny plan działania na pierwsze dwa tygodnie. Dzień po dniu."
+                subtitle: "Pierwsze 30 dni",
+                description: "Kompletny plan działania na pierwszy miesiąc. Dzień po dniu."
               }
             ].map((chapter, i) => (
               <Card key={i} className="card-reveal p-5 md:p-8 text-left bg-background hover:border-primary hover:shadow-premium-lg transition-all">

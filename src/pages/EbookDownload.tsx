@@ -82,7 +82,7 @@ const EbookDownload = () => {
                 {[
                   "32 strony praktycznej wiedzy",
                   "Sprawdzone metody bez siły woli",
-                  "Plan na pierwsze 14 dni",
+                  "Plan na pierwsze 30 dni",
                   "Format PDF - czytaj na dowolnym urządzeniu",
                   "Bez limitu czasowego - Twój na zawsze"
                 ].map((feature) => (
