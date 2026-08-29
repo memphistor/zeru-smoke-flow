@@ -236,8 +236,8 @@ export function MyCourses({ userId }: MyCourseProps) {
           );
         })}
 
-        {/* Available courses not enrolled */}
-        {courses.filter(c => !isEnrolled(c.id)).map(course => {
+        {/* Available courses not enrolled - ukryte dla osób, które mają już kurs */}
+        {(hasAccess ? [] : courses.filter(c => !isEnrolled(c.id))).map(course => {
           const Icon = courseIcons[course.slug] || BookOpen;
           
           return (
