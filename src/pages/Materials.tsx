@@ -60,7 +60,7 @@ const Materials = () => {
       title: "Dziennik rzucającego palenie",
       description: "Codzienny tracker do zapisywania postępów, emocji i wyzwań. Wydrukuj i używaj przez cały kurs.",
       type: "pdf",
-      category: "Worksheety",
+      category: "Arkusze robocze",
       isLocked: false
     },
     {
@@ -68,7 +68,7 @@ const Materials = () => {
       title: "Arkusz Ikigai",
       description: "Interaktywny arkusz do odkrywania swojego Ikigai - głębszego celu życiowego, który pomoże Ci w rzucaniu palenia.",
       type: "worksheet",
-      category: "Worksheety",
+      category: "Arkusze robocze",
       isLocked: false
     },
     {
@@ -116,7 +116,7 @@ const Materials = () => {
       title: "Webinar: Q&A z ekspertem",
       description: "Nagranie webinaru z psychologiem specjalizującym się w uzależnieniach.",
       type: "video",
-      category: "Video",
+      category: "Wideo",
       isLocked: !hasPurchase
     },
     {
@@ -159,7 +159,7 @@ const Materials = () => {
       case "pdf":
         return "PDF";
       case "video":
-        return "Video";
+        return "Wideo";
       case "audio":
         return "Audio";
       case "worksheet":
