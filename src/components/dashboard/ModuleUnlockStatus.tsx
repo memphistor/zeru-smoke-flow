@@ -1,18 +1,31 @@
 import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Lock, CheckCircle, Clock } from "lucide-react";
+import { Lock, CheckCircle, Clock, ChevronDown, BookOpen, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { BuyCourseCTA } from "@/components/dashboard/BuyCourseCTA";
-import { modulePath } from "@/courses/paths";
+import { modulePath, lessonPath } from "@/courses/paths";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
 interface Module {
   id: string;
   module_number: number;
   title: string;
   description: string | null;
+}
+
+interface Lesson {
+  id: string;
+  module_id: string;
+  lesson_number: number;
+  title: string;
 }
 
 export const ModuleUnlockStatus = () => {
