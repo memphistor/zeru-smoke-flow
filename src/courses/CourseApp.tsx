@@ -2,6 +2,7 @@ import { createContext, useContext } from "react";
 import { Routes, Route, Navigate, useParams } from "react-router-dom";
 import CourseModule from "./pages/CourseModule";
 import Lesson from "./pages/Lesson";
+import LessonList from "./pages/LessonList";
 import FinalExam from "./pages/FinalExam";
 import { DEFAULT_COURSE_SLUG } from "./paths";
 
@@ -22,6 +23,7 @@ const CourseApp = () => {
       <Routes>
         <Route index element={<Navigate to="module/1" replace />} />
         <Route path="module/:moduleNumber" element={<CourseModule />} />
+        <Route path="module/:moduleNumber/lekcja" element={<LessonList />} />
         <Route path="module/:moduleNumber/lekcja/:lessonNumber" element={<Lesson />} />
         <Route path="egzamin" element={<FinalExam />} />
         <Route path="*" element={<Navigate to="module/1" replace />} />

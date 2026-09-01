@@ -9,7 +9,7 @@ import { ArrowLeft, ArrowRight, Check, Circle, Lock } from "lucide-react";
 import { ModuleQuiz } from "@/components/course/ModuleQuiz";
 import { logDailyActivity } from "@/lib/activity";
 import { getErrorMessage } from "@/lib/errors";
-import { modulePath, lessonPath, examPath } from "@/courses/paths";
+import { modulePath, lessonPath, lessonsListPath, examPath } from "@/courses/paths";
 import { useCourseSlug } from "@/courses/CourseApp";
 
 interface Module {
@@ -309,9 +309,19 @@ const CourseModule = () => {
 
         {/* Lekcje z bazy danych — sekwencyjne odblokowywanie */}
         <section className="mb-8 md:mb-16">
-          <h2 className="text-lg md:text-2xl font-bold text-foreground mb-4 md:mb-6 pb-3 border-b border-border">
-            Lekcje w tym module
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4 md:mb-6 pb-3 border-b border-border">
+            <h2 className="text-lg md:text-2xl font-bold text-foreground">
+              Lekcje w tym module
+            </h2>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate(lessonsListPath(moduleNumber!, courseSlug))}
+            >
+              Wszystkie lekcje
+              <ArrowRight className="ml-2 h-4 w-4" />
+            </Button>
+          </div>
 
           {lessons.length === 0 ? (
             <p className="text-muted-foreground text-sm md:text-base">
