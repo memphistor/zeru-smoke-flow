@@ -7,6 +7,7 @@ import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { getErrorMessage } from "@/lib/errors";
 import { useQuizDraft } from "@/lib/quizDraft";
+import { QuizSummary } from "@/components/course/QuizSummary";
 
 interface QuizQuestion {
   id: string;
@@ -100,6 +101,7 @@ export const LessonQuiz = ({ lessonId, completed, onPassed, onNext, nextLabel }:
       setResults(validation.results || {});
       setCorrectOptions(validation.correct_options || {});
       setExplanations(validation.explanations || {});
+      setLastScore({ correct: validation.correct_count, total: validation.total_count, passed: validation.passed });
       setChecked(true);
 
       if (validation.passed) {
@@ -129,6 +131,7 @@ export const LessonQuiz = ({ lessonId, completed, onPassed, onNext, nextLabel }:
     setCorrectOptions({});
     setExplanations({});
     setChecked(false);
+    setLastScore(null);
   };
 
   if (loading) {
