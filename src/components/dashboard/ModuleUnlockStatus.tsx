@@ -228,6 +228,63 @@ export const ModuleUnlockStatus = () => {
           Uczysz się we własnym tempie, krok po kroku — bez czekania.
         </p>
       </Card>
+
+      {/* Pełny program kursu */}
+      <Card className="p-4 md:p-6">
+        <div className="flex items-center gap-2 mb-4">
+          <BookOpen className="h-5 w-5 text-primary" />
+          <h4 className="font-bold">Pełny program kursu</h4>
+        </div>
+        <Accordion type="single" collapsible className="w-full">
+          {modules.map((module) => {
+            const moduleLessons = lessons
+              .filter((l) => l.module_id === module.id)
+              .sort((a, b) => a.lesson_number - b.lesson_number);
+            const done = moduleLessons.filter((l) => completedLessonIds.has(l.id)).length;
+            return (
+              <AccordionItem key={module.id} value={`module-${module.module_number}`}>
+                <AccordionTrigger className="text-left hover:no-underline py-3">
+                  <div className="flex flex-col items-start gap-1">
+                    <span className="font-semibold text-sm md:text-base">
+                      Moduł {module.module_number}: {module.title}
+                    </span>
+                    <span className="text-xs text-muted-foreground font-normal">
+                      {moduleLessons.length} lekcji · ukończono {done}
+                    </span>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent>
+                  <ul className="space-y-2 pl-2">
+                    {moduleLessons.map((lesson) => {
+                      const isDone = completedLessonIds.has(lesson.id);
+                      return (
+                        <li key={lesson.id}>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              navigate(lessonPath(module.module_number, lesson.lesson_number))
+                            }
+                            className="flex items-center gap-2 w-full text-left text-sm py-1.5 px-2 rounded-md hover:bg-muted transition-colors"
+                          >
+                            {isDone ? (
+                              <Check className="h-4 w-4 text-primary shrink-0" />
+                            ) : (
+                              <Circle className="h-4 w-4 text-muted-foreground shrink-0" />
+                            )}
+                            <span className={isDone ? "text-muted-foreground line-through" : ""}>
+                              {lesson.lesson_number}. {lesson.title}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </AccordionContent>
+              </AccordionItem>
+            );
+          })}
+        </Accordion>
+      </Card>
     </div>
   );
 };
