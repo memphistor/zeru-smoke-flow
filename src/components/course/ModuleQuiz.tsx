@@ -25,6 +25,7 @@ interface ModuleQuizProps {
 
 interface ValidationResult {
   results: Record<string, boolean>;
+  correct_options?: Record<string, string>;
   correct_count: number;
   total_count: number;
   passed: boolean;
@@ -39,6 +40,8 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
   const [submitting, setSubmitting] = useState(false);
   const [quizAttempt, setQuizAttempt] = useState<any>(null);
   const [validationResults, setValidationResults] = useState<Record<string, boolean>>({});
+  const [correctOptions, setCorrectOptions] = useState<Record<string, string>>({});
+  const [lastScore, setLastScore] = useState<{ correct: number; total: number; passed: boolean } | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -126,6 +129,8 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
       
       // Store validation results for UI display
       setValidationResults(validation.results || {});
+      setCorrectOptions(validation.correct_options || {});
+      setLastScore({ correct: correctCount, total: validation.total_count, passed });
 
       // Save attempt
       const { error } = await supabase
@@ -156,12 +161,6 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
           variant: "destructive",
         });
         
-        // Reset for retry
-        setTimeout(() => {
-          setSubmitted(false);
-          setAnswers({});
-          setValidationResults({});
-        }, 3000);
       }
     } catch (error) {
       console.error("Error submitting quiz:", error);
@@ -208,6 +207,38 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
         </p>
       </div>
 
+      {submitted && lastScore && (
+        <div
+          className={`rounded-xl border-2 p-5 text-center space-y-2 ${
+            lastScore.passed ? "border-green-500 bg-green-50 dark:bg-green-950/40" : "border-red-500 bg-red-50 dark:bg-red-950/40"
+          }`}
+        >
+          <p className="font-bold text-lg">
+            {lastScore.passed ? "Quiz zaliczony!" : "Quiz niezaliczony"}
+          </p>
+          <p className="text-3xl font-bold">
+            {lastScore.correct} / {lastScore.total}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Poprawne odpowiedzi zaznaczyliśmy poniżej na zielono.
+          </p>
+          {!lastScore.passed && (
+            <Button
+              variant="outline"
+              onClick={() => {
+                setSubmitted(false);
+                setAnswers({});
+                setValidationResults({});
+                setCorrectOptions({});
+                setLastScore(null);
+              }}
+            >
+              Spróbuj ponownie
+            </Button>
+          )}
+        </div>
+      )}
+
       <div className="space-y-8">
         {questions.map((question, index) => (
           <div key={question.id} className="space-y-4">
@@ -228,7 +259,7 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
                     const optionText = question[`option_${option.toLowerCase()}` as keyof QuizQuestion] as string;
                     const isSelected = answers[question.id] === option;
                     const showResult = submitted && Object.keys(validationResults).length > 0;
-                    const isCorrect = validationResults[question.id] && isSelected;
+                    const isCorrect = showResult && correctOptions[question.id] === option;
                     const isWrong = showResult && isSelected && !validationResults[question.id];
 
                     return (
@@ -251,7 +282,12 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
                             <span className="font-semibold mr-2">{option}.</span>
                             {optionText}
                           </span>
-                          {isCorrect && <CheckCircle2 className="h-5 w-5 text-green-600" />}
+                          {isCorrect && (
+                            <span className="flex items-center gap-2 text-green-600 text-xs font-semibold">
+                              Poprawna odpowiedź
+                              <CheckCircle2 className="h-5 w-5" />
+                            </span>
+                          )}
                           {isWrong && <XCircle className="h-5 w-5 text-red-600" />}
                         </Label>
                       </div>

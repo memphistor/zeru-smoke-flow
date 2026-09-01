@@ -21,6 +21,7 @@ interface ExamQuestion {
 
 interface ValidationResult {
   results: Record<string, boolean>;
+  correct_options?: Record<string, string>;
   correct_count: number;
   total_count: number;
   passed: boolean;
@@ -36,6 +37,8 @@ const FinalExam = () => {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
   const [validationResults, setValidationResults] = useState<Record<string, boolean>>({});
+  const [correctOptions, setCorrectOptions] = useState<Record<string, string>>({});
+  const [lastScore, setLastScore] = useState<{ correct: number; total: number; passed: boolean } | null>(null);
   const [bestAttempt, setBestAttempt] = useState<{ score: number; total_questions: number } | null>(null);
 
   useEffect(() => {
@@ -103,6 +106,8 @@ const FinalExam = () => {
       }
 
       setValidationResults(validation.results || {});
+      setCorrectOptions(validation.correct_options || {});
+      setLastScore({ correct: validation.correct_count, total: validation.total_count, passed: validation.passed });
       setSubmitted(true);
 
       if (validation.passed) {
@@ -117,11 +122,6 @@ const FinalExam = () => {
           description: `Wynik: ${validation.correct_count}/${validation.total_count}. Potrzebujesz co najmniej 60% poprawnych odpowiedzi.`,
           variant: "destructive",
         });
-        setTimeout(() => {
-          setSubmitted(false);
-          setAnswers({});
-          setValidationResults({});
-        }, 4000);
       }
     } catch (error) {
       toast({ title: "Błąd", description: getErrorMessage(error), variant: "destructive" });
@@ -167,6 +167,41 @@ const FinalExam = () => {
           </Card>
         )}
 
+        {submitted && lastScore && (
+          <Card
+            className={`p-6 text-center space-y-2 border-2 ${
+              lastScore.passed ? "border-green-500 bg-green-50 dark:bg-green-950/40" : "border-red-500 bg-red-50 dark:bg-red-950/40"
+            }`}
+          >
+            <h2 className="text-xl font-bold">
+              {lastScore.passed ? "Egzamin zaliczony!" : "Egzamin niezaliczony"}
+            </h2>
+            <p className="text-3xl font-bold">
+              {lastScore.correct} / {lastScore.total}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {lastScore.passed
+                ? "Poprawne odpowiedzi zaznaczyliśmy poniżej na zielono."
+                : "Do zaliczenia potrzebujesz 60% poprawnych odpowiedzi. Poprawne odpowiedzi zaznaczyliśmy poniżej na zielono."}
+            </p>
+            {!lastScore.passed && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setSubmitted(false);
+                  setAnswers({});
+                  setValidationResults({});
+                  setCorrectOptions({});
+                  setLastScore(null);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+              >
+                Spróbuj ponownie
+              </Button>
+            )}
+          </Card>
+        )}
+
         {questions.length === 0 ? (
           <Card className="p-6">
             <p className="text-muted-foreground">Egzamin będzie dostępny wkrótce.</p>
@@ -190,7 +225,8 @@ const FinalExam = () => {
                       const optionText = question[`option_${option.toLowerCase()}` as keyof ExamQuestion] as string;
                       const isSelected = answers[question.id] === option;
                       const showResult = submitted && Object.keys(validationResults).length > 0;
-                      const isCorrect = showResult && isSelected && validationResults[question.id];
+                      const isCorrectAnswer = showResult && correctOptions[question.id] === option;
+                      const isCorrect = isCorrectAnswer;
                       const isWrong = showResult && isSelected && !validationResults[question.id];
 
                       return (
@@ -210,7 +246,12 @@ const FinalExam = () => {
                               <span className="font-semibold mr-2">{option}.</span>
                               {optionText}
                             </span>
-                            {isCorrect && <CheckCircle2 className="h-5 w-5 text-green-600" />}
+                            {isCorrect && (
+                              <span className="flex items-center gap-2 text-green-600 text-xs font-semibold">
+                                Poprawna odpowiedź
+                                <CheckCircle2 className="h-5 w-5" />
+                              </span>
+                            )}
                             {isWrong && <XCircle className="h-5 w-5 text-red-600" />}
                           </Label>
                         </div>
