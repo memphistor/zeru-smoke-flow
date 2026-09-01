@@ -85,8 +85,6 @@ export default function Dashboard() {
   const [hasPurchase, setHasPurchase] = useState(false);
   const [daysSincePurchase, setDaysSincePurchase] = useState(0);
   const [chartRefresh, setChartRefresh] = useState(0);
-  const [totalLessons, setTotalLessons] = useState(0);
-  const [completedLessons, setCompletedLessons] = useState(0);
   const [currentModule, setCurrentModule] = useState<Module | null>(null);
   const [currentModuleDone, setCurrentModuleDone] = useState(0);
   const [currentModuleTotal, setCurrentModuleTotal] = useState(0);
