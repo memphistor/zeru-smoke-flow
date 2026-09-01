@@ -187,46 +187,43 @@ const FinalExam = () => {
         )}
 
         {submitted && lastScore && (
-          <Card
-            className={`p-6 text-center space-y-2 border-2 ${
-              lastScore.passed ? "border-green-500 bg-green-50 dark:bg-green-950/40" : "border-red-500 bg-red-50 dark:bg-red-950/40"
-            }`}
-          >
-            <h2 className="text-xl font-bold">
-              {lastScore.passed ? "Egzamin zaliczony!" : "Egzamin niezaliczony"}
-            </h2>
-            <p className="text-3xl font-bold">
-              {lastScore.correct} / {lastScore.total}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {lastScore.passed
-                ? "Poprawne odpowiedzi zaznaczyliśmy poniżej na zielono."
-                : "Do zaliczenia potrzebujesz 100% poprawnych odpowiedzi. Poprawne odpowiedzi zaznaczyliśmy poniżej na zielono."}
-            </p>
+          <div className="space-y-3">
+            <QuizSummary
+              title={lastScore.passed ? "Egzamin zaliczony!" : "Egzamin niezaliczony"}
+              questions={questions}
+              answers={answers}
+              results={validationResults}
+              correctOptions={correctOptions}
+              explanations={explanations}
+              correctCount={lastScore.correct}
+              totalCount={lastScore.total}
+              passed={lastScore.passed}
+              onRetry={
+                !lastScore.passed && examAttemptsLeft > 0
+                  ? () => {
+                      setSubmitted(false);
+                      setAnswers({});
+                      setValidationResults({});
+                      setCorrectOptions({});
+                      setExplanations({});
+                      setLastScore(null);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }
+                  : undefined
+              }
+              onNext={lastScore.passed ? () => navigate("/dashboard") : undefined}
+              nextLabel="Wróć do panelu"
+            />
             {!lastScore.passed && (
-              <p className="text-sm font-medium">
+              <p className="text-sm font-medium text-center">
                 {examAttemptsLeft > 0
                   ? `Pozostało Ci ${examAttemptsLeft} z ${MAX_EXAM_ATTEMPTS} podejść.`
                   : "Wykorzystałeś wszystkie podejścia do egzaminu. Napisz do nas przez zakładkę Pomoc, aby odblokować kolejne."}
               </p>
             )}
-            {!lastScore.passed && examAttemptsLeft > 0 && (
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setSubmitted(false);
-                  setAnswers({});
-                  setValidationResults({});
-                  setCorrectOptions({});
-                  setLastScore(null);
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-              >
-                Spróbuj ponownie
-              </Button>
-            )}
-          </Card>
+          </div>
         )}
+
 
         {questions.length === 0 ? (
           <Card className="p-6">
