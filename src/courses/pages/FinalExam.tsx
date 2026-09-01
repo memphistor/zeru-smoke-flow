@@ -284,6 +284,13 @@ const FinalExam = () => {
                       );
                     })}
                   </RadioGroup>
+
+                  {submitted && explanations[question.id] && (
+                    <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm text-muted-foreground">
+                      <span className="font-semibold text-foreground">Wyjaśnienie: </span>
+                      {explanations[question.id]}
+                    </div>
+                  )}
                 </div>
               </div>
             ))}
