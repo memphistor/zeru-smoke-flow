@@ -9,7 +9,7 @@ import { ArrowLeft, ArrowRight, Check, Circle, Lock } from "lucide-react";
 import { ModuleQuiz } from "@/components/course/ModuleQuiz";
 import { logDailyActivity } from "@/lib/activity";
 import { getErrorMessage } from "@/lib/errors";
-import { modulePath, lessonPath, examPath } from "@/courses/paths";
+import { modulePath, lessonPath, lessonsListPath, examPath } from "@/courses/paths";
 import { useCourseSlug } from "@/courses/CourseApp";
 
 interface Module {

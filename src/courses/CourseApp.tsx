@@ -2,6 +2,7 @@ import { createContext, useContext } from "react";
 import { Routes, Route, Navigate, useParams } from "react-router-dom";
 import CourseModule from "./pages/CourseModule";
 import Lesson from "./pages/Lesson";
+import LessonList from "./pages/LessonList";
 import FinalExam from "./pages/FinalExam";
 import { DEFAULT_COURSE_SLUG } from "./paths";
 
