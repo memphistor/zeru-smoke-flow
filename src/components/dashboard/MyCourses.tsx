@@ -8,6 +8,7 @@ import { BookOpen, Lock, ArrowRight, Cigarette, Heart, Dumbbell, Apple } from "l
 import { useToast } from "@/hooks/use-toast";
 import { BuyCourseCTA } from "@/components/dashboard/BuyCourseCTA";
 import { useCourseAccess } from "@/hooks/useCourseAccess";
+import { modulePath } from "@/courses/paths";
 
 interface Course {
   id: string;
@@ -160,7 +161,7 @@ export function MyCourses({ userId }: MyCourseProps) {
   const handleCourseClick = (course: Course) => {
     if (isEnrolled(course.id)) {
       // Navigate to course - for now, just go to first module
-      navigate("/course/module/1");
+      navigate(modulePath(1, course.slug));
     }
   };
 

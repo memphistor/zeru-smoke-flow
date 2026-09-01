@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { BuyCourseCTA } from "@/components/dashboard/BuyCourseCTA";
+import { modulePath } from "@/courses/paths";
 
 interface Module {
   id: string;
@@ -152,12 +153,12 @@ export const ModuleUnlockStatus = () => {
             onKeyDown={(e) => {
               if (module.isUnlocked && (e.key === "Enter" || e.key === " ")) {
                 e.preventDefault();
-                navigate(`/course/module/${module.module_number}`);
+                navigate(modulePath(module.module_number));
               }
             }}
             onClick={() => {
               if (module.isUnlocked) {
-                navigate(`/course/module/${module.module_number}`);
+                navigate(modulePath(module.module_number));
               }
             }}
           >

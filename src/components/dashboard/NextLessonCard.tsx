@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { PlayCircle, BookOpen, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { BuyCourseCTA } from "@/components/dashboard/BuyCourseCTA";
+import { lessonPath } from "@/courses/paths";
 
 interface NextLessonCardProps {
   userId: string;
@@ -177,7 +178,7 @@ export const NextLessonCard = ({ userId }: NextLessonCardProps) => {
             )}
           </div>
           <Button
-            onClick={() => navigate(`/course/module/${nextLesson.module_number}/lekcja/${nextLesson.lesson_number}`)}
+            onClick={() => navigate(lessonPath(nextLesson.module_number, nextLesson.lesson_number))}
             className="w-full md:w-auto gap-2"
           >
             Kontynuuj naukę
