@@ -191,7 +191,18 @@ const Lesson = () => {
 
             <Card>
               <CardContent className="py-6 md:py-8">
-                <LessonQuiz lessonId={lesson.id} completed={isDone} onPassed={handlePassed} />
+                <LessonQuiz
+                  lessonId={lesson.id}
+                  completed={isDone}
+                  onPassed={handlePassed}
+                  nextLabel={nextLesson ? "Następna lekcja" : "Przejdź do quizu modułu"}
+                  onNext={() =>
+                    nextLesson
+                      ? navigate(lessonPath(moduleNumber!, nextLesson.lesson_number, courseSlug))
+                      : backToModule()
+                  }
+                />
+
               </CardContent>
             </Card>
 

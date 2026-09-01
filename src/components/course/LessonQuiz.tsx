@@ -7,6 +7,7 @@ import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { getErrorMessage } from "@/lib/errors";
 import { useQuizDraft } from "@/lib/quizDraft";
+import { QuizSummary } from "@/components/course/QuizSummary";
 
 interface QuizQuestion {
   id: string;
@@ -32,9 +33,11 @@ interface LessonQuizProps {
   lessonId: string;
   completed: boolean;
   onPassed: () => void;
+  onNext?: () => void;
+  nextLabel?: string;
 }
 
-export const LessonQuiz = ({ lessonId, completed, onPassed }: LessonQuizProps) => {
+export const LessonQuiz = ({ lessonId, completed, onPassed, onNext, nextLabel }: LessonQuizProps) => {
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const { answers, setAnswers, reset: resetDraft } = useQuizDraft(`lesson:${lessonId}`);
   const [results, setResults] = useState<Record<string, boolean>>({});
@@ -43,7 +46,9 @@ export const LessonQuiz = ({ lessonId, completed, onPassed }: LessonQuizProps) =
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [checked, setChecked] = useState(false);
+  const [lastScore, setLastScore] = useState<{ correct: number; total: number; passed: boolean } | null>(null);
   const { toast } = useToast();
+
 
   useEffect(() => {
     let active = true;
@@ -96,6 +101,7 @@ export const LessonQuiz = ({ lessonId, completed, onPassed }: LessonQuizProps) =
       setResults(validation.results || {});
       setCorrectOptions(validation.correct_options || {});
       setExplanations(validation.explanations || {});
+      setLastScore({ correct: validation.correct_count, total: validation.total_count, passed: validation.passed });
       setChecked(true);
 
       if (validation.passed) {
@@ -125,6 +131,7 @@ export const LessonQuiz = ({ lessonId, completed, onPassed }: LessonQuizProps) =
     setCorrectOptions({});
     setExplanations({});
     setChecked(false);
+    setLastScore(null);
   };
 
   if (loading) {
@@ -156,9 +163,26 @@ export const LessonQuiz = ({ lessonId, completed, onPassed }: LessonQuizProps) =
         </p>
       </div>
 
+      {checked && lastScore && (
+        <QuizSummary
+          questions={questions}
+          answers={answers}
+          results={results}
+          correctOptions={correctOptions}
+          explanations={explanations}
+          correctCount={lastScore.correct}
+          totalCount={lastScore.total}
+          passed={lastScore.passed}
+          onRetry={retry}
+          onNext={lastScore.passed ? onNext : undefined}
+          nextLabel={nextLabel}
+        />
+      )}
+
       {questions.map((question, index) => (
         <div key={question.id} className="space-y-3">
           <p className="text-sm md:text-base font-medium text-foreground">
+
             {index + 1}. {question.question_text}
           </p>
           <RadioGroup
