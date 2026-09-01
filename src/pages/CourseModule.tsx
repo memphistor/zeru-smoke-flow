@@ -4,10 +4,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
-import { ModuleQuiz } from "@/components/course/ModuleQuiz";
+import { ArrowLeft, ArrowRight, Check, Circle, ChevronDown, Lock } from "lucide-react";
+import { LessonQuiz } from "@/components/course/LessonQuiz";
 import { logDailyActivity } from "@/lib/activity";
 import { getErrorMessage } from "@/lib/errors";
 
@@ -43,7 +42,7 @@ const CourseModule = () => {
   const [totalModules, setTotalModules] = useState(0);
   const [progress, setProgress] = useState<UserProgress | null>(null);
   const [loading, setLoading] = useState(true);
-  const [quizCompleted, setQuizCompleted] = useState(false);
+  const [openLessonId, setOpenLessonId] = useState<string | null>(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -94,7 +93,7 @@ const CourseModule = () => {
 
       setModule(moduleData);
 
-      const [lessonsRes, progressRes, lessonProgressRes, quizRes] = await Promise.all([
+      const [lessonsRes, progressRes, lessonProgressRes] = await Promise.all([
         supabase
           .from("lessons")
           .select("id, lesson_number, title, description, content")
@@ -111,12 +110,6 @@ const CourseModule = () => {
           .select("lesson_id, completed")
           .eq("user_id", user.id)
           .eq("completed", true),
-        supabase
-          .from("user_quiz_attempts")
-          .select("completed")
-          .eq("user_id", user.id)
-          .eq("module_id", moduleData.id)
-          .maybeSingle(),
       ]);
 
       if (lessonsRes.error) throw lessonsRes.error;
@@ -141,7 +134,6 @@ const CourseModule = () => {
         setProgress(progressRes.data);
       }
 
-      setQuizCompleted(quizRes.data?.completed || false);
     } catch (error: any) {
       toast({
         title: "Błąd",
@@ -153,98 +145,34 @@ const CourseModule = () => {
     }
   };
 
-  const toggleLesson = async (lessonId: string) => {
-    if (!user) return;
-    const isCompleted = completedLessonIds.has(lessonId);
+  const handleLessonPassed = async (lessonId: string, index: number) => {
+    setCompletedLessonIds((prev) => new Set(prev).add(lessonId));
+    await logDailyActivity(user?.id);
 
-    const next = new Set(completedLessonIds);
-    if (isCompleted) {
-      next.delete(lessonId);
-    } else {
-      next.add(lessonId);
-    }
-    setCompletedLessonIds(next);
+    const nextLesson = lessons[index + 1];
+    setOpenLessonId(nextLesson ? nextLesson.id : null);
 
-    const { error } = await supabase
-      .from("user_lesson_progress")
-      .upsert(
-        {
-          user_id: user.id,
-          lesson_id: lessonId,
-          completed: !isCompleted,
-          completed_at: !isCompleted ? new Date().toISOString() : null,
-        },
-        { onConflict: "user_id,lesson_id" }
-      );
+    const doneCount = new Set([...completedLessonIds, lessonId]).size;
+    const allDone = lessons.length > 0 && lessons.every(
+      (l) => l.id === lessonId || completedLessonIds.has(l.id)
+    );
 
-    if (error) {
-      setCompletedLessonIds(completedLessonIds);
-      toast({
-        title: "Błąd",
-        description: getErrorMessage(error),
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (!isCompleted) {
-      await logDailyActivity(user.id);
-    }
-  };
-
-  const toggleCompletion = async () => {
-    if (!progress || !module) return;
-
-    try {
+    if (allDone && progress && !progress.completed) {
       const { error } = await supabase
         .from("user_progress")
-        .update({ 
-          completed: !progress.completed,
-          completed_at: !progress.completed ? new Date().toISOString() : null
-        })
+        .update({ completed: true, completed_at: new Date().toISOString() })
         .eq("id", progress.id);
 
-      if (error) throw error;
-
-      setProgress({ ...progress, completed: !progress.completed });
-
-      if (!progress.completed) {
-        await logDailyActivity(user?.id);
+      if (!error) {
+        setProgress({ ...progress, completed: true });
+        toast({
+          title: "Moduł ukończony!",
+          description: "Gratulacje! Możesz przejść do kolejnego modułu.",
+        });
       }
-      
-      toast({
-        title: !progress.completed ? "Moduł ukończony!" : "Moduł oznaczony jako nieukończony",
-        description: !progress.completed 
-          ? "Gratulacje! Możesz przejść do kolejnego modułu." 
-          : "Moduł został oznaczony jako nieukończony.",
-      });
-    } catch (error: any) {
-      toast({
-        title: "Błąd",
-        description: getErrorMessage(error),
-        variant: "destructive",
-      });
-    }
-  };
-
-  // Zdany quiz = moduł ukończony (jedno źródło prawdy dla postępu)
-  const handleQuizComplete = async () => {
-    setQuizCompleted(true);
-
-    if (!progress || progress.completed) return;
-
-    const { error } = await supabase
-      .from("user_progress")
-      .update({ completed: true, completed_at: new Date().toISOString() })
-      .eq("id", progress.id);
-
-    if (error) {
-      console.error("Nie udało się oznaczyć modułu jako ukończonego:", error.message);
-      return;
     }
 
-    setProgress({ ...progress, completed: true });
-    await logDailyActivity(user?.id);
+    void doneCount;
   };
 
   const goToNextModule = () => {
@@ -287,6 +215,7 @@ const CourseModule = () => {
 
   const completedInModule = lessons.filter((l) => completedLessonIds.has(l.id)).length;
   const lessonProgressPercent = lessons.length > 0 ? (completedInModule / lessons.length) * 100 : 0;
+  const allLessonsDone = lessons.length > 0 && completedInModule === lessons.length;
   const isLastModule = totalModules > 0 && parseInt(moduleNumber!) >= totalModules;
 
   return (
@@ -354,19 +283,9 @@ const CourseModule = () => {
             <Progress value={lessonProgressPercent} className="h-2" />
           </div>
 
-          {progress && !progress.completed && (
-            <Button
-              onClick={toggleCompletion}
-              variant="outline"
-              size="default"
-              className="border-primary/20 hover:bg-primary/5 text-sm md:text-base"
-            >
-              Oznacz jako ukończone
-            </Button>
-          )}
         </header>
 
-        {/* Lekcje z bazy danych */}
+        {/* Lekcje z bazy danych — sekwencyjne odblokowywanie */}
         <section className="mb-8 md:mb-16">
           <h2 className="text-lg md:text-2xl font-bold text-foreground mb-4 md:mb-6 pb-3 border-b border-border">
             Lekcje w tym module
@@ -378,66 +297,87 @@ const CourseModule = () => {
             </p>
           ) : (
             <ul className="space-y-3">
-              {lessons.map((lesson) => {
+              {lessons.map((lesson, index) => {
                 const isDone = completedLessonIds.has(lesson.id);
+                const prev = lessons[index - 1];
+                const isUnlocked = index === 0 || (prev ? completedLessonIds.has(prev.id) : false);
+                const isOpen = openLessonId === lesson.id;
+
                 return (
                   <li key={lesson.id}>
                     <div
-                      role="button"
-                      tabIndex={0}
-                      aria-pressed={isDone}
-                      aria-label={`Lekcja ${lesson.lesson_number}: ${lesson.title}`}
-                      onClick={() => toggleLesson(lesson.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          toggleLesson(lesson.id);
-                        }
-                      }}
-                      className={`flex flex-row items-center gap-3 p-3 md:p-4 border rounded-lg cursor-pointer transition-all ${
+                      className={`border rounded-lg overflow-hidden transition-colors ${
                         isDone
                           ? "bg-primary/5 border-primary/30"
-                          : "border-border/60 hover:border-primary/40"
+                          : isUnlocked
+                          ? "border-border/60"
+                          : "border-border/40 bg-muted/20"
                       }`}
                     >
-                      <Checkbox
-                        checked={isDone}
-                        onCheckedChange={() => toggleLesson(lesson.id)}
-                        onClick={(e) => e.stopPropagation()}
-                        className="h-5 w-5 shrink-0"
-                        tabIndex={-1}
-                        aria-hidden="true"
-                      />
-                      <div className="min-w-0">
-                        <p
-                          className={`text-sm md:text-base font-medium ${
-                            isDone ? "text-muted-foreground line-through" : "text-foreground"
-                          }`}
-                        >
-                          {lesson.lesson_number}. {lesson.title}
-                        </p>
-                        {lesson.description && (
-                          <p className="text-xs md:text-sm text-muted-foreground">
-                            {lesson.description}
-                          </p>
+                      <button
+                        type="button"
+                        disabled={!isUnlocked}
+                        aria-expanded={isOpen}
+                        onClick={() => setOpenLessonId(isOpen ? null : lesson.id)}
+                        className="w-full flex items-center gap-3 p-3 md:p-4 text-left disabled:cursor-not-allowed"
+                      >
+                        <span className="shrink-0">
+                          {isDone ? (
+                            <Check className="h-5 w-5 text-primary" />
+                          ) : isUnlocked ? (
+                            <Circle className="h-5 w-5 text-muted-foreground" />
+                          ) : (
+                            <Lock className="h-5 w-5 text-muted-foreground" />
+                          )}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span
+                            className={`block text-sm md:text-base font-medium ${
+                              isUnlocked ? "text-foreground" : "text-muted-foreground"
+                            }`}
+                          >
+                            {lesson.lesson_number}. {lesson.title}
+                          </span>
+                          {lesson.description && (
+                            <span className="block text-xs md:text-sm text-muted-foreground">
+                              {lesson.description}
+                            </span>
+                          )}
+                          {!isUnlocked && (
+                            <span className="block text-xs text-muted-foreground mt-1">
+                              Zalicz quiz z poprzedniej lekcji, aby odblokować
+                            </span>
+                          )}
+                        </span>
+                        {isUnlocked && (
+                          <ChevronDown
+                            className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${
+                              isOpen ? "rotate-180" : ""
+                            }`}
+                          />
                         )}
-                      </div>
+                      </button>
+
+                      {isUnlocked && isOpen && (
+                        <div className="px-3 md:px-4 pb-4 space-y-5 border-t border-border/60 pt-4">
+                          {lesson.content && (
+                            <div className="text-sm md:text-base text-muted-foreground whitespace-pre-line leading-relaxed">
+                              {lesson.content}
+                            </div>
+                          )}
+                          <LessonQuiz
+                            lessonId={lesson.id}
+                            completed={isDone}
+                            onPassed={() => handleLessonPassed(lesson.id, index)}
+                          />
+                        </div>
+                      )}
                     </div>
                   </li>
                 );
               })}
             </ul>
           )}
-        </section>
-
-        {/* Quiz Section */}
-        <section className="mb-8 md:mb-16 p-4 md:p-8 bg-muted/30 border border-border rounded-xl md:rounded-2xl">
-          <h2 className="text-lg md:text-2xl font-bold text-foreground mb-4 md:mb-6">Quiz sprawdzający</h2>
-          <ModuleQuiz
-            moduleId={module.id}
-            userId={user.id}
-            onQuizComplete={handleQuizComplete}
-          />
         </section>
 
         {/* Navigation */}
@@ -454,7 +394,7 @@ const CourseModule = () => {
           </Button>
           <Button
             onClick={goToNextModule}
-            disabled={isLastModule || !quizCompleted}
+            disabled={isLastModule || !allLessonsDone}
             className="bg-primary hover:bg-primary/90 text-xs md:text-sm px-2 md:px-4"
           >
             <span className="hidden sm:inline">Następny moduł</span>
@@ -462,12 +402,13 @@ const CourseModule = () => {
             <ArrowRight className="ml-1 md:ml-2 h-3 w-3 md:h-4 md:w-4" />
           </Button>
         </nav>
-        
-        {!quizCompleted && !isLastModule && (
+
+        {!allLessonsDone && !isLastModule && (
           <p className="text-center text-xs md:text-sm text-muted-foreground mt-4 md:mt-6">
-            Ukończ quiz, aby przejść do kolejnego modułu
+            Zalicz quizy ze wszystkich lekcji, aby przejść do kolejnego modułu
           </p>
         )}
+
       </main>
     </div>
   );

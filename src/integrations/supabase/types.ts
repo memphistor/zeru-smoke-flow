@@ -688,6 +688,7 @@ export type Database = {
         Row: {
           created_at: string | null
           id: string | null
+          lesson_id: string | null
           module_id: string | null
           option_a: string | null
           option_b: string | null
@@ -699,6 +700,7 @@ export type Database = {
         Insert: {
           created_at?: string | null
           id?: string | null
+          lesson_id?: string | null
           module_id?: string | null
           option_a?: string | null
           option_b?: string | null
@@ -710,6 +712,7 @@ export type Database = {
         Update: {
           created_at?: string | null
           id?: string | null
+          lesson_id?: string | null
           module_id?: string | null
           option_a?: string | null
           option_b?: string | null
@@ -719,6 +722,13 @@ export type Database = {
           question_text?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "quiz_questions_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "quiz_questions_module_id_fkey"
             columns: ["module_id"]
@@ -748,6 +758,10 @@ export type Database = {
       user_has_module_access: {
         Args: { module_num: number; user_id_param: string }
         Returns: boolean
+      }
+      validate_lesson_quiz_answers: {
+        Args: { _answers: Json; _lesson_id: string }
+        Returns: Json
       }
       validate_quiz_answers: {
         Args: { _answers: Json; _module_id: string }
