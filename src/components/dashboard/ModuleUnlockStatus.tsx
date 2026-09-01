@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Lock, CheckCircle, Clock, ChevronDown, BookOpen, Check } from "lucide-react";
+import { Lock, CheckCircle, Clock, ChevronDown, BookOpen, Check, Circle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
