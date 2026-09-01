@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { ArrowLeft, CheckCircle2, XCircle, Loader2, Trophy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { getErrorMessage } from "@/lib/errors";
+import { useQuizDraft } from "@/lib/quizDraft";
 
 interface ExamQuestion {
   id: string;
@@ -36,7 +37,7 @@ const FinalExam = () => {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [questions, setQuestions] = useState<ExamQuestion[]>([]);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const { answers, setAnswers, reset: resetDraft } = useQuizDraft("final-exam");
   const [submitted, setSubmitted] = useState(false);
   const [validationResults, setValidationResults] = useState<Record<string, boolean>>({});
   const [correctOptions, setCorrectOptions] = useState<Record<string, string>>({});
@@ -120,6 +121,7 @@ const FinalExam = () => {
       setSubmitted(true);
 
       if (validation.passed) {
+        resetDraft();
         setBestAttempt({ score: validation.correct_count, total_questions: validation.total_count });
         toast({
           title: "Gratulacje! Kurs ukończony",

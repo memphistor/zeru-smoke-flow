@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { getErrorMessage } from "@/lib/errors";
+import { useQuizDraft } from "@/lib/quizDraft";
 
 interface QuizQuestion {
   id: string;
@@ -33,7 +34,7 @@ interface LessonQuizProps {
 
 export const LessonQuiz = ({ lessonId, completed, onPassed }: LessonQuizProps) => {
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const { answers, setAnswers, reset: resetDraft } = useQuizDraft(`lesson:${lessonId}`);
   const [results, setResults] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -92,6 +93,7 @@ export const LessonQuiz = ({ lessonId, completed, onPassed }: LessonQuizProps) =
       setChecked(true);
 
       if (validation.passed) {
+        resetDraft();
         toast({
           title: "Lekcja zaliczona!",
           description: `Wynik: ${validation.correct_count}/${validation.total_count}. Kolejna lekcja odblokowana.`,
@@ -112,7 +114,7 @@ export const LessonQuiz = ({ lessonId, completed, onPassed }: LessonQuizProps) =
   };
 
   const retry = () => {
-    setAnswers({});
+    resetDraft();
     setResults({});
     setChecked(false);
   };
