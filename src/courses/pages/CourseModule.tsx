@@ -307,8 +307,8 @@ const CourseModule = () => {
               {allLessonsDone
                 ? moduleQuizPassed
                   ? "Wszystkie lekcje i quiz modułowy zaliczone — kolejny moduł jest odblokowany."
-                  : "Wszystkie lekcje zaliczone. Zalicz quiz podsumowujący moduł (min. 60%), aby odblokować kolejny moduł."
-                : `Pozostało ${lessons.length - completedInModule} lekcji. Każdą lekcję kończysz quizem (min. 2/3), a po ostatniej lekcji quiz modułowy odblokowuje następny moduł.`}
+                  : "Wszystkie lekcje zaliczone. Zalicz quiz podsumowujący moduł (100% poprawnych odpowiedzi), aby odblokować kolejny moduł."
+                : `Pozostało ${lessons.length - completedInModule} lekcji. Każdą lekcję kończysz quizem (wymagane 100% poprawnych odpowiedzi), a po ostatniej lekcji quiz modułowy odblokowuje następny moduł.`}
             </p>
           </div>
 

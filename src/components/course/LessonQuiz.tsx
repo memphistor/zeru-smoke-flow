@@ -102,7 +102,7 @@ export const LessonQuiz = ({ lessonId, completed, onPassed }: LessonQuizProps) =
       } else {
         toast({
           title: "Spróbuj jeszcze raz",
-          description: `Wynik: ${validation.correct_count}/${validation.total_count}. Potrzebujesz co najmniej 2 poprawnych odpowiedzi.`,
+          description: `Wynik: ${validation.correct_count}/${validation.total_count}. Potrzebujesz 100% poprawnych odpowiedzi.`,
           variant: "destructive",
         });
       }

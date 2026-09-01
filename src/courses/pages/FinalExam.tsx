@@ -130,7 +130,7 @@ const FinalExam = () => {
       } else {
         toast({
           title: "Spróbuj ponownie",
-          description: `Wynik: ${validation.correct_count}/${validation.total_count}. Potrzebujesz co najmniej 60% poprawnych odpowiedzi.`,
+          description: `Wynik: ${validation.correct_count}/${validation.total_count}. Potrzebujesz 100% poprawnych odpowiedzi.`,
           variant: "destructive",
         });
       }
@@ -166,7 +166,7 @@ const FinalExam = () => {
         <div className="space-y-2">
           <h1 className="text-2xl md:text-3xl font-bold text-foreground">Egzamin końcowy kursu</h1>
           <p className="text-muted-foreground text-sm md:text-base">
-            Sprawdź wiedzę z całego kursu Zero Dymu. Do zaliczenia potrzebujesz co najmniej 60% poprawnych odpowiedzi.
+            Sprawdź wiedzę z całego kursu Zero Dymu. Do zaliczenia potrzebujesz 100% poprawnych odpowiedzi.
           </p>
           <p className="text-sm font-medium text-muted-foreground">
             Wykorzystane podejścia: {attemptsUsed} z {MAX_EXAM_ATTEMPTS} · pozostało {examAttemptsLeft}
@@ -198,7 +198,7 @@ const FinalExam = () => {
             <p className="text-sm text-muted-foreground">
               {lastScore.passed
                 ? "Poprawne odpowiedzi zaznaczyliśmy poniżej na zielono."
-                : "Do zaliczenia potrzebujesz 60% poprawnych odpowiedzi. Poprawne odpowiedzi zaznaczyliśmy poniżej na zielono."}
+                : "Do zaliczenia potrzebujesz 100% poprawnych odpowiedzi. Poprawne odpowiedzi zaznaczyliśmy poniżej na zielono."}
             </p>
             {!lastScore.passed && (
               <p className="text-sm font-medium">
