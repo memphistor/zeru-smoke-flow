@@ -4,10 +4,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
-import { ModuleQuiz } from "@/components/course/ModuleQuiz";
+import { ArrowLeft, ArrowRight, Check, Circle, ChevronDown, Lock } from "lucide-react";
+import { LessonQuiz } from "@/components/course/LessonQuiz";
 import { logDailyActivity } from "@/lib/activity";
 import { getErrorMessage } from "@/lib/errors";
 
@@ -43,7 +42,7 @@ const CourseModule = () => {
   const [totalModules, setTotalModules] = useState(0);
   const [progress, setProgress] = useState<UserProgress | null>(null);
   const [loading, setLoading] = useState(true);
-  const [quizCompleted, setQuizCompleted] = useState(false);
+  const [openLessonId, setOpenLessonId] = useState<string | null>(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -94,7 +93,7 @@ const CourseModule = () => {
 
       setModule(moduleData);
 
-      const [lessonsRes, progressRes, lessonProgressRes, quizRes] = await Promise.all([
+      const [lessonsRes, progressRes, lessonProgressRes] = await Promise.all([
         supabase
           .from("lessons")
           .select("id, lesson_number, title, description, content")
@@ -111,12 +110,6 @@ const CourseModule = () => {
           .select("lesson_id, completed")
           .eq("user_id", user.id)
           .eq("completed", true),
-        supabase
-          .from("user_quiz_attempts")
-          .select("completed")
-          .eq("user_id", user.id)
-          .eq("module_id", moduleData.id)
-          .maybeSingle(),
       ]);
 
       if (lessonsRes.error) throw lessonsRes.error;
@@ -141,7 +134,6 @@ const CourseModule = () => {
         setProgress(progressRes.data);
       }
 
-      setQuizCompleted(quizRes.data?.completed || false);
     } catch (error: any) {
       toast({
         title: "Błąd",
@@ -153,98 +145,34 @@ const CourseModule = () => {
     }
   };
 
-  const toggleLesson = async (lessonId: string) => {
-    if (!user) return;
-    const isCompleted = completedLessonIds.has(lessonId);
+  const handleLessonPassed = async (lessonId: string, index: number) => {
+    setCompletedLessonIds((prev) => new Set(prev).add(lessonId));
+    await logDailyActivity(user?.id);
 
-    const next = new Set(completedLessonIds);
-    if (isCompleted) {
-      next.delete(lessonId);
-    } else {
-      next.add(lessonId);
-    }
-    setCompletedLessonIds(next);
+    const nextLesson = lessons[index + 1];
+    setOpenLessonId(nextLesson ? nextLesson.id : null);
 
-    const { error } = await supabase
-      .from("user_lesson_progress")
-      .upsert(
-        {
-          user_id: user.id,
-          lesson_id: lessonId,
-          completed: !isCompleted,
-          completed_at: !isCompleted ? new Date().toISOString() : null,
-        },
-        { onConflict: "user_id,lesson_id" }
-      );
+    const doneCount = new Set([...completedLessonIds, lessonId]).size;
+    const allDone = lessons.length > 0 && lessons.every(
+      (l) => l.id === lessonId || completedLessonIds.has(l.id)
+    );
 
-    if (error) {
-      setCompletedLessonIds(completedLessonIds);
-      toast({
-        title: "Błąd",
-        description: getErrorMessage(error),
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (!isCompleted) {
-      await logDailyActivity(user.id);
-    }
-  };
-
-  const toggleCompletion = async () => {
-    if (!progress || !module) return;
-
-    try {
+    if (allDone && progress && !progress.completed) {
       const { error } = await supabase
         .from("user_progress")
-        .update({ 
-          completed: !progress.completed,
-          completed_at: !progress.completed ? new Date().toISOString() : null
-        })
+        .update({ completed: true, completed_at: new Date().toISOString() })
         .eq("id", progress.id);
 
-      if (error) throw error;
-
-      setProgress({ ...progress, completed: !progress.completed });
-
-      if (!progress.completed) {
-        await logDailyActivity(user?.id);
+      if (!error) {
+        setProgress({ ...progress, completed: true });
+        toast({
+          title: "Moduł ukończony!",
+          description: "Gratulacje! Możesz przejść do kolejnego modułu.",
+        });
       }
-      
-      toast({
-        title: !progress.completed ? "Moduł ukończony!" : "Moduł oznaczony jako nieukończony",
-        description: !progress.completed 
-          ? "Gratulacje! Możesz przejść do kolejnego modułu." 
-          : "Moduł został oznaczony jako nieukończony.",
-      });
-    } catch (error: any) {
-      toast({
-        title: "Błąd",
-        description: getErrorMessage(error),
-        variant: "destructive",
-      });
-    }
-  };
-
-  // Zdany quiz = moduł ukończony (jedno źródło prawdy dla postępu)
-  const handleQuizComplete = async () => {
-    setQuizCompleted(true);
-
-    if (!progress || progress.completed) return;
-
-    const { error } = await supabase
-      .from("user_progress")
-      .update({ completed: true, completed_at: new Date().toISOString() })
-      .eq("id", progress.id);
-
-    if (error) {
-      console.error("Nie udało się oznaczyć modułu jako ukończonego:", error.message);
-      return;
     }
 
-    setProgress({ ...progress, completed: true });
-    await logDailyActivity(user?.id);
+    void doneCount;
   };
 
   const goToNextModule = () => {
@@ -287,6 +215,7 @@ const CourseModule = () => {
 
   const completedInModule = lessons.filter((l) => completedLessonIds.has(l.id)).length;
   const lessonProgressPercent = lessons.length > 0 ? (completedInModule / lessons.length) * 100 : 0;
+  const allLessonsDone = lessons.length > 0 && completedInModule === lessons.length;
   const isLastModule = totalModules > 0 && parseInt(moduleNumber!) >= totalModules;
 
   return (
@@ -354,16 +283,6 @@ const CourseModule = () => {
             <Progress value={lessonProgressPercent} className="h-2" />
           </div>
 
-          {progress && !progress.completed && (
-            <Button
-              onClick={toggleCompletion}
-              variant="outline"
-              size="default"
-              className="border-primary/20 hover:bg-primary/5 text-sm md:text-base"
-            >
-              Oznacz jako ukończone
-            </Button>
-          )}
         </header>
 
         {/* Lekcje z bazy danych — sekwencyjne odblokowywanie */}
