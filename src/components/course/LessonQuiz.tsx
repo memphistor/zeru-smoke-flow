@@ -32,9 +32,11 @@ interface LessonQuizProps {
   lessonId: string;
   completed: boolean;
   onPassed: () => void;
+  onNext?: () => void;
+  nextLabel?: string;
 }
 
-export const LessonQuiz = ({ lessonId, completed, onPassed }: LessonQuizProps) => {
+export const LessonQuiz = ({ lessonId, completed, onPassed, onNext, nextLabel }: LessonQuizProps) => {
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const { answers, setAnswers, reset: resetDraft } = useQuizDraft(`lesson:${lessonId}`);
   const [results, setResults] = useState<Record<string, boolean>>({});
