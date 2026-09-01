@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { modulePath } from "@/courses/paths";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -58,6 +59,13 @@ interface Module {
   description: string;
 }
 
+interface Lesson {
+  id: string;
+  module_id: string;
+  lesson_number: number;
+  title: string;
+}
+
 interface UserProgress {
   module_id: string;
   completed: boolean;
@@ -77,8 +85,9 @@ export default function Dashboard() {
   const [hasPurchase, setHasPurchase] = useState(false);
   const [daysSincePurchase, setDaysSincePurchase] = useState(0);
   const [chartRefresh, setChartRefresh] = useState(0);
-  const [totalLessons, setTotalLessons] = useState(0);
-  const [completedLessons, setCompletedLessons] = useState(0);
+  const [currentModule, setCurrentModule] = useState<Module | null>(null);
+  const [currentModuleDone, setCurrentModuleDone] = useState(0);
+  const [currentModuleTotal, setCurrentModuleTotal] = useState(0);
   const navigate = useNavigate();
   const { toast } = useToast();
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -144,10 +153,10 @@ export default function Dashboard() {
           .maybeSingle(),
         supabase.from("course_modules").select("*").order("module_number"),
         supabase.from("user_progress").select("*").eq("user_id", uid),
-        supabase.from("lessons").select("*", { count: "exact", head: true }),
+        supabase.from("lessons").select("id, module_id, lesson_number, title"),
         supabase
           .from("user_lesson_progress")
-          .select("*", { count: "exact", head: true })
+          .select("lesson_id, completed")
           .eq("user_id", uid)
           .eq("completed", true),
         supabase
@@ -189,13 +198,47 @@ export default function Dashboard() {
         setDaysSincePurchase(0);
       }
 
-      setTotalLessons(lessonsRes.count || 0);
-      setCompletedLessons(completedLessonsRes.count || 0);
+      const lessonsData = (lessonsRes.data || []) as Lesson[];
+      const completedLessonIds = new Set(
+        (completedLessonsRes.data || []).map((l: any) => l.lesson_id)
+      );
+
+      // Aktualny moduł = pierwszy moduł z nieukończonymi lekcjami (lub ostatni, gdy wszystko gotowe)
+      const modulesData = (modulesRes.data || []) as Module[];
+      let activeModule: Module | null = null;
+      let activeDone = 0;
+      let activeTotal = 0;
+
+      for (const mod of modulesData) {
+        const moduleLessons = lessonsData
+          .filter((l) => l.module_id === mod.id)
+          .sort((a, b) => a.lesson_number - b.lesson_number);
+        const done = moduleLessons.filter((l) => completedLessonIds.has(l.id)).length;
+        if (done < moduleLessons.length) {
+          activeModule = mod;
+          activeDone = done;
+          activeTotal = moduleLessons.length;
+          break;
+        }
+      }
+
+      if (!activeModule && modulesData.length > 0) {
+        const last = modulesData[modulesData.length - 1];
+        const lastLessons = lessonsData.filter((l) => l.module_id === last.id);
+        activeModule = last;
+        activeDone = lastLessons.filter((l) => completedLessonIds.has(l.id)).length;
+        activeTotal = lastLessons.length;
+      }
+
+      setCurrentModule(activeModule);
+      setCurrentModuleDone(activeDone);
+      setCurrentModuleTotal(activeTotal);
+
       calculateStreak(activitiesRes.data || []);
       setTodayLog(todayLogRes.data);
       setHabits(habitsRes.data || []);
       setAchievements(achievementsRes.data || []);
-      setModules(modulesRes.data || []);
+      setModules(modulesData);
       setProgress(progressRes.data || []);
 
       setLoadError(null);
@@ -274,9 +317,6 @@ export default function Dashboard() {
 
   const completedModulesCount = progress.filter((p) => p.completed).length;
   const totalModules = modules.length;
-  
-  // Calculate progress based on lessons
-  const progressPercentage = totalLessons > 0 ? (completedLessons / totalLessons) * 100 : 0;
 
   const daysActive = user?.created_at 
     ? Math.floor((new Date().getTime() - new Date(user.created_at).getTime()) / (1000 * 60 * 60 * 24))
@@ -408,13 +448,15 @@ export default function Dashboard() {
               <Card className="border-border/50 shadow-lg">
                 <CardHeader className="pb-2 md:pb-3 p-3 md:p-6">
                   <CardDescription className="text-xs uppercase tracking-wide font-semibold">
-                    Postęp kursu
+                    Ukończone moduły
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="p-3 md:p-6 pt-0">
                   <div className="flex items-center gap-2 md:gap-3">
                     <Target className="h-6 w-6 md:h-8 md:w-8 text-primary" aria-hidden="true" />
-                    <div className="text-xl md:text-3xl font-black">{Math.round(progressPercentage)}%</div>
+                    <div className="text-xl md:text-3xl font-black">
+                      {completedModulesCount}/{totalModules}
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -422,16 +464,27 @@ export default function Dashboard() {
               <Card className="border-border/50 shadow-lg">
                 <CardHeader className="pb-2 md:pb-3 p-3 md:p-6">
                   <CardDescription className="text-xs uppercase tracking-wide font-semibold">
-                    Ukończone lekcje
+                    Postęp w module
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="p-3 md:p-6 pt-0">
                   <div className="flex items-center gap-2 md:gap-3">
                     <CheckCircle2 className="h-6 w-6 md:h-8 md:w-8 text-primary" aria-hidden="true" />
                     <div className="text-xl md:text-3xl font-black">
-                      {completedLessons}/{totalLessons}
+                      {currentModuleTotal > 0 ? (
+                        <span className="text-base md:text-lg font-semibold">
+                          {currentModuleDone}/{currentModuleTotal}
+                        </span>
+                      ) : (
+                        <span className="text-base md:text-lg font-semibold">0/0</span>
+                      )}
                     </div>
                   </div>
+                  {currentModule && (
+                    <p className="text-[10px] md:text-xs text-muted-foreground mt-1 truncate">
+                      Moduł {currentModule.module_number}: {currentModule.title}
+                    </p>
+                  )}
                 </CardContent>
               </Card>
 
@@ -459,14 +512,41 @@ export default function Dashboard() {
                 title="Twój postęp w kursie"
                 icon={<TrendingUp className="h-5 w-5 md:h-6 md:w-6 text-primary" />}
                 storageKey="overall-progress"
-                badge={`${completedLessons}/${totalLessons}`}
               >
                 <Card className="border-border/50 shadow-lg">
                   <CardContent className="p-4 md:p-6">
-                    <p className="text-sm text-muted-foreground mb-4">
-                      Ukończyłeś {completedLessons} z {totalLessons} lekcji ({completedModulesCount}/{totalModules} modułów)
-                    </p>
-                    <Progress value={progressPercentage} className="h-2 md:h-3" />
+                    {currentModule ? (
+                      <>
+                        <div className="flex items-center justify-between gap-3 mb-4">
+                          <div>
+                            <p className="text-sm md:text-base font-semibold text-foreground">
+                              Aktualny moduł: {currentModule.title}
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                              Ukończone lekcje w module: {currentModuleDone} z {currentModuleTotal}
+                            </p>
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => navigate(modulePath(currentModule.module_number))}
+                          >
+                            Przejdź do modułu
+                          </Button>
+                        </div>
+                        <Progress
+                          value={currentModuleTotal > 0 ? (currentModuleDone / currentModuleTotal) * 100 : 0}
+                          className="h-2 md:h-3"
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-sm text-muted-foreground mb-4">
+                          Ukończyłeś {completedModulesCount} z {totalModules} modułów
+                        </p>
+                        <Progress value={totalModules > 0 ? (completedModulesCount / totalModules) * 100 : 0} className="h-2 md:h-3" />
+                      </>
+                    )}
                   </CardContent>
                 </Card>
               </CollapsibleSection>

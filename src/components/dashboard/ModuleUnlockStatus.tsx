@@ -1,12 +1,18 @@
 import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Lock, CheckCircle, Clock } from "lucide-react";
+import { Lock, CheckCircle, Clock, ChevronDown, BookOpen, Check, Circle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { BuyCourseCTA } from "@/components/dashboard/BuyCourseCTA";
-import { modulePath } from "@/courses/paths";
+import { modulePath, lessonPath } from "@/courses/paths";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
 interface Module {
   id: string;
@@ -15,9 +21,18 @@ interface Module {
   description: string | null;
 }
 
+interface Lesson {
+  id: string;
+  module_id: string;
+  lesson_number: number;
+  title: string;
+}
+
 export const ModuleUnlockStatus = () => {
   const [modules, setModules] = useState<Module[]>([]);
+  const [lessons, setLessons] = useState<Lesson[]>([]);
   const [lessonStats, setLessonStats] = useState<Record<string, { total: number; done: number }>>({});
+  const [completedLessonIds, setCompletedLessonIds] = useState<Set<string>>(new Set());
   const [hasPurchase, setHasPurchase] = useState(false);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
@@ -40,7 +55,7 @@ export const ModuleUnlockStatus = () => {
             .from("course_modules")
             .select("*")
             .order("module_number", { ascending: true }),
-          supabase.from("lessons").select("id, module_id"),
+          supabase.from("lessons").select("id, module_id, lesson_number, title"),
           user
             ? supabase
                 .from("user_lesson_progress")
@@ -51,14 +66,17 @@ export const ModuleUnlockStatus = () => {
         ]);
 
         const completedIds = new Set((lessonProgressRes.data || []).map((l: any) => l.lesson_id));
+        const lessonsData = (lessonsRes.data || []) as Lesson[];
         const stats: Record<string, { total: number; done: number }> = {};
-        for (const lesson of (lessonsRes.data || []) as any[]) {
+        for (const lesson of lessonsData) {
           const entry = stats[lesson.module_id] || { total: 0, done: 0 };
           entry.total += 1;
           if (completedIds.has(lesson.id)) entry.done += 1;
           stats[lesson.module_id] = entry;
         }
 
+        setCompletedLessonIds(completedIds);
+        setLessons(lessonsData);
         setLessonStats(stats);
         setHasPurchase(!!purchaseRes.data?.length);
         setModules(modulesRes.data || []);
@@ -209,6 +227,63 @@ export const ModuleUnlockStatus = () => {
           Kolejny moduł odblokowuje się, gdy ukończysz poprzedni i zdasz jego quiz.
           Uczysz się we własnym tempie, krok po kroku — bez czekania.
         </p>
+      </Card>
+
+      {/* Pełny program kursu */}
+      <Card className="p-4 md:p-6">
+        <div className="flex items-center gap-2 mb-4">
+          <BookOpen className="h-5 w-5 text-primary" />
+          <h4 className="font-bold">Pełny program kursu</h4>
+        </div>
+        <Accordion type="single" collapsible className="w-full">
+          {modules.map((module) => {
+            const moduleLessons = lessons
+              .filter((l) => l.module_id === module.id)
+              .sort((a, b) => a.lesson_number - b.lesson_number);
+            const done = moduleLessons.filter((l) => completedLessonIds.has(l.id)).length;
+            return (
+              <AccordionItem key={module.id} value={`module-${module.module_number}`}>
+                <AccordionTrigger className="text-left hover:no-underline py-3">
+                  <div className="flex flex-col items-start gap-1">
+                    <span className="font-semibold text-sm md:text-base">
+                      Moduł {module.module_number}: {module.title}
+                    </span>
+                    <span className="text-xs text-muted-foreground font-normal">
+                      {moduleLessons.length} lekcji · ukończono {done}
+                    </span>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent>
+                  <ul className="space-y-2 pl-2">
+                    {moduleLessons.map((lesson) => {
+                      const isDone = completedLessonIds.has(lesson.id);
+                      return (
+                        <li key={lesson.id}>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              navigate(lessonPath(module.module_number, lesson.lesson_number))
+                            }
+                            className="flex items-center gap-2 w-full text-left text-sm py-1.5 px-2 rounded-md hover:bg-muted transition-colors"
+                          >
+                            {isDone ? (
+                              <Check className="h-4 w-4 text-primary shrink-0" />
+                            ) : (
+                              <Circle className="h-4 w-4 text-muted-foreground shrink-0" />
+                            )}
+                            <span className={isDone ? "text-muted-foreground line-through" : ""}>
+                              {lesson.lesson_number}. {lesson.title}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </AccordionContent>
+              </AccordionItem>
+            );
+          })}
+        </Accordion>
       </Card>
     </div>
   );
