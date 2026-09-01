@@ -27,6 +27,7 @@ interface ModuleQuizProps {
 interface ValidationResult {
   results: Record<string, boolean>;
   correct_options?: Record<string, string>;
+  explanations?: Record<string, string>;
   correct_count: number;
   total_count: number;
   passed: boolean;
@@ -44,6 +45,7 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
   const [quizAttempt, setQuizAttempt] = useState<any>(null);
   const [validationResults, setValidationResults] = useState<Record<string, boolean>>({});
   const [correctOptions, setCorrectOptions] = useState<Record<string, string>>({});
+  const [explanations, setExplanations] = useState<Record<string, string>>({});
   const [lastScore, setLastScore] = useState<{ correct: number; total: number; passed: boolean } | null>(null);
   const [attemptsUsed, setAttemptsUsed] = useState(0);
   const { toast } = useToast();
@@ -136,6 +138,7 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
       // Store validation results for UI display
       setValidationResults(validation.results || {});
       setCorrectOptions(validation.correct_options || {});
+      setExplanations(validation.explanations || {});
       setLastScore({ correct: correctCount, total: validation.total_count, passed });
 
       // Save attempt
@@ -319,6 +322,13 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
                     );
                   })}
                 </RadioGroup>
+
+                {submitted && explanations[question.id] && (
+                  <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm text-muted-foreground">
+                    <span className="font-semibold text-foreground">Wyjaśnienie: </span>
+                    {explanations[question.id]}
+                  </div>
+                )}
               </div>
             </div>
           </div>

@@ -20,6 +20,8 @@ interface QuizQuestion {
 
 interface ValidationResult {
   results: Record<string, boolean>;
+  correct_options?: Record<string, string>;
+  explanations?: Record<string, string>;
   correct_count: number;
   total_count: number;
   passed: boolean;
@@ -36,6 +38,8 @@ export const LessonQuiz = ({ lessonId, completed, onPassed }: LessonQuizProps) =
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const { answers, setAnswers, reset: resetDraft } = useQuizDraft(`lesson:${lessonId}`);
   const [results, setResults] = useState<Record<string, boolean>>({});
+  const [correctOptions, setCorrectOptions] = useState<Record<string, string>>({});
+  const [explanations, setExplanations] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [checked, setChecked] = useState(false);
@@ -90,6 +94,8 @@ export const LessonQuiz = ({ lessonId, completed, onPassed }: LessonQuizProps) =
       }
 
       setResults(validation.results || {});
+      setCorrectOptions(validation.correct_options || {});
+      setExplanations(validation.explanations || {});
       setChecked(true);
 
       if (validation.passed) {
@@ -116,6 +122,8 @@ export const LessonQuiz = ({ lessonId, completed, onPassed }: LessonQuizProps) =
   const retry = () => {
     resetDraft();
     setResults({});
+    setCorrectOptions({});
+    setExplanations({});
     setChecked(false);
   };
 
@@ -164,7 +172,7 @@ export const LessonQuiz = ({ lessonId, completed, onPassed }: LessonQuizProps) =
                 `option_${option.toLowerCase()}` as keyof QuizQuestion
               ] as string;
               const isSelected = answers[question.id] === option;
-              const isCorrect = checked && isSelected && results[question.id];
+              const isCorrect = checked && correctOptions[question.id] === option;
               const isWrong = checked && isSelected && !results[question.id];
 
               return (
@@ -194,6 +202,13 @@ export const LessonQuiz = ({ lessonId, completed, onPassed }: LessonQuizProps) =
               );
             })}
           </RadioGroup>
+
+          {checked && explanations[question.id] && (
+            <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm text-muted-foreground">
+              <span className="font-semibold text-foreground">Wyjaśnienie: </span>
+              {explanations[question.id]}
+            </div>
+          )}
         </div>
       ))}
 

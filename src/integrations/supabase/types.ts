@@ -435,6 +435,7 @@ export type Database = {
         Row: {
           correct_option: string
           created_at: string
+          explanation: string | null
           id: string
           is_final: boolean
           lesson_id: string | null
@@ -449,6 +450,7 @@ export type Database = {
         Insert: {
           correct_option: string
           created_at?: string
+          explanation?: string | null
           id?: string
           is_final?: boolean
           lesson_id?: string | null
@@ -463,6 +465,7 @@ export type Database = {
         Update: {
           correct_option?: string
           created_at?: string
+          explanation?: string | null
           id?: string
           is_final?: boolean
           lesson_id?: string | null
