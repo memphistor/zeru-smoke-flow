@@ -390,6 +390,11 @@ const CourseModule = () => {
                               ? "Lekcja zaliczona — możesz ją powtórzyć"
                               : "Otwórz lekcję i zalicz quiz na jej końcu"}
                           </span>
+                          {index === lessons.length - 1 && (
+                            <span className="mt-1 inline-block text-[10px] md:text-xs font-medium text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded-full">
+                              Ostatnia lekcja — po niej quiz modułowy odblokuje kolejny moduł
+                            </span>
+                          )}
                         </span>
                         {isUnlocked && (
                           <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
