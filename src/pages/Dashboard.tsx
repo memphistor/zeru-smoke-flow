@@ -154,10 +154,10 @@ export default function Dashboard() {
           .maybeSingle(),
         supabase.from("course_modules").select("*").order("module_number"),
         supabase.from("user_progress").select("*").eq("user_id", uid),
-        supabase.from("lessons").select("*", { count: "exact", head: true }),
+        supabase.from("lessons").select("id, module_id, lesson_number, title"),
         supabase
           .from("user_lesson_progress")
-          .select("*", { count: "exact", head: true })
+          .select("lesson_id, completed")
           .eq("user_id", uid)
           .eq("completed", true),
         supabase
