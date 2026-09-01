@@ -58,6 +58,13 @@ interface Module {
   description: string;
 }
 
+interface Lesson {
+  id: string;
+  module_id: string;
+  lesson_number: number;
+  title: string;
+}
+
 interface UserProgress {
   module_id: string;
   completed: boolean;
