@@ -8,10 +8,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import {
   calculateDiscount,
-  getDiscountCode,
   MAX_DISCOUNT,
   MODULE_DISCOUNT,
   MILESTONE_DISCOUNT,
+  PENDING_CODE_LABEL,
 } from "@/lib/rewards";
 
 interface RewardsDiscountProps {
@@ -29,6 +29,8 @@ export const RewardsDiscount = ({
 }: RewardsDiscountProps) => {
   const [streakDays, setStreakDays] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [code, setCode] = useState<string | null>(null);
+  const [savedPercent, setSavedPercent] = useState<number | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -87,10 +89,40 @@ export const RewardsDiscount = ({
   }, [userId, refreshTrigger]);
 
   const breakdown = calculateDiscount(completedModules, totalModules, streakDays);
-  const code = getDiscountCode(breakdown.total);
+
+  // Zapisz/aktualizuj indywidualny kod rabatowy w bazie po każdej zmianie osiągnięć
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+
+    const sync = async () => {
+      const { data, error } = await supabase.rpc("sync_discount_code", {
+        _completed_modules: breakdown.completedModules,
+        _achieved_milestones: breakdown.achievedMilestones,
+      });
+      if (cancelled) return;
+      if (error) {
+        console.error("Error syncing discount code:", error);
+        return;
+      }
+      const row = Array.isArray(data) ? data[0] : data;
+      if (row) {
+        setCode(row.code ?? null);
+        setSavedPercent(row.discount_percent ?? null);
+      }
+    };
+
+    sync();
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, breakdown.completedModules, breakdown.achievedMilestones]);
+
+  const displayPercent = savedPercent ?? breakdown.total;
 
   const handleCopy = async () => {
     try {
+      if (!code) return;
       await navigator.clipboard.writeText(code);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
@@ -120,14 +152,14 @@ export const RewardsDiscount = ({
               </CardDescription>
             </div>
             <Badge variant="secondary" className="text-base md:text-xl px-3 py-1 font-black shrink-0">
-              -{breakdown.total}%
+              -{displayPercent}%
             </Badge>
           </div>
         </CardHeader>
 
         <CardContent className="p-4 md:p-6 pt-0 space-y-4">
           <div className="space-y-2">
-            <Progress value={(breakdown.total / MAX_DISCOUNT) * 100} className="h-2 md:h-3" />
+            <Progress value={(displayPercent / MAX_DISCOUNT) * 100} className="h-2 md:h-3" />
             <p className="text-xs text-muted-foreground text-center">
               {breakdown.nextStep ?? "Maksymalna zniżka odblokowana! 🎉"}
             </p>
@@ -150,13 +182,18 @@ export const RewardsDiscount = ({
             </div>
           </div>
 
-          {breakdown.total > 0 ? (
+          {displayPercent > 0 ? (
             <div className="flex items-center justify-between gap-3 p-3 rounded-lg border border-primary/20 bg-primary/10">
               <div>
                 <p className="text-xs text-muted-foreground">Twój kod rabatowy</p>
-                <p className="font-black tracking-wider text-primary">{code}</p>
+                <p className="font-black tracking-wider text-primary">
+                  {code ?? PENDING_CODE_LABEL}
+                </p>
+                <p className="text-[10px] text-muted-foreground">
+                  Kod przypisany do Twojego konta — daje -{displayPercent}%
+                </p>
               </div>
-              <Button variant="outline" size="sm" onClick={handleCopy}>
+              <Button variant="outline" size="sm" onClick={handleCopy} disabled={!code}>
                 {copied ? <Check className="h-4 w-4 mr-1" /> : <Copy className="h-4 w-4 mr-1" />}
                 Kopiuj
               </Button>
