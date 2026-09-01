@@ -45,7 +45,9 @@ export const LessonQuiz = ({ lessonId, completed, onPassed, onNext, nextLabel }:
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [checked, setChecked] = useState(false);
+  const [lastScore, setLastScore] = useState<{ correct: number; total: number; passed: boolean } | null>(null);
   const { toast } = useToast();
+
 
   useEffect(() => {
     let active = true;
