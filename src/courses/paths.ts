@@ -8,6 +8,9 @@ export const coursePath = (slug: string = DEFAULT_COURSE_SLUG) => `/course/${slu
 export const modulePath = (moduleNumber: number | string, slug: string = DEFAULT_COURSE_SLUG) =>
   `${coursePath(slug)}/module/${moduleNumber}`;
 
+export const lessonsListPath = (moduleNumber: number | string, slug: string = DEFAULT_COURSE_SLUG) =>
+  `${modulePath(moduleNumber, slug)}/lekcja`;
+
 export const lessonPath = (
   moduleNumber: number | string,
   lessonNumber: number | string,
