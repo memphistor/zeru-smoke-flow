@@ -156,31 +156,46 @@ const CourseModule = () => {
     }
   };
 
-  // Oznacz moduł jako ukończony, gdy wszystkie lekcje są zaliczone
+  // Synchronizuj status modułu z rzeczywistym postępem lekcji
   useEffect(() => {
-    const markModuleDone = async () => {
-      if (!progress || progress.completed) return;
-      if (lessons.length === 0) return;
+    const syncModuleStatus = async () => {
+      if (!progress || lessons.length === 0) return;
       const allDone = lessons.every((l) => completedLessonIds.has(l.id));
-      if (!allDone) return;
 
-      const { error } = await supabase
-        .from("user_progress")
-        .update({ completed: true, completed_at: new Date().toISOString() })
-        .eq("id", progress.id);
+      // Wszystkie lekcje zaliczone, a moduł nieoznaczony -> oznacz jako ukończony
+      if (allDone && !progress.completed) {
+        const { error } = await supabase
+          .from("user_progress")
+          .update({ completed: true, completed_at: new Date().toISOString() })
+          .eq("id", progress.id);
 
-      if (!error) {
-        setProgress({ ...progress, completed: true });
-        void logDailyActivity(user?.id);
-        toast({
-          title: "Moduł ukończony!",
-          description: "Rozwiąż quiz podsumowujący, aby odblokować kolejny moduł.",
-        });
+        if (!error) {
+          setProgress({ ...progress, completed: true });
+          void logDailyActivity(user?.id);
+          toast({
+            title: "Moduł ukończony!",
+            description: "Rozwiąż quiz podsumowujący, aby odblokować kolejny moduł.",
+          });
+        }
+        return;
+      }
+
+      // Moduł oznaczony jako ukończony, ale lekcje nie są zaliczone -> cofnij status
+      if (!allDone && progress.completed) {
+        const { error } = await supabase
+          .from("user_progress")
+          .update({ completed: false, completed_at: null })
+          .eq("id", progress.id);
+
+        if (!error) {
+          setProgress({ ...progress, completed: false });
+        }
       }
     };
 
-    markModuleDone();
+    syncModuleStatus();
   }, [lessons, completedLessonIds, progress, user, toast]);
+
 
   const goToNextModule = () => {
     const nextModule = parseInt(moduleNumber!) + 1;
