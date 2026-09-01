@@ -23,6 +23,7 @@ interface ExamQuestion {
 interface ValidationResult {
   results: Record<string, boolean>;
   correct_options?: Record<string, string>;
+  explanations?: Record<string, string>;
   correct_count: number;
   total_count: number;
   passed: boolean;
@@ -41,6 +42,7 @@ const FinalExam = () => {
   const [submitted, setSubmitted] = useState(false);
   const [validationResults, setValidationResults] = useState<Record<string, boolean>>({});
   const [correctOptions, setCorrectOptions] = useState<Record<string, string>>({});
+  const [explanations, setExplanations] = useState<Record<string, string>>({});
   const [lastScore, setLastScore] = useState<{ correct: number; total: number; passed: boolean } | null>(null);
   const [attemptsUsed, setAttemptsUsed] = useState(0);
   const [bestAttempt, setBestAttempt] = useState<{ score: number; total_questions: number } | null>(null);
@@ -116,6 +118,7 @@ const FinalExam = () => {
 
       setValidationResults(validation.results || {});
       setCorrectOptions(validation.correct_options || {});
+      setExplanations(validation.explanations || {});
       setLastScore({ correct: validation.correct_count, total: validation.total_count, passed: validation.passed });
       setAttemptsUsed((prev) => prev + 1);
       setSubmitted(true);
