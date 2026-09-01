@@ -22,6 +22,7 @@ const CourseApp = () => {
       <Routes>
         <Route index element={<Navigate to="module/1" replace />} />
         <Route path="module/:moduleNumber" element={<CourseModule />} />
+        <Route path="module/:moduleNumber/lekcja" element={<LessonList />} />
         <Route path="module/:moduleNumber/lekcja/:lessonNumber" element={<Lesson />} />
         <Route path="egzamin" element={<FinalExam />} />
         <Route path="*" element={<Navigate to="module/1" replace />} />
