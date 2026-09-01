@@ -51,5 +51,5 @@ export const calculateDiscount = (
   };
 };
 
-/** Kod rabatowy prezentowany użytkownikowi (deterministyczny na podstawie poziomu zniżki). */
-export const getDiscountCode = (total: number) => `ZERO${total}`;
+/** Fallback, gdy kod nie został jeszcze wygenerowany w bazie. */
+export const PENDING_CODE_LABEL = "Generowanie kodu...";
