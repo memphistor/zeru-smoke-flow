@@ -652,6 +652,7 @@ export type Database = {
       }
       user_quiz_attempts: {
         Row: {
+          attempts: number
           completed: boolean
           completed_at: string | null
           created_at: string
@@ -662,6 +663,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          attempts?: number
           completed?: boolean
           completed_at?: string | null
           created_at?: string
@@ -672,6 +674,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          attempts?: number
           completed?: boolean
           completed_at?: string | null
           created_at?: string
