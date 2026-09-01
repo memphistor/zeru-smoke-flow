@@ -172,7 +172,7 @@ export const LessonQuiz = ({ lessonId, completed, onPassed }: LessonQuizProps) =
                 `option_${option.toLowerCase()}` as keyof QuizQuestion
               ] as string;
               const isSelected = answers[question.id] === option;
-              const isCorrect = checked && isSelected && results[question.id];
+              const isCorrect = checked && correctOptions[question.id] === option;
               const isWrong = checked && isSelected && !results[question.id];
 
               return (
@@ -202,6 +202,13 @@ export const LessonQuiz = ({ lessonId, completed, onPassed }: LessonQuizProps) =
               );
             })}
           </RadioGroup>
+
+          {checked && explanations[question.id] && (
+            <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm text-muted-foreground">
+              <span className="font-semibold text-foreground">Wyjaśnienie: </span>
+              {explanations[question.id]}
+            </div>
+          )}
         </div>
       ))}
 
