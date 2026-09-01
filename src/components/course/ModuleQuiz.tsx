@@ -229,43 +229,42 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
       </div>
 
       {submitted && lastScore && (
-        <div
-          className={`rounded-xl border-2 p-5 text-center space-y-2 ${
-            lastScore.passed ? "border-green-500 bg-green-50 dark:bg-green-950/40" : "border-red-500 bg-red-50 dark:bg-red-950/40"
-          }`}
-        >
-          <p className="font-bold text-lg">
-            {lastScore.passed ? "Quiz zaliczony!" : "Quiz niezaliczony"}
-          </p>
-          <p className="text-3xl font-bold">
-            {lastScore.correct} / {lastScore.total}
-          </p>
-          <p className="text-sm text-muted-foreground">
-            Poprawne odpowiedzi zaznaczyliśmy poniżej na zielono.
-          </p>
+        <div className="space-y-3">
+          <QuizSummary
+            title={lastScore.passed ? "Quiz zaliczony!" : "Quiz niezaliczony"}
+            questions={questions}
+            answers={answers}
+            results={validationResults}
+            correctOptions={correctOptions}
+            explanations={explanations}
+            correctCount={lastScore.correct}
+            totalCount={lastScore.total}
+            passed={lastScore.passed}
+            onRetry={
+              !lastScore.passed && attemptsLeft > 0
+                ? () => {
+                    setSubmitted(false);
+                    resetDraft();
+                    setValidationResults({});
+                    setCorrectOptions({});
+                    setExplanations({});
+                    setLastScore(null);
+                  }
+                : undefined
+            }
+            onNext={lastScore.passed ? onQuizComplete : undefined}
+            nextLabel="Przejdź dalej"
+          />
           {!lastScore.passed && (
-            <p className="text-sm font-medium">
+            <p className="text-sm font-medium text-center">
               {attemptsLeft > 0
                 ? `Pozostało Ci ${attemptsLeft} z ${MAX_ATTEMPTS} podejść.`
                 : "Wykorzystałeś wszystkie podejścia. Wróć do lekcji i powtórz materiał, a następnie napisz do nas przez zakładkę Pomoc."}
             </p>
           )}
-          {!lastScore.passed && attemptsLeft > 0 && (
-            <Button
-              variant="outline"
-              onClick={() => {
-                setSubmitted(false);
-                resetDraft();
-                setValidationResults({});
-                setCorrectOptions({});
-                setLastScore(null);
-              }}
-            >
-              Spróbuj ponownie
-            </Button>
-          )}
         </div>
       )}
+
 
       <div className="space-y-8">
         {questions.map((question, index) => (
