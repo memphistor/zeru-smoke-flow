@@ -274,7 +274,7 @@ const CourseModule = () => {
             <span className="text-[10px] md:text-xs font-semibold uppercase tracking-wider text-primary bg-primary/10 px-2 md:px-3 py-1 rounded-full">
               Moduł {module.module_number}
             </span>
-            {progress?.completed && (
+            {allLessonsDone && progress?.completed && (
               <span className="text-[10px] md:text-xs font-semibold uppercase tracking-wider text-emerald-600 bg-emerald-500/10 px-2 md:px-3 py-1 rounded-full flex items-center gap-1">
                 <Check className="h-3 w-3" />
                 Ukończono
