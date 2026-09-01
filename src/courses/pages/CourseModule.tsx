@@ -299,11 +299,19 @@ const CourseModule = () => {
                 Ukończone lekcje w module
               </span>
               <span className="text-sm md:text-base font-semibold text-primary">
-                {completedInModule} z {lessons.length}
+                {completedInModule}/{lessons.length} lekcji zaliczonych
               </span>
             </div>
             <Progress value={lessonProgressPercent} className="h-2" />
+            <p className="mt-3 text-xs md:text-sm text-muted-foreground">
+              {allLessonsDone
+                ? moduleQuizPassed
+                  ? "Wszystkie lekcje i quiz modułowy zaliczone — kolejny moduł jest odblokowany."
+                  : "Wszystkie lekcje zaliczone. Zalicz quiz podsumowujący moduł (min. 60%), aby odblokować kolejny moduł."
+                : `Pozostało ${lessons.length - completedInModule} lekcji. Każdą lekcję kończysz quizem (min. 2/3), a po ostatniej lekcji quiz modułowy odblokowuje następny moduł.`}
+            </p>
           </div>
+
 
         </header>
 
@@ -382,6 +390,11 @@ const CourseModule = () => {
                               ? "Lekcja zaliczona — możesz ją powtórzyć"
                               : "Otwórz lekcję i zalicz quiz na jej końcu"}
                           </span>
+                          {index === lessons.length - 1 && (
+                            <span className="mt-1 inline-block text-[10px] md:text-xs font-medium text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded-full">
+                              Ostatnia lekcja — po niej quiz modułowy odblokuje kolejny moduł
+                            </span>
+                          )}
                         </span>
                         {isUnlocked && (
                           <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
