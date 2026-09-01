@@ -69,6 +69,8 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
         .from("quiz_questions_public")
         .select("id, module_id, question_text, option_a, option_b, option_c, option_d, question_order")
         .eq("module_id", moduleId)
+        .is("lesson_id", null)
+        .eq("is_final", false)
         .order("question_order");
 
       if (error) throw error;
