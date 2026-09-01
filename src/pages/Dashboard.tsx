@@ -399,18 +399,6 @@ export default function Dashboard() {
               </CollapsibleSection>
             </div>
 
-            {/* My Courses Section */}
-            <div id="courses" className="mb-6 md:mb-10">
-              <CollapsibleSection
-                userId={user?.id}
-                title="Moje kursy"
-                icon={<BookOpen className="h-5 w-5 md:h-6 md:w-6 text-primary" />}
-                storageKey="courses"
-              >
-                <MyCourses userId={user?.id!} />
-              </CollapsibleSection>
-            </div>
-
             {/* Stats Grid */}
             <div
               className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6 md:mb-8"
@@ -464,7 +452,6 @@ export default function Dashboard() {
               <StreakCounter currentStreak={currentStreak} longestStreak={longestStreak} />
             </div>
 
-
             {/* Overall Progress */}
             <div id="overall-progress" className="mb-6 md:mb-8">
               <CollapsibleSection
@@ -485,25 +472,23 @@ export default function Dashboard() {
               </CollapsibleSection>
             </div>
 
-            {/* Zniżki za osiągnięcia */}
-            <div id="rewards" className="mb-6 md:mb-8">
+            {/* Modules List - Collapsible */}
+            <div id="modules" className="mb-6 md:mb-8">
               <CollapsibleSection
                 userId={user?.id}
-                title="Zniżki za osiągnięcia"
-                icon={<Gift className="h-5 w-5 md:h-6 md:w-6 text-primary" />}
-                storageKey="rewards"
+                title="Moduły kursu"
+                icon={<BookOpen className="h-5 w-5 md:h-6 md:w-6 text-primary" />}
+                storageKey="modules"
+                badge={`${completedModulesCount}/${totalModules}`}
               >
-                <RewardsDiscount
-                  userId={user?.id!}
-                  completedModules={completedModulesCount}
-                  totalModules={totalModules}
-                  refreshTrigger={chartRefresh}
-                />
+                <p className="text-xs md:text-sm text-muted-foreground mb-4">
+                  Każdy moduł odblokowuje się po ukończeniu quizu z poprzedniego modułu
+                </p>
+                <ModuleUnlockStatus />
               </CollapsibleSection>
             </div>
 
-            {/* Cigarette Tracker - BEFORE Smoke Free */}
-
+            {/* Cigarette Tracker */}
             <div id="cigarettes" className="mb-6 md:mb-8">
               <CollapsibleSection
                 userId={user?.id}
@@ -525,23 +510,6 @@ export default function Dashboard() {
               </CollapsibleSection>
             </div>
 
-            {/* Smoke Free Tracker - AFTER Cigarettes */}
-            <div className="mb-6 md:mb-8">
-              <CollapsibleSection
-                userId={user?.id}
-                title="Życie bez dymu"
-                icon={<Heart className="h-5 w-5 md:h-6 md:w-6 text-red-500" />}
-                storageKey="smoke-free"
-              >
-                <SmokeFreeTracker
-                  userId={user?.id!}
-                  onUpdate={fetchData}
-                  refreshTrigger={chartRefresh}
-                />
-
-              </CollapsibleSection>
-            </div>
-
             {/* Habits Tracker */}
             <div id="habits" className="mb-6 md:mb-8">
               <CollapsibleSection
@@ -558,24 +526,6 @@ export default function Dashboard() {
               </CollapsibleSection>
             </div>
 
-
-            {/* Achievements - Collapsible */}
-            <div id="achievements" className="mb-6 md:mb-8">
-              <CollapsibleSection
-                userId={user?.id}
-                title="Osiągnięcia i nagrody"
-                icon={<Award className="h-5 w-5 md:h-6 md:w-6 text-primary" />}
-                storageKey="achievements"
-                badge={achievements.length}
-              >
-                <AchievementsList 
-                  achievements={achievements}
-                  completedModules={completedModulesCount}
-                  currentStreak={currentStreak}
-                />
-              </CollapsibleSection>
-            </div>
-
             {/* Health Timeline - Collapsible */}
             <div id="health" className="mb-6 md:mb-8">
               <CollapsibleSection
@@ -588,19 +538,56 @@ export default function Dashboard() {
               </CollapsibleSection>
             </div>
 
-            {/* Modules List - Collapsible */}
-            <div className="mb-6 md:mb-8">
+            {/* Smoke Free Tracker */}
+            <div id="smoke-free" className="mb-6 md:mb-8">
               <CollapsibleSection
                 userId={user?.id}
-                title="Moduły kursu"
-                icon={<BookOpen className="h-5 w-5 md:h-6 md:w-6 text-primary" />}
-                storageKey="modules"
-                badge={`${completedModulesCount}/${totalModules}`}
+                title="Życie bez dymu"
+                icon={<Heart className="h-5 w-5 md:h-6 md:w-6 text-red-500" />}
+                storageKey="smoke-free"
               >
-                <p className="text-xs md:text-sm text-muted-foreground mb-4">
-                  Każdy moduł odblokowuje się po ukończeniu quizu z poprzedniego modułu
-                </p>
-                <ModuleUnlockStatus />
+                <SmokeFreeTracker
+                  userId={user?.id!}
+                  onUpdate={fetchData}
+                  refreshTrigger={chartRefresh}
+                />
+              </CollapsibleSection>
+            </div>
+
+            {/* Achievements - Collapsible */}
+            <div id="achievements" className="mb-6 md:mb-8">
+              <CollapsibleSection
+                userId={user?.id}
+                title="Osiągnięcia i nagrody"
+                icon={<Award className="h-5 w-5 md:h-6 md:w-6 text-primary" />}
+                storageKey="achievements"
+                badge={achievements.length}
+              >
+                <AchievementsList
+                  achievements={achievements}
+                  completedModules={completedModulesCount}
+                  currentStreak={currentStreak}
+                />
+                <div className="mt-4">
+                  <RewardsDiscount
+                    userId={user?.id!}
+                    completedModules={completedModulesCount}
+                    totalModules={totalModules}
+                    refreshTrigger={chartRefresh}
+                  />
+                </div>
+              </CollapsibleSection>
+            </div>
+
+            {/* My Courses Section */}
+            <div id="courses" className="mb-6 md:mb-8">
+              <CollapsibleSection
+                userId={user?.id}
+                title="Moje kursy"
+                icon={<BookOpen className="h-5 w-5 md:h-6 md:w-6 text-primary" />}
+                storageKey="courses"
+              >
+                <MyCourses userId={user?.id!} />
               </CollapsibleSection>
             </div>
 
