@@ -20,6 +20,8 @@ interface QuizQuestion {
 
 interface ValidationResult {
   results: Record<string, boolean>;
+  correct_options?: Record<string, string>;
+  explanations?: Record<string, string>;
   correct_count: number;
   total_count: number;
   passed: boolean;
