@@ -38,6 +38,8 @@ export const LessonQuiz = ({ lessonId, completed, onPassed }: LessonQuizProps) =
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const { answers, setAnswers, reset: resetDraft } = useQuizDraft(`lesson:${lessonId}`);
   const [results, setResults] = useState<Record<string, boolean>>({});
+  const [correctOptions, setCorrectOptions] = useState<Record<string, string>>({});
+  const [explanations, setExplanations] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [checked, setChecked] = useState(false);
@@ -92,6 +94,8 @@ export const LessonQuiz = ({ lessonId, completed, onPassed }: LessonQuizProps) =
       }
 
       setResults(validation.results || {});
+      setCorrectOptions(validation.correct_options || {});
+      setExplanations(validation.explanations || {});
       setChecked(true);
 
       if (validation.passed) {
@@ -118,6 +122,8 @@ export const LessonQuiz = ({ lessonId, completed, onPassed }: LessonQuizProps) =
   const retry = () => {
     resetDraft();
     setResults({});
+    setCorrectOptions({});
+    setExplanations({});
     setChecked(false);
   };
 
