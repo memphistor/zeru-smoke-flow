@@ -466,20 +466,24 @@ export default function Dashboard() {
 
 
             {/* Overall Progress */}
-            <Card className="mb-6 md:mb-8 border-border/50 shadow-lg">
-              <CardHeader className="p-4 md:p-6">
-                <CardTitle className="text-lg md:text-2xl font-black flex items-center gap-2">
-                  <TrendingUp className="h-5 w-5 md:h-6 md:w-6 text-primary" />
-                  Twój postęp w kursie
-                </CardTitle>
-                <CardDescription className="text-xs md:text-sm">
-                  Ukończyłeś {completedLessons} z {totalLessons} lekcji ({completedModulesCount}/{totalModules} modułów)
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="p-4 md:p-6 pt-0">
-                <Progress value={progressPercentage} className="h-2 md:h-3" />
-              </CardContent>
-            </Card>
+            <div id="overall-progress" className="mb-6 md:mb-8">
+              <CollapsibleSection
+                userId={user?.id}
+                title="Twój postęp w kursie"
+                icon={<TrendingUp className="h-5 w-5 md:h-6 md:w-6 text-primary" />}
+                storageKey="overall-progress"
+                badge={`${completedLessons}/${totalLessons}`}
+              >
+                <Card className="border-border/50 shadow-lg">
+                  <CardContent className="p-4 md:p-6">
+                    <p className="text-sm text-muted-foreground mb-4">
+                      Ukończyłeś {completedLessons} z {totalLessons} lekcji ({completedModulesCount}/{totalModules} modułów)
+                    </p>
+                    <Progress value={progressPercentage} className="h-2 md:h-3" />
+                  </CardContent>
+                </Card>
+              </CollapsibleSection>
+            </div>
 
             {/* Zniżki za osiągnięcia */}
             <div id="rewards" className="mb-6 md:mb-8">
