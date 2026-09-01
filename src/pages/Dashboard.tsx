@@ -199,13 +199,50 @@ export default function Dashboard() {
         setDaysSincePurchase(0);
       }
 
-      setTotalLessons(lessonsRes.count || 0);
-      setCompletedLessons(completedLessonsRes.count || 0);
+      const lessonsData = (lessonsRes.data || []) as Lesson[];
+      const completedLessonIds = new Set(
+        (completedLessonsRes.data || []).map((l: any) => l.lesson_id)
+      );
+
+      setTotalLessons(lessonsData.length);
+      setCompletedLessons(completedLessonIds.size);
+
+      // Aktualny moduł = pierwszy moduł z nieukończonymi lekcjami (lub ostatni, gdy wszystko gotowe)
+      const modulesData = (modulesRes.data || []) as Module[];
+      let activeModule: Module | null = null;
+      let activeDone = 0;
+      let activeTotal = 0;
+
+      for (const mod of modulesData) {
+        const moduleLessons = lessonsData
+          .filter((l) => l.module_id === mod.id)
+          .sort((a, b) => a.lesson_number - b.lesson_number);
+        const done = moduleLessons.filter((l) => completedLessonIds.has(l.id)).length;
+        if (done < moduleLessons.length) {
+          activeModule = mod;
+          activeDone = done;
+          activeTotal = moduleLessons.length;
+          break;
+        }
+      }
+
+      if (!activeModule && modulesData.length > 0) {
+        const last = modulesData[modulesData.length - 1];
+        const lastLessons = lessonsData.filter((l) => l.module_id === last.id);
+        activeModule = last;
+        activeDone = lastLessons.filter((l) => completedLessonIds.has(l.id)).length;
+        activeTotal = lastLessons.length;
+      }
+
+      setCurrentModule(activeModule);
+      setCurrentModuleDone(activeDone);
+      setCurrentModuleTotal(activeTotal);
+
       calculateStreak(activitiesRes.data || []);
       setTodayLog(todayLogRes.data);
       setHabits(habitsRes.data || []);
       setAchievements(achievementsRes.data || []);
-      setModules(modulesRes.data || []);
+      setModules(modulesData);
       setProgress(progressRes.data || []);
 
       setLoadError(null);
