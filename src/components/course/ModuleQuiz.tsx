@@ -170,7 +170,7 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
       } else {
         toast({
           title: "Spróbuj ponownie",
-          description: `Wynik: ${correctCount}/${validation.total_count}. Potrzebujesz co najmniej 60% poprawnych odpowiedzi.`,
+          description: `Wynik: ${correctCount}/${validation.total_count}. Potrzebujesz 100% poprawnych odpowiedzi.`,
           variant: "destructive",
         });
         
@@ -218,7 +218,7 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
       <div className="space-y-2">
         <h3 className="text-2xl font-bold">Quiz podsumowujący moduł</h3>
         <p className="text-muted-foreground">
-          Odpowiedz na pytania podsumowujące moduł. Potrzebujesz co najmniej 60% poprawnych odpowiedzi, aby odblokować kolejny moduł.
+          Odpowiedz na pytania podsumowujące moduł. Potrzebujesz 100% poprawnych odpowiedzi, aby odblokować kolejny moduł.
         </p>
         <p className="text-sm font-medium text-muted-foreground">
           Wykorzystane podejścia: {attemptsUsed} z {MAX_ATTEMPTS} · pozostało {attemptsLeft}
