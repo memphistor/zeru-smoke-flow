@@ -86,6 +86,9 @@ export default function Dashboard() {
   const [chartRefresh, setChartRefresh] = useState(0);
   const [totalLessons, setTotalLessons] = useState(0);
   const [completedLessons, setCompletedLessons] = useState(0);
+  const [currentModule, setCurrentModule] = useState<Module | null>(null);
+  const [currentModuleDone, setCurrentModuleDone] = useState(0);
+  const [currentModuleTotal, setCurrentModuleTotal] = useState(0);
   const navigate = useNavigate();
   const { toast } = useToast();
   const [loadError, setLoadError] = useState<string | null>(null);
