@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQuizDraft } from "@/lib/quizDraft";
+import { QuizSummary } from "@/components/course/QuizSummary";
 
 interface QuizQuestion {
   id: string;
