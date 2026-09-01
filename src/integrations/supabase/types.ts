@@ -347,6 +347,45 @@ export type Database = {
         }
         Relationships: []
       }
+      progress_audit_log: {
+        Row: {
+          created_at: string
+          entity_id: string
+          entity_type: string
+          id: string
+          lesson_id: string | null
+          module_id: string | null
+          new_completed: boolean | null
+          old_completed: boolean | null
+          source: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          id?: string
+          lesson_id?: string | null
+          module_id?: string | null
+          new_completed?: boolean | null
+          old_completed?: boolean | null
+          source?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          lesson_id?: string | null
+          module_id?: string | null
+          new_completed?: boolean | null
+          old_completed?: boolean | null
+          source?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       purchases: {
         Row: {
           amount: number
@@ -825,6 +864,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      recalc_module_progress: {
+        Args: { _module_id: string; _user_id: string }
+        Returns: undefined
       }
       sync_discount_code: {
         Args: { _achieved_milestones: number; _completed_modules: number }
