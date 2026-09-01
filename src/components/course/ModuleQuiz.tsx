@@ -69,6 +69,8 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
         .from("quiz_questions_public")
         .select("id, module_id, question_text, option_a, option_b, option_c, option_d, question_order")
         .eq("module_id", moduleId)
+        .is("lesson_id", null)
+        .eq("is_final", false)
         .order("question_order");
 
       if (error) throw error;
@@ -150,7 +152,7 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
       } else {
         toast({
           title: "Spróbuj ponownie",
-          description: `Wynik: ${correctCount}/${validation.total_count}. Potrzebujesz co najmniej 2 poprawnych odpowiedzi.`,
+          description: `Wynik: ${correctCount}/${validation.total_count}. Potrzebujesz co najmniej 60% poprawnych odpowiedzi.`,
           variant: "destructive",
         });
         
@@ -200,9 +202,9 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
   return (
     <Card className="p-8 space-y-8">
       <div className="space-y-2">
-        <h3 className="text-2xl font-bold">Quiz sprawdzający</h3>
+        <h3 className="text-2xl font-bold">Quiz podsumowujący moduł</h3>
         <p className="text-muted-foreground">
-          Odpowiedz na pytania, aby przejść do kolejnej lekcji. Potrzebujesz co najmniej 2 poprawnych odpowiedzi.
+          Odpowiedz na pytania podsumowujące moduł. Potrzebujesz co najmniej 60% poprawnych odpowiedzi, aby odblokować kolejny moduł.
         </p>
       </div>
 

@@ -1,0 +1,248 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
+import { ArrowLeft, CheckCircle2, XCircle, Loader2, Trophy } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { getErrorMessage } from "@/lib/errors";
+
+interface ExamQuestion {
+  id: string;
+  question_text: string;
+  option_a: string;
+  option_b: string;
+  option_c: string;
+  option_d: string;
+  question_order: number;
+}
+
+interface ValidationResult {
+  results: Record<string, boolean>;
+  correct_count: number;
+  total_count: number;
+  passed: boolean;
+  error?: string;
+}
+
+const FinalExam = () => {
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [questions, setQuestions] = useState<ExamQuestion[]>([]);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [submitted, setSubmitted] = useState(false);
+  const [validationResults, setValidationResults] = useState<Record<string, boolean>>({});
+  const [bestAttempt, setBestAttempt] = useState<{ score: number; total_questions: number } | null>(null);
+
+  useEffect(() => {
+    const init = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        navigate("/auth");
+        return;
+      }
+
+      try {
+        const [{ data: questionsData, error }, { data: attempts }] = await Promise.all([
+          supabase
+            .from("quiz_questions_public")
+            .select("id, question_text, option_a, option_b, option_c, option_d, question_order")
+            .eq("is_final", true)
+            .order("question_order"),
+          supabase
+            .from("user_final_exam_attempts")
+            .select("score, total_questions, passed")
+            .eq("user_id", session.user.id)
+            .eq("passed", true)
+            .order("score", { ascending: false })
+            .limit(1),
+        ]);
+
+        if (error) throw error;
+        setQuestions(questionsData || []);
+        if (attempts && attempts.length > 0) {
+          setBestAttempt(attempts[0]);
+        }
+      } catch (error) {
+        toast({
+          title: "Błąd",
+          description: getErrorMessage(error),
+          variant: "destructive",
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    init();
+  }, [navigate, toast]);
+
+  const handleSubmit = async () => {
+    if (Object.keys(answers).length < questions.length) {
+      toast({
+        title: "Niepełne odpowiedzi",
+        description: "Odpowiedz na wszystkie pytania przed wysłaniem.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const { data, error } = await supabase.rpc("validate_final_exam_answers", { _answers: answers });
+      if (error) throw error;
+
+      const validation = data as unknown as ValidationResult;
+      if (validation.error) {
+        toast({ title: "Błąd", description: validation.error, variant: "destructive" });
+        return;
+      }
+
+      setValidationResults(validation.results || {});
+      setSubmitted(true);
+
+      if (validation.passed) {
+        setBestAttempt({ score: validation.correct_count, total_questions: validation.total_count });
+        toast({
+          title: "Gratulacje! Kurs ukończony",
+          description: `Zdałeś egzamin końcowy z wynikiem ${validation.correct_count}/${validation.total_count}.`,
+        });
+      } else {
+        toast({
+          title: "Spróbuj ponownie",
+          description: `Wynik: ${validation.correct_count}/${validation.total_count}. Potrzebujesz co najmniej 60% poprawnych odpowiedzi.`,
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          setSubmitted(false);
+          setAnswers({});
+          setValidationResults({});
+        }, 4000);
+      }
+    } catch (error) {
+      toast({ title: "Błąd", description: getErrorMessage(error), variant: "destructive" });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="sticky top-0 z-50 backdrop-blur-lg bg-background/80 border-b border-border">
+        <div className="container mx-auto px-4 py-3 md:py-4">
+          <Button variant="ghost" onClick={() => navigate("/dashboard")} className="text-muted-foreground hover:text-foreground text-xs md:text-sm px-2 md:px-4">
+            <ArrowLeft className="mr-1 md:mr-2 h-4 w-4" />
+            Panel użytkownika
+          </Button>
+        </div>
+      </header>
+
+      <main className="container mx-auto px-4 py-6 md:py-10 max-w-3xl space-y-6">
+        <div className="space-y-2">
+          <h1 className="text-2xl md:text-3xl font-bold text-foreground">Egzamin końcowy kursu</h1>
+          <p className="text-muted-foreground text-sm md:text-base">
+            Sprawdź wiedzę z całego kursu Zero Dymu. Do zaliczenia potrzebujesz co najmniej 60% poprawnych odpowiedzi.
+          </p>
+        </div>
+
+        {bestAttempt && (
+          <Card className="p-6 bg-primary/5 border-primary/20 text-center space-y-2">
+            <Trophy className="h-10 w-10 text-primary mx-auto" />
+            <h2 className="text-xl font-bold">Egzamin zdany!</h2>
+            <p className="text-muted-foreground">
+              Najlepszy wynik: {bestAttempt.score}/{bestAttempt.total_questions}
+            </p>
+          </Card>
+        )}
+
+        {questions.length === 0 ? (
+          <Card className="p-6">
+            <p className="text-muted-foreground">Egzamin będzie dostępny wkrótce.</p>
+          </Card>
+        ) : (
+          <Card className="p-5 md:p-8 space-y-8">
+            {questions.map((question, index) => (
+              <div key={question.id} className="flex gap-3">
+                <span className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold">
+                  {index + 1}
+                </span>
+                <div className="flex-1 space-y-4">
+                  <p className="font-medium">{question.question_text}</p>
+                  <RadioGroup
+                    value={answers[question.id]}
+                    onValueChange={(value) => setAnswers({ ...answers, [question.id]: value })}
+                    disabled={submitted}
+                    className="space-y-3"
+                  >
+                    {["A", "B", "C", "D"].map((option) => {
+                      const optionText = question[`option_${option.toLowerCase()}` as keyof ExamQuestion] as string;
+                      const isSelected = answers[question.id] === option;
+                      const showResult = submitted && Object.keys(validationResults).length > 0;
+                      const isCorrect = showResult && isSelected && validationResults[question.id];
+                      const isWrong = showResult && isSelected && !validationResults[question.id];
+
+                      return (
+                        <div
+                          key={option}
+                          className={`flex items-center space-x-3 p-3 rounded-lg border-2 transition-all ${
+                            isCorrect
+                              ? "border-green-500 bg-green-50 dark:bg-green-950"
+                              : isWrong
+                              ? "border-red-500 bg-red-50 dark:bg-red-950"
+                              : "border-border hover:border-primary/50"
+                          }`}
+                        >
+                          <RadioGroupItem value={option} id={`${question.id}-${option}`} />
+                          <Label htmlFor={`${question.id}-${option}`} className="flex-1 cursor-pointer flex items-center justify-between">
+                            <span>
+                              <span className="font-semibold mr-2">{option}.</span>
+                              {optionText}
+                            </span>
+                            {isCorrect && <CheckCircle2 className="h-5 w-5 text-green-600" />}
+                            {isWrong && <XCircle className="h-5 w-5 text-red-600" />}
+                          </Label>
+                        </div>
+                      );
+                    })}
+                  </RadioGroup>
+                </div>
+              </div>
+            ))}
+
+            {!submitted && (
+              <Button
+                onClick={handleSubmit}
+                disabled={submitting || Object.keys(answers).length < questions.length}
+                className="w-full"
+                size="lg"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Sprawdzanie...
+                  </>
+                ) : (
+                  "Zakończ egzamin"
+                )}
+              </Button>
+            )}
+          </Card>
+        )}
+      </main>
+    </div>
+  );
+};
+
+export default FinalExam;

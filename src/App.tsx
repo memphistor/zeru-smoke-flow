@@ -16,6 +16,7 @@ const Auth = lazyWithRetry(() => import("./pages/Auth"));
 const Dashboard = lazyWithRetry(() => import("./pages/Dashboard"));
 const SystemMetrics = lazyWithRetry(() => import("./pages/SystemMetrics"));
 const CourseModule = lazyWithRetry(() => import("./pages/CourseModule"));
+const FinalExam = lazyWithRetry(() => import("./pages/FinalExam"));
 const Blog = lazyWithRetry(() => import("./pages/Blog"));
 const BlogPost = lazyWithRetry(() => import("./pages/BlogPost"));
 const PaymentSuccess = lazyWithRetry(() => import("./pages/PaymentSuccess"));
@@ -63,6 +64,7 @@ const App = () => (
           <Route path="/dashboard" element={<LazyRoute element={<Dashboard />} />} />
           <Route path="/sys-m3tr1cs-7x9k2" element={<LazyRoute element={<SystemMetrics />} />} />
           <Route path="/course/module/:moduleNumber" element={<LazyRoute element={<CourseModule />} />} />
+          <Route path="/course/egzamin" element={<LazyRoute element={<FinalExam />} />} />
           <Route path="/blog" element={<LazyRoute element={<Blog />} />} />
           <Route path="/blog/:slug" element={<LazyRoute element={<BlogPost />} />} />
           <Route path="/payment-success" element={<LazyRoute element={<PaymentSuccess />} />} />
