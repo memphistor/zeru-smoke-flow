@@ -7,6 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, ArrowRight, Check, Circle, ChevronDown, Lock } from "lucide-react";
 import { LessonQuiz } from "@/components/course/LessonQuiz";
+import { ModuleQuiz } from "@/components/course/ModuleQuiz";
 import { logDailyActivity } from "@/lib/activity";
 import { getErrorMessage } from "@/lib/errors";
 
@@ -43,6 +44,7 @@ const CourseModule = () => {
   const [progress, setProgress] = useState<UserProgress | null>(null);
   const [loading, setLoading] = useState(true);
   const [openLessonId, setOpenLessonId] = useState<string | null>(null);
+  const [moduleQuizPassed, setModuleQuizPassed] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -380,6 +382,36 @@ const CourseModule = () => {
           )}
         </section>
 
+        {/* Quiz podsumowujący moduł */}
+        <section className="mb-8 md:mb-12">
+          <h2 className="text-lg md:text-2xl font-bold text-foreground mb-4 md:mb-6 pb-3 border-b border-border">
+            Quiz podsumowujący moduł
+          </h2>
+          {allLessonsDone && user ? (
+            <>
+              <ModuleQuiz
+                moduleId={module.id}
+                userId={user.id}
+                onQuizComplete={() => setModuleQuizPassed(true)}
+              />
+              {isLastModule && moduleQuizPassed && (
+                <div className="mt-6 text-center">
+                  <Button onClick={() => navigate("/course/egzamin")} size="lg" className="bg-primary hover:bg-primary/90">
+                    Przejdź do egzaminu końcowego
+                  </Button>
+                </div>
+              )}
+            </>
+          ) : (
+            <Card className="border-border/60">
+              <CardContent className="py-6 flex items-center gap-3 text-sm md:text-base text-muted-foreground">
+                <Lock className="h-5 w-5 shrink-0" />
+                Ukończ wszystkie lekcje w tym module, aby odblokować quiz podsumowujący.
+              </CardContent>
+            </Card>
+          )}
+        </section>
+
         {/* Navigation */}
         <nav className="flex items-center justify-between pt-6 md:pt-8 border-t border-border gap-2">
           <Button
@@ -394,7 +426,7 @@ const CourseModule = () => {
           </Button>
           <Button
             onClick={goToNextModule}
-            disabled={isLastModule || !allLessonsDone}
+            disabled={isLastModule || !allLessonsDone || !moduleQuizPassed}
             className="bg-primary hover:bg-primary/90 text-xs md:text-sm px-2 md:px-4"
           >
             <span className="hidden sm:inline">Następny moduł</span>
@@ -403,9 +435,11 @@ const CourseModule = () => {
           </Button>
         </nav>
 
-        {!allLessonsDone && !isLastModule && (
+        {!isLastModule && (!allLessonsDone || !moduleQuizPassed) && (
           <p className="text-center text-xs md:text-sm text-muted-foreground mt-4 md:mt-6">
-            Zalicz quizy ze wszystkich lekcji, aby przejść do kolejnego modułu
+            {allLessonsDone
+              ? "Zalicz quiz podsumowujący moduł, aby przejść dalej"
+              : "Zalicz quizy ze wszystkich lekcji, aby odblokować quiz podsumowujący moduł"}
           </p>
         )}
 
