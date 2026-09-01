@@ -31,6 +31,7 @@ export const RewardsDiscount = ({
   const [copied, setCopied] = useState(false);
   const [code, setCode] = useState<string | null>(null);
   const [savedPercent, setSavedPercent] = useState<number | null>(null);
+  const [redeemedAt, setRedeemedAt] = useState<string | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -109,6 +110,7 @@ export const RewardsDiscount = ({
       if (row) {
         setCode(row.code ?? null);
         setSavedPercent(row.discount_percent ?? null);
+        setRedeemedAt(row.redeemed_at ?? null);
       }
     };
 
@@ -190,10 +192,12 @@ export const RewardsDiscount = ({
                   {code ?? PENDING_CODE_LABEL}
                 </p>
                 <p className="text-[10px] text-muted-foreground">
-                  Kod przypisany do Twojego konta — daje -{displayPercent}%
+                  {redeemedAt
+                    ? `Kod został już wykorzystany (${new Date(redeemedAt).toLocaleDateString("pl-PL")})`
+                    : `Kod przypisany do Twojego konta — nalicza się automatycznie przy płatności (-${displayPercent}%)`}
                 </p>
               </div>
-              <Button variant="outline" size="sm" onClick={handleCopy} disabled={!code}>
+              <Button variant="outline" size="sm" onClick={handleCopy} disabled={!code || !!redeemedAt}>
                 {copied ? <Check className="h-4 w-4 mr-1" /> : <Copy className="h-4 w-4 mr-1" />}
                 Kopiuj
               </Button>

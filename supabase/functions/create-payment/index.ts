@@ -110,6 +110,52 @@ serve(async (req) => {
       console.log("[CREATE-PAYMENT] Guest checkout - no authentication");
     }
 
+    // Optional discount code (indywidualny kod użytkownika)
+    let discountCode: string | null = null;
+    let discountPercent = 0;
+    let discountRowId: string | null = null;
+    try {
+      const body = await req.json().catch(() => ({}));
+      const raw = typeof body?.discount_code === "string" ? body.discount_code.trim().toUpperCase() : "";
+      if (raw && /^[A-Z0-9-]{4,32}$/.test(raw)) {
+        const adminClient = createClient(
+          Deno.env.get("SUPABASE_URL") ?? "",
+          Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+        );
+        const { data: dc } = await adminClient
+          .from("discount_codes")
+          .select("id, code, discount_percent, redeemed_at, user_id")
+          .eq("code", raw)
+          .maybeSingle();
+
+        if (!dc) {
+          return new Response(JSON.stringify({ error: "Kod rabatowy jest nieprawidłowy" }), {
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+            status: 400,
+          });
+        }
+        if (dc.redeemed_at) {
+          return new Response(JSON.stringify({ error: "Ten kod rabatowy został już wykorzystany" }), {
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+            status: 400,
+          });
+        }
+        if (!user?.id || dc.user_id !== user.id) {
+          return new Response(JSON.stringify({ error: "Ten kod rabatowy należy do innego konta" }), {
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+            status: 400,
+          });
+        }
+        if (dc.discount_percent > 0) {
+          discountCode = dc.code;
+          discountPercent = Math.min(90, dc.discount_percent);
+          discountRowId = dc.id;
+        }
+      }
+    } catch (_e) {
+      // brak body = zakup bez kodu
+    }
+
     // Validate origin header
     const origin = req.headers.get("origin");
     if (!origin) {
@@ -131,15 +177,28 @@ serve(async (req) => {
       cancel_url: `${origin}`,
     };
 
+    // Zastosuj zniżkę jako jednorazowy kupon Stripe
+    if (discountCode && discountPercent > 0) {
+      const coupon = await stripe.coupons.create({
+        percent_off: discountPercent,
+        duration: "once",
+        name: `ZeroDymu ${discountPercent}% (${discountCode})`,
+        max_redemptions: 1,
+      });
+      sessionConfig.discounts = [{ coupon: coupon.id }];
+      console.log("[CREATE-PAYMENT] Applied discount:", discountCode, discountPercent);
+    }
+
     // If authenticated user, pre-fill email
     if (user?.email && !customerId) {
       sessionConfig.customer_email = user.email;
     }
 
     // Add metadata if user is authenticated
-    if (user?.id) {
+    if (user?.id || discountCode) {
       sessionConfig.metadata = {
-        user_id: user.id,
+        ...(user?.id ? { user_id: user.id } : {}),
+        ...(discountCode ? { discount_code: discountCode, discount_id: discountRowId ?? "" } : {}),
       };
     }
 

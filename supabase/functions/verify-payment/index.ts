@@ -341,6 +341,25 @@ serve(async (req) => {
 
     console.log("[VERIFY-PAYMENT] Purchase saved");
 
+    // Oznacz kod rabatowy jako wykorzystany
+    const usedCode = session.metadata?.discount_code;
+    if (usedCode) {
+      const { error: redeemError } = await supabaseClient
+        .from("discount_codes")
+        .update({
+          redeemed_at: new Date().toISOString(),
+          redeemed_session_id: session_id,
+        })
+        .eq("code", usedCode)
+        .is("redeemed_at", null);
+
+      if (redeemError) {
+        console.error("[VERIFY-PAYMENT] Error marking discount as redeemed:", redeemError);
+      } else {
+        console.log("[VERIFY-PAYMENT] Discount code redeemed:", usedCode);
+      }
+    }
+
     // Send confirmation email
     if (customerEmail) {
       await sendConfirmationEmail(customerEmail, productName, amount);
