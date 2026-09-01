@@ -317,9 +317,6 @@ export default function Dashboard() {
 
   const completedModulesCount = progress.filter((p) => p.completed).length;
   const totalModules = modules.length;
-  
-  // Calculate progress based on lessons
-  const progressPercentage = totalLessons > 0 ? (completedLessons / totalLessons) * 100 : 0;
 
   const daysActive = user?.created_at 
     ? Math.floor((new Date().getTime() - new Date(user.created_at).getTime()) / (1000 * 60 * 60 * 24))
