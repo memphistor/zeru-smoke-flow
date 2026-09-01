@@ -15,9 +15,8 @@ import Index from "./pages/Index";
 const Auth = lazyWithRetry(() => import("./pages/Auth"));
 const Dashboard = lazyWithRetry(() => import("./pages/Dashboard"));
 const SystemMetrics = lazyWithRetry(() => import("./pages/SystemMetrics"));
-const CourseModule = lazyWithRetry(() => import("./pages/CourseModule"));
-const FinalExam = lazyWithRetry(() => import("./pages/FinalExam"));
-const Lesson = lazyWithRetry(() => import("./pages/Lesson"));
+const CourseApp = lazyWithRetry(() => import("./courses/CourseApp"));
+const LegacyCourseRedirect = lazyWithRetry(() => import("./courses/LegacyCourseRedirect"));
 const Blog = lazyWithRetry(() => import("./pages/Blog"));
 const BlogPost = lazyWithRetry(() => import("./pages/BlogPost"));
 const PaymentSuccess = lazyWithRetry(() => import("./pages/PaymentSuccess"));
@@ -64,9 +63,11 @@ const App = () => (
           <Route path="/auth" element={<LazyRoute element={<Auth />} />} />
           <Route path="/dashboard" element={<LazyRoute element={<Dashboard />} />} />
           <Route path="/sys-m3tr1cs-7x9k2" element={<LazyRoute element={<SystemMetrics />} />} />
-          <Route path="/course/module/:moduleNumber" element={<LazyRoute element={<CourseModule />} />} />
-          <Route path="/course/module/:moduleNumber/lekcja/:lessonNumber" element={<LazyRoute element={<Lesson />} />} />
-          <Route path="/course/egzamin" element={<LazyRoute element={<FinalExam />} />} />
+          {/* Stare adresy -> nowa struktura /course/:courseSlug/... */}
+          <Route path="/course/module/*" element={<LazyRoute element={<LegacyCourseRedirect />} />} />
+          <Route path="/course/egzamin" element={<LazyRoute element={<LegacyCourseRedirect />} />} />
+          {/* Osobna aplikacja kursowa */}
+          <Route path="/course/:courseSlug/*" element={<LazyRoute element={<CourseApp />} />} />
           <Route path="/blog" element={<LazyRoute element={<Blog />} />} />
           <Route path="/blog/:slug" element={<LazyRoute element={<BlogPost />} />} />
           <Route path="/payment-success" element={<LazyRoute element={<PaymentSuccess />} />} />
