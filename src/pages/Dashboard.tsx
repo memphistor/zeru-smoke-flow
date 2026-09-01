@@ -456,13 +456,15 @@ export default function Dashboard() {
               <Card className="border-border/50 shadow-lg">
                 <CardHeader className="pb-2 md:pb-3 p-3 md:p-6">
                   <CardDescription className="text-xs uppercase tracking-wide font-semibold">
-                    Postęp kursu
+                    Ukończone moduły
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="p-3 md:p-6 pt-0">
                   <div className="flex items-center gap-2 md:gap-3">
                     <Target className="h-6 w-6 md:h-8 md:w-8 text-primary" aria-hidden="true" />
-                    <div className="text-xl md:text-3xl font-black">{Math.round(progressPercentage)}%</div>
+                    <div className="text-xl md:text-3xl font-black">
+                      {completedModulesCount}/{totalModules}
+                    </div>
                   </div>
                 </CardContent>
               </Card>
