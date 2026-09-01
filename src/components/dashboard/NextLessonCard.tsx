@@ -177,7 +177,7 @@ export const NextLessonCard = ({ userId }: NextLessonCardProps) => {
             )}
           </div>
           <Button
-            onClick={() => navigate(`/course/module/${nextLesson.module_number}`)}
+            onClick={() => navigate(`/course/module/${nextLesson.module_number}/lekcja/${nextLesson.lesson_number}`)}
             className="w-full md:w-auto gap-2"
           >
             Kontynuuj naukę
