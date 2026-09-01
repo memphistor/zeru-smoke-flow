@@ -6,6 +6,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useQuizDraft } from "@/lib/quizDraft";
 
 interface QuizQuestion {
   id: string;
@@ -36,7 +37,7 @@ const MAX_ATTEMPTS = 5;
 
 export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps) => {
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const { answers, setAnswers, reset: resetDraft } = useQuizDraft(`module:${moduleId}:${userId}`);
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -142,21 +143,25 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
       setAttemptsUsed(newAttempts);
       const { error } = await supabase
         .from("user_quiz_attempts")
-        .upsert({
-          user_id: userId,
-          module_id: moduleId,
-          score: correctCount,
-          total_questions: validation.total_count,
-          completed: passed,
-          completed_at: passed ? new Date().toISOString() : null,
-          attempts: newAttempts,
-        });
+        .upsert(
+          {
+            user_id: userId,
+            module_id: moduleId,
+            score: correctCount,
+            total_questions: validation.total_count,
+            completed: passed,
+            completed_at: passed ? new Date().toISOString() : null,
+            attempts: newAttempts,
+          },
+          { onConflict: "user_id,module_id" }
+        );
 
       if (error) throw error;
 
       setSubmitted(true);
 
       if (passed) {
+        resetDraft();
         toast({
           title: "Gratulacje!",
           description: `Ukończyłeś quiz z wynikiem ${correctCount}/${validation.total_count}. Możesz przejść dalej!`,
@@ -247,7 +252,7 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
               variant="outline"
               onClick={() => {
                 setSubmitted(false);
-                setAnswers({});
+                resetDraft();
                 setValidationResults({});
                 setCorrectOptions({});
                 setLastScore(null);
