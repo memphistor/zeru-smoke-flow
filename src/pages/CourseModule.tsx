@@ -95,7 +95,7 @@ const CourseModule = () => {
 
       setModule(moduleData);
 
-      const [lessonsRes, progressRes, lessonProgressRes] = await Promise.all([
+      const [lessonsRes, progressRes, lessonProgressRes, quizAttemptRes] = await Promise.all([
         supabase
           .from("lessons")
           .select("id, lesson_number, title, description, content")
@@ -112,10 +112,18 @@ const CourseModule = () => {
           .select("lesson_id, completed")
           .eq("user_id", user.id)
           .eq("completed", true),
+        supabase
+          .from("user_quiz_attempts")
+          .select("completed")
+          .eq("user_id", user.id)
+          .eq("module_id", moduleData.id)
+          .maybeSingle(),
       ]);
 
       if (lessonsRes.error) throw lessonsRes.error;
       setLessons(lessonsRes.data || []);
+
+      setModuleQuizPassed(Boolean(quizAttemptRes.data?.completed));
 
       setCompletedLessonIds(
         new Set((lessonProgressRes.data || []).map((l: any) => l.lesson_id))
