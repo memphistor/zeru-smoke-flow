@@ -1,0 +1,1 @@
+ALTER VIEW public.quiz_questions_public SET (security_invoker = on);
