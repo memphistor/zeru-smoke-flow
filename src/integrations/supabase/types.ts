@@ -196,6 +196,7 @@ export type Database = {
           discount_percent: number
           id: string
           redeemed_at: string | null
+          redeemed_session_id: string | null
           updated_at: string
           user_id: string
         }
@@ -207,6 +208,7 @@ export type Database = {
           discount_percent?: number
           id?: string
           redeemed_at?: string | null
+          redeemed_session_id?: string | null
           updated_at?: string
           user_id: string
         }
@@ -218,6 +220,7 @@ export type Database = {
           discount_percent?: number
           id?: string
           redeemed_at?: string | null
+          redeemed_session_id?: string | null
           updated_at?: string
           user_id?: string
         }
