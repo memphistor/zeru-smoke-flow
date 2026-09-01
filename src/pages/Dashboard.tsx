@@ -203,9 +203,6 @@ export default function Dashboard() {
         (completedLessonsRes.data || []).map((l: any) => l.lesson_id)
       );
 
-      setTotalLessons(lessonsData.length);
-      setCompletedLessons(completedLessonIds.size);
-
       // Aktualny moduł = pierwszy moduł z nieukończonymi lekcjami (lub ostatni, gdy wszystko gotowe)
       const modulesData = (modulesRes.data || []) as Module[];
       let activeModule: Module | null = null;
