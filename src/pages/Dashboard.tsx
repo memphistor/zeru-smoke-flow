@@ -517,14 +517,41 @@ export default function Dashboard() {
                 title="Twój postęp w kursie"
                 icon={<TrendingUp className="h-5 w-5 md:h-6 md:w-6 text-primary" />}
                 storageKey="overall-progress"
-                badge={`${completedLessons}/${totalLessons}`}
               >
                 <Card className="border-border/50 shadow-lg">
                   <CardContent className="p-4 md:p-6">
-                    <p className="text-sm text-muted-foreground mb-4">
-                      Ukończyłeś {completedLessons} z {totalLessons} lekcji ({completedModulesCount}/{totalModules} modułów)
-                    </p>
-                    <Progress value={progressPercentage} className="h-2 md:h-3" />
+                    {currentModule ? (
+                      <>
+                        <div className="flex items-center justify-between gap-3 mb-4">
+                          <div>
+                            <p className="text-sm md:text-base font-semibold text-foreground">
+                              Aktualny moduł: {currentModule.title}
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                              Ukończone lekcje w module: {currentModuleDone} z {currentModuleTotal}
+                            </p>
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => navigate(`/course/zerodymu/module/${currentModule.module_number}`)}
+                          >
+                            Przejdź do modułu
+                          </Button>
+                        </div>
+                        <Progress
+                          value={currentModuleTotal > 0 ? (currentModuleDone / currentModuleTotal) * 100 : 0}
+                          className="h-2 md:h-3"
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-sm text-muted-foreground mb-4">
+                          Ukończyłeś {completedModulesCount} z {totalModules} modułów
+                        </p>
+                        <Progress value={totalModules > 0 ? (completedModulesCount / totalModules) * 100 : 0} className="h-2 md:h-3" />
+                      </>
+                    )}
                   </CardContent>
                 </Card>
               </CollapsibleSection>
