@@ -153,19 +153,14 @@ const CourseModule = () => {
     }
   };
 
-  const handleLessonPassed = async (lessonId: string, index: number) => {
-    setCompletedLessonIds((prev) => new Set(prev).add(lessonId));
-    await logDailyActivity(user?.id);
+  // Oznacz moduł jako ukończony, gdy wszystkie lekcje są zaliczone
+  useEffect(() => {
+    const markModuleDone = async () => {
+      if (!progress || progress.completed) return;
+      if (lessons.length === 0) return;
+      const allDone = lessons.every((l) => completedLessonIds.has(l.id));
+      if (!allDone) return;
 
-    const nextLesson = lessons[index + 1];
-    setOpenLessonId(nextLesson ? nextLesson.id : null);
-
-    const doneCount = new Set([...completedLessonIds, lessonId]).size;
-    const allDone = lessons.length > 0 && lessons.every(
-      (l) => l.id === lessonId || completedLessonIds.has(l.id)
-    );
-
-    if (allDone && progress && !progress.completed) {
       const { error } = await supabase
         .from("user_progress")
         .update({ completed: true, completed_at: new Date().toISOString() })
@@ -173,15 +168,16 @@ const CourseModule = () => {
 
       if (!error) {
         setProgress({ ...progress, completed: true });
+        void logDailyActivity(user?.id);
         toast({
           title: "Moduł ukończony!",
-          description: "Gratulacje! Możesz przejść do kolejnego modułu.",
+          description: "Rozwiąż quiz podsumowujący, aby odblokować kolejny moduł.",
         });
       }
-    }
+    };
 
-    void doneCount;
-  };
+    markModuleDone();
+  }, [lessons, completedLessonIds, progress, user, toast]);
 
   const goToNextModule = () => {
     const nextModule = parseInt(moduleNumber!) + 1;
