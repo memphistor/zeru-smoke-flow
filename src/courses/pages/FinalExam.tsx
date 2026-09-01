@@ -28,6 +28,8 @@ interface ValidationResult {
   error?: string;
 }
 
+const MAX_EXAM_ATTEMPTS = 5;
+
 const FinalExam = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -39,6 +41,7 @@ const FinalExam = () => {
   const [validationResults, setValidationResults] = useState<Record<string, boolean>>({});
   const [correctOptions, setCorrectOptions] = useState<Record<string, string>>({});
   const [lastScore, setLastScore] = useState<{ correct: number; total: number; passed: boolean } | null>(null);
+  const [attemptsUsed, setAttemptsUsed] = useState(0);
   const [bestAttempt, setBestAttempt] = useState<{ score: number; total_questions: number } | null>(null);
 
   useEffect(() => {
@@ -50,7 +53,7 @@ const FinalExam = () => {
       }
 
       try {
-        const [{ data: questionsData, error }, { data: attempts }] = await Promise.all([
+        const [{ data: questionsData, error }, { data: attempts }, { count: attemptsCount }] = await Promise.all([
           supabase
             .from("quiz_questions_public")
             .select("id, question_text, option_a, option_b, option_c, option_d, question_order")
@@ -63,10 +66,15 @@ const FinalExam = () => {
             .eq("passed", true)
             .order("score", { ascending: false })
             .limit(1),
+          supabase
+            .from("user_final_exam_attempts")
+            .select("id", { count: "exact", head: true })
+            .eq("user_id", session.user.id),
         ]);
 
         if (error) throw error;
         setQuestions(questionsData || []);
+        setAttemptsUsed(attemptsCount ?? 0);
         if (attempts && attempts.length > 0) {
           setBestAttempt(attempts[0]);
         }
@@ -108,6 +116,7 @@ const FinalExam = () => {
       setValidationResults(validation.results || {});
       setCorrectOptions(validation.correct_options || {});
       setLastScore({ correct: validation.correct_count, total: validation.total_count, passed: validation.passed });
+      setAttemptsUsed((prev) => prev + 1);
       setSubmitted(true);
 
       if (validation.passed) {
@@ -138,6 +147,8 @@ const FinalExam = () => {
     );
   }
 
+  const examAttemptsLeft = Math.max(0, MAX_EXAM_ATTEMPTS - attemptsUsed);
+
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 backdrop-blur-lg bg-background/80 border-b border-border">
@@ -154,6 +165,9 @@ const FinalExam = () => {
           <h1 className="text-2xl md:text-3xl font-bold text-foreground">Egzamin końcowy kursu</h1>
           <p className="text-muted-foreground text-sm md:text-base">
             Sprawdź wiedzę z całego kursu Zero Dymu. Do zaliczenia potrzebujesz co najmniej 60% poprawnych odpowiedzi.
+          </p>
+          <p className="text-sm font-medium text-muted-foreground">
+            Wykorzystane podejścia: {attemptsUsed} z {MAX_EXAM_ATTEMPTS} · pozostało {examAttemptsLeft}
           </p>
         </div>
 
@@ -185,6 +199,13 @@ const FinalExam = () => {
                 : "Do zaliczenia potrzebujesz 60% poprawnych odpowiedzi. Poprawne odpowiedzi zaznaczyliśmy poniżej na zielono."}
             </p>
             {!lastScore.passed && (
+              <p className="text-sm font-medium">
+                {examAttemptsLeft > 0
+                  ? `Pozostało Ci ${examAttemptsLeft} z ${MAX_EXAM_ATTEMPTS} podejść.`
+                  : "Wykorzystałeś wszystkie podejścia do egzaminu. Napisz do nas przez zakładkę Pomoc, aby odblokować kolejne."}
+              </p>
+            )}
+            {!lastScore.passed && examAttemptsLeft > 0 && (
               <Button
                 variant="outline"
                 onClick={() => {
@@ -265,7 +286,7 @@ const FinalExam = () => {
             {!submitted && (
               <Button
                 onClick={handleSubmit}
-                disabled={submitting || Object.keys(answers).length < questions.length}
+                disabled={submitting || examAttemptsLeft === 0 || Object.keys(answers).length < questions.length}
                 className="w-full"
                 size="lg"
               >

@@ -32,6 +32,8 @@ interface ValidationResult {
   error?: string;
 }
 
+const MAX_ATTEMPTS = 5;
+
 export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps) => {
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -42,6 +44,7 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
   const [validationResults, setValidationResults] = useState<Record<string, boolean>>({});
   const [correctOptions, setCorrectOptions] = useState<Record<string, string>>({});
   const [lastScore, setLastScore] = useState<{ correct: number; total: number; passed: boolean } | null>(null);
+  const [attemptsUsed, setAttemptsUsed] = useState(0);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -59,6 +62,8 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
         .eq("user_id", userId)
         .eq("module_id", moduleId)
         .maybeSingle();
+
+      setAttemptsUsed(attempt?.attempts ?? 0);
 
       if (attempt?.completed) {
         setQuizAttempt(attempt);
@@ -133,6 +138,8 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
       setLastScore({ correct: correctCount, total: validation.total_count, passed });
 
       // Save attempt
+      const newAttempts = attemptsUsed + 1;
+      setAttemptsUsed(newAttempts);
       const { error } = await supabase
         .from("user_quiz_attempts")
         .upsert({
@@ -142,6 +149,7 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
           total_questions: validation.total_count,
           completed: passed,
           completed_at: passed ? new Date().toISOString() : null,
+          attempts: newAttempts,
         });
 
       if (error) throw error;
@@ -198,12 +206,17 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
     );
   }
 
+  const attemptsLeft = Math.max(0, MAX_ATTEMPTS - attemptsUsed);
+
   return (
     <Card className="p-8 space-y-8">
       <div className="space-y-2">
         <h3 className="text-2xl font-bold">Quiz podsumowujący moduł</h3>
         <p className="text-muted-foreground">
           Odpowiedz na pytania podsumowujące moduł. Potrzebujesz co najmniej 60% poprawnych odpowiedzi, aby odblokować kolejny moduł.
+        </p>
+        <p className="text-sm font-medium text-muted-foreground">
+          Wykorzystane podejścia: {attemptsUsed} z {MAX_ATTEMPTS} · pozostało {attemptsLeft}
         </p>
       </div>
 
@@ -223,6 +236,13 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
             Poprawne odpowiedzi zaznaczyliśmy poniżej na zielono.
           </p>
           {!lastScore.passed && (
+            <p className="text-sm font-medium">
+              {attemptsLeft > 0
+                ? `Pozostało Ci ${attemptsLeft} z ${MAX_ATTEMPTS} podejść.`
+                : "Wykorzystałeś wszystkie podejścia. Wróć do lekcji i powtórz materiał, a następnie napisz do nas przez zakładkę Pomoc."}
+            </p>
+          )}
+          {!lastScore.passed && attemptsLeft > 0 && (
             <Button
               variant="outline"
               onClick={() => {
@@ -303,7 +323,7 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
       {!submitted && (
         <Button
           onClick={handleSubmit}
-          disabled={submitting || Object.keys(answers).length < questions.length}
+          disabled={submitting || attemptsLeft === 0 || Object.keys(answers).length < questions.length}
           className="w-full"
           size="lg"
         >
