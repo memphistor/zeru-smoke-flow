@@ -311,7 +311,6 @@ const CourseModule = () => {
                 const isDone = completedLessonIds.has(lesson.id);
                 const prev = lessons[index - 1];
                 const isUnlocked = index === 0 || (prev ? completedLessonIds.has(prev.id) : false);
-                const isOpen = openLessonId === lesson.id;
 
                 return (
                   <li key={lesson.id}>
@@ -327,8 +326,9 @@ const CourseModule = () => {
                       <button
                         type="button"
                         disabled={!isUnlocked}
-                        aria-expanded={isOpen}
-                        onClick={() => setOpenLessonId(isOpen ? null : lesson.id)}
+                        onClick={() =>
+                          navigate(`/course/module/${moduleNumber}/lekcja/${lesson.lesson_number}`)
+                        }
                         className="w-full flex items-center gap-3 p-3 md:p-4 text-left disabled:cursor-not-allowed"
                       >
                         <span className="shrink-0">
@@ -353,35 +353,18 @@ const CourseModule = () => {
                               {lesson.description}
                             </span>
                           )}
-                          {!isUnlocked && (
-                            <span className="block text-xs text-muted-foreground mt-1">
-                              Zalicz quiz z poprzedniej lekcji, aby odblokować
-                            </span>
-                          )}
+                          <span className="block text-xs text-muted-foreground mt-1">
+                            {!isUnlocked
+                              ? "Zalicz quiz z poprzedniej lekcji, aby odblokować"
+                              : isDone
+                              ? "Lekcja zaliczona — możesz ją powtórzyć"
+                              : "Otwórz lekcję i zalicz quiz na jej końcu"}
+                          </span>
                         </span>
                         {isUnlocked && (
-                          <ChevronDown
-                            className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${
-                              isOpen ? "rotate-180" : ""
-                            }`}
-                          />
+                          <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
                         )}
                       </button>
-
-                      {isUnlocked && isOpen && (
-                        <div className="px-3 md:px-4 pb-4 space-y-5 border-t border-border/60 pt-4">
-                          {lesson.content && (
-                            <div className="text-sm md:text-base text-muted-foreground whitespace-pre-line leading-relaxed">
-                              {lesson.content}
-                            </div>
-                          )}
-                          <LessonQuiz
-                            lessonId={lesson.id}
-                            completed={isDone}
-                            onPassed={() => handleLessonPassed(lesson.id, index)}
-                          />
-                        </div>
-                      )}
                     </div>
                   </li>
                 );
