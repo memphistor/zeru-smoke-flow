@@ -30,7 +30,9 @@ interface Lesson {
 
 export const ModuleUnlockStatus = () => {
   const [modules, setModules] = useState<Module[]>([]);
+  const [lessons, setLessons] = useState<Lesson[]>([]);
   const [lessonStats, setLessonStats] = useState<Record<string, { total: number; done: number }>>({});
+  const [completedLessonIds, setCompletedLessonIds] = useState<Set<string>>(new Set());
   const [hasPurchase, setHasPurchase] = useState(false);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
