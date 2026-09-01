@@ -27,7 +27,7 @@ const Index = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [modules, setModules] = useState<{ id: string; module_number: number; title: string; description: string | null }[]>([]);
-  const [lessonCounts, setLessonCounts] = useState<Record<string, number>>({});
+  
 
   useEffect(() => {
     const loadModules = async () => {
