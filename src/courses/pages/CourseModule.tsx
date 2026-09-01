@@ -9,6 +9,8 @@ import { ArrowLeft, ArrowRight, Check, Circle, Lock } from "lucide-react";
 import { ModuleQuiz } from "@/components/course/ModuleQuiz";
 import { logDailyActivity } from "@/lib/activity";
 import { getErrorMessage } from "@/lib/errors";
+import { modulePath, lessonPath, examPath } from "@/courses/paths";
+import { useCourseSlug } from "@/courses/CourseApp";
 
 interface Module {
   id: string;
@@ -33,6 +35,7 @@ interface UserProgress {
 
 const CourseModule = () => {
   const { moduleNumber } = useParams<{ moduleNumber: string }>();
+  const courseSlug = useCourseSlug();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [user, setUser] = useState<any>(null);
@@ -182,14 +185,14 @@ const CourseModule = () => {
   const goToNextModule = () => {
     const nextModule = parseInt(moduleNumber!) + 1;
     if (nextModule <= totalModules) {
-      navigate(`/course/module/${nextModule}`);
+      navigate(modulePath(nextModule, courseSlug));
     }
   };
 
   const goToPreviousModule = () => {
     const prevModule = parseInt(moduleNumber!) - 1;
     if (prevModule >= 1) {
-      navigate(`/course/module/${prevModule}`);
+      navigate(modulePath(prevModule, courseSlug));
     }
   };
 
@@ -321,7 +324,7 @@ const CourseModule = () => {
                         type="button"
                         disabled={!isUnlocked}
                         onClick={() =>
-                          navigate(`/course/module/${moduleNumber}/lekcja/${lesson.lesson_number}`)
+                          navigate(lessonPath(moduleNumber!, lesson.lesson_number, courseSlug))
                         }
                         className="w-full flex items-center gap-3 p-3 md:p-4 text-left disabled:cursor-not-allowed"
                       >
@@ -381,7 +384,7 @@ const CourseModule = () => {
               />
               {isLastModule && moduleQuizPassed && (
                 <div className="mt-6 text-center">
-                  <Button onClick={() => navigate("/course/egzamin")} size="lg" className="bg-primary hover:bg-primary/90">
+                  <Button onClick={() => navigate(examPath(courseSlug))} size="lg" className="bg-primary hover:bg-primary/90">
                     Przejdź do egzaminu końcowego
                   </Button>
                 </div>

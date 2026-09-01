@@ -9,6 +9,8 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, Lock } from "lucide-react
 import { LessonQuiz } from "@/components/course/LessonQuiz";
 import { logDailyActivity } from "@/lib/activity";
 import { getErrorMessage } from "@/lib/errors";
+import { modulePath, lessonPath } from "@/courses/paths";
+import { useCourseSlug } from "@/courses/CourseApp";
 
 interface LessonRow {
   id: string;
@@ -20,6 +22,7 @@ interface LessonRow {
 
 const Lesson = () => {
   const { moduleNumber, lessonNumber } = useParams<{ moduleNumber: string; lessonNumber: string }>();
+  const courseSlug = useCourseSlug();
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -112,7 +115,7 @@ const Lesson = () => {
   const isDone = lesson ? completedIds.has(lesson.id) : false;
   const moduleDone = lessons.filter((l) => completedIds.has(l.id)).length;
 
-  const backToModule = () => navigate(`/course/module/${moduleNumber}`);
+  const backToModule = () => navigate(modulePath(moduleNumber!, courseSlug));
 
   if (!lesson) {
     return (
@@ -198,7 +201,7 @@ const Lesson = () => {
               </Button>
               {nextLesson ? (
                 <Button
-                  onClick={() => navigate(`/course/module/${moduleNumber}/lekcja/${nextLesson.lesson_number}`)}
+                  onClick={() => navigate(lessonPath(moduleNumber!, nextLesson.lesson_number, courseSlug))}
                   disabled={!isDone}
                   className="text-xs md:text-sm"
                 >
