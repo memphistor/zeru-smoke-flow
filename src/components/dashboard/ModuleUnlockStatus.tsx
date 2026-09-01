@@ -55,7 +55,7 @@ export const ModuleUnlockStatus = () => {
             .from("course_modules")
             .select("*")
             .order("module_number", { ascending: true }),
-          supabase.from("lessons").select("id, module_id"),
+          supabase.from("lessons").select("id, module_id, lesson_number, title"),
           user
             ? supabase
                 .from("user_lesson_progress")
@@ -66,14 +66,17 @@ export const ModuleUnlockStatus = () => {
         ]);
 
         const completedIds = new Set((lessonProgressRes.data || []).map((l: any) => l.lesson_id));
+        const lessonsData = (lessonsRes.data || []) as Lesson[];
         const stats: Record<string, { total: number; done: number }> = {};
-        for (const lesson of (lessonsRes.data || []) as any[]) {
+        for (const lesson of lessonsData) {
           const entry = stats[lesson.module_id] || { total: 0, done: 0 };
           entry.total += 1;
           if (completedIds.has(lesson.id)) entry.done += 1;
           stats[lesson.module_id] = entry;
         }
 
+        setCompletedLessonIds(completedIds);
+        setLessons(lessonsData);
         setLessonStats(stats);
         setHasPurchase(!!purchaseRes.data?.length);
         setModules(modulesRes.data || []);
