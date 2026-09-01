@@ -187,6 +187,42 @@ export type Database = {
         }
         Relationships: []
       }
+      discount_codes: {
+        Row: {
+          achieved_milestones: number
+          code: string
+          completed_modules: number
+          created_at: string
+          discount_percent: number
+          id: string
+          redeemed_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          achieved_milestones?: number
+          code: string
+          completed_modules?: number
+          created_at?: string
+          discount_percent?: number
+          id?: string
+          redeemed_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          achieved_milestones?: number
+          code?: string
+          completed_modules?: number
+          created_at?: string
+          discount_percent?: number
+          id?: string
+          redeemed_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ebook_downloads: {
         Row: {
           created_at: string
@@ -786,6 +822,14 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      sync_discount_code: {
+        Args: { _achieved_milestones: number; _completed_modules: number }
+        Returns: {
+          code: string
+          discount_percent: number
+          redeemed_at: string
+        }[]
       }
       user_has_lesson_access: {
         Args: { lesson_id_param: string; user_id_param: string }
