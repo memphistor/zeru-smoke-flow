@@ -469,16 +469,27 @@ export default function Dashboard() {
               <Card className="border-border/50 shadow-lg">
                 <CardHeader className="pb-2 md:pb-3 p-3 md:p-6">
                   <CardDescription className="text-xs uppercase tracking-wide font-semibold">
-                    Ukończone lekcje
+                    Postęp w module
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="p-3 md:p-6 pt-0">
                   <div className="flex items-center gap-2 md:gap-3">
                     <CheckCircle2 className="h-6 w-6 md:h-8 md:w-8 text-primary" aria-hidden="true" />
                     <div className="text-xl md:text-3xl font-black">
-                      {completedLessons}/{totalLessons}
+                      {currentModuleTotal > 0 ? (
+                        <span className="text-base md:text-lg font-semibold">
+                          {currentModuleDone}/{currentModuleTotal}
+                        </span>
+                      ) : (
+                        <span className="text-base md:text-lg font-semibold">0/0</span>
+                      )}
                     </div>
                   </div>
+                  {currentModule && (
+                    <p className="text-[10px] md:text-xs text-muted-foreground mt-1 truncate">
+                      Moduł {currentModule.module_number}: {currentModule.title}
+                    </p>
+                  )}
                 </CardContent>
               </Card>
 
