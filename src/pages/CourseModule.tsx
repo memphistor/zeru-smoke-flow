@@ -5,8 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, ArrowRight, Check, Circle, ChevronDown, Lock } from "lucide-react";
-import { LessonQuiz } from "@/components/course/LessonQuiz";
+import { ArrowLeft, ArrowRight, Check, Circle, Lock } from "lucide-react";
 import { ModuleQuiz } from "@/components/course/ModuleQuiz";
 import { logDailyActivity } from "@/lib/activity";
 import { getErrorMessage } from "@/lib/errors";
@@ -43,7 +42,6 @@ const CourseModule = () => {
   const [totalModules, setTotalModules] = useState(0);
   const [progress, setProgress] = useState<UserProgress | null>(null);
   const [loading, setLoading] = useState(true);
-  const [openLessonId, setOpenLessonId] = useState<string | null>(null);
   const [moduleQuizPassed, setModuleQuizPassed] = useState(false);
 
   useEffect(() => {
