@@ -158,9 +158,26 @@ export const LessonQuiz = ({ lessonId, completed, onPassed, onNext, nextLabel }:
         </p>
       </div>
 
+      {checked && lastScore && (
+        <QuizSummary
+          questions={questions}
+          answers={answers}
+          results={results}
+          correctOptions={correctOptions}
+          explanations={explanations}
+          correctCount={lastScore.correct}
+          totalCount={lastScore.total}
+          passed={lastScore.passed}
+          onRetry={retry}
+          onNext={lastScore.passed ? onNext : undefined}
+          nextLabel={nextLabel}
+        />
+      )}
+
       {questions.map((question, index) => (
         <div key={question.id} className="space-y-3">
           <p className="text-sm md:text-base font-medium text-foreground">
+
             {index + 1}. {question.question_text}
           </p>
           <RadioGroup
