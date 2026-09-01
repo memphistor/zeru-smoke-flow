@@ -358,6 +358,7 @@ export type Database = {
           correct_option: string
           created_at: string
           id: string
+          is_final: boolean
           lesson_id: string | null
           module_id: string
           option_a: string
@@ -371,6 +372,7 @@ export type Database = {
           correct_option: string
           created_at?: string
           id?: string
+          is_final?: boolean
           lesson_id?: string | null
           module_id: string
           option_a: string
@@ -384,6 +386,7 @@ export type Database = {
           correct_option?: string
           created_at?: string
           id?: string
+          is_final?: boolean
           lesson_id?: string | null
           module_id?: string
           option_a?: string
@@ -513,6 +516,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_final_exam_attempts: {
+        Row: {
+          created_at: string
+          id: string
+          passed: boolean
+          score: number
+          total_questions: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          passed?: boolean
+          score: number
+          total_questions: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          passed?: boolean
+          score?: number
+          total_questions?: number
+          user_id?: string
+        }
+        Relationships: []
       }
       user_habits: {
         Row: {
@@ -688,6 +718,7 @@ export type Database = {
         Row: {
           created_at: string | null
           id: string | null
+          is_final: boolean | null
           lesson_id: string | null
           module_id: string | null
           option_a: string | null
@@ -700,6 +731,7 @@ export type Database = {
         Insert: {
           created_at?: string | null
           id?: string | null
+          is_final?: boolean | null
           lesson_id?: string | null
           module_id?: string | null
           option_a?: string | null
@@ -712,6 +744,7 @@ export type Database = {
         Update: {
           created_at?: string | null
           id?: string | null
+          is_final?: boolean | null
           lesson_id?: string | null
           module_id?: string | null
           option_a?: string | null
@@ -759,6 +792,7 @@ export type Database = {
         Args: { module_num: number; user_id_param: string }
         Returns: boolean
       }
+      validate_final_exam_answers: { Args: { _answers: Json }; Returns: Json }
       validate_lesson_quiz_answers: {
         Args: { _answers: Json; _lesson_id: string }
         Returns: Json
