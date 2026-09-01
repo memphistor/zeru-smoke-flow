@@ -535,7 +535,7 @@ export default function Dashboard() {
                           <Button
                             size="sm"
                             variant="outline"
-                            onClick={() => navigate(`/course/zerodymu/module/${currentModule.module_number}`)}
+                            onClick={() => navigate(modulePath(currentModule.module_number))}
                           >
                             Przejdź do modułu
                           </Button>
