@@ -447,14 +447,22 @@ export default function Dashboard() {
           {/* Main Content */}
           <main className="flex-1 min-w-0">
             {/* Welcome Section */}
-            <div className="mb-6 md:mb-8">
+            <div className="mb-4 md:mb-6">
               <h2 className="text-2xl md:text-4xl font-black mb-1 md:mb-2">
                 Witaj z powrotem! 👋
               </h2>
               <p className="text-muted-foreground text-sm md:text-lg">
                 Kontynuuj swoją podróż do życia bez dymu
               </p>
+              {refreshing && (
+                <p className="mt-2 text-xs text-muted-foreground" aria-live="polite">
+                  Aktualizuję dane...
+                </p>
+              )}
             </div>
+
+            <DashboardMobileNav />
+
 
             {loadError && (
               <div
