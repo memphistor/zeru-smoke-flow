@@ -609,7 +609,7 @@ export default function Dashboard() {
                 <p className="text-xs md:text-sm text-muted-foreground mb-4">
                   Każdy moduł odblokowuje się po ukończeniu quizu z poprzedniego modułu
                 </p>
-                <ModuleUnlockStatus />
+                <ModuleUnlockStatus userId={user?.id} />
               </CollapsibleSection>
             </div>
 
@@ -646,7 +646,7 @@ export default function Dashboard() {
                 <HabitsTracker
                   userId={user?.id!}
                   habits={habits}
-                  onUpdate={fetchData}
+                  onUpdate={refreshTrackers}
                 />
               </CollapsibleSection>
             </div>
@@ -673,7 +673,7 @@ export default function Dashboard() {
               >
                 <SmokeFreeTracker
                   userId={user?.id!}
-                  onUpdate={fetchData}
+                  onUpdate={refreshTrackers}
                   refreshTrigger={chartRefresh}
                 />
               </CollapsibleSection>
