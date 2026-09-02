@@ -209,13 +209,56 @@ export const LessonContent = ({ content, title }: LessonContentProps) => {
   const blocks = useMemo(() => (raw && !isMarkdown ? parsePlainText(raw) : []), [raw, isMarkdown]);
   const stats = useMemo(() => (raw ? extractStats(raw) : []), [raw]);
 
+  const headings = useMemo(
+    () =>
+      blocks
+        .map((block, index) =>
+          block.kind === "heading" ? { text: block.text, id: slugify(block.text, index) } : null
+        )
+        .filter((item): item is { text: string; id: string } => Boolean(item)),
+    [blocks]
+  );
+
+  const [activeId, setActiveId] = useState<string | null>(null);
+
+  // Podświetlanie aktualnie czytanej sekcji (scroll spy).
+  useEffect(() => {
+    if (headings.length < 2) return;
+    const nodes = headings
+      .map((heading) => document.getElementById(heading.id))
+      .filter((node): node is HTMLElement => Boolean(node));
+    if (!nodes.length) return;
+
+    setActiveId((current) => current ?? headings[0].id);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length) {
+          setActiveId(visible[0].target.id);
+          return;
+        }
+        // Nic nie jest widoczne — wybierz ostatnią sekcję powyżej ekranu.
+        const above = nodes.filter((node) => node.getBoundingClientRect().top < headerOffset() + 8);
+        if (above.length) setActiveId(above[above.length - 1].id);
+      },
+      { rootMargin: `-${headerOffset() + 8}px 0px -60% 0px`, threshold: [0, 1] }
+    );
+
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [headings]);
+
   if (!raw) {
     return <p className="text-muted-foreground">Treść tej lekcji pojawi się wkrótce.</p>;
   }
 
-  const headings = blocks
-    .map((block, index) => (block.kind === "heading" ? { text: block.text, id: slugify(block.text, index) } : null))
-    .filter((item): item is { text: string; id: string } => Boolean(item));
+  const goToSection = (id: string) => {
+    setActiveId(id);
+    scrollToId(id);
+  };
 
   return (
     <article className="space-y-6 md:space-y-8">
@@ -230,48 +273,41 @@ export const LessonContent = ({ content, title }: LessonContentProps) => {
         </span>
       </div>
 
-      {stats.length > 0 && (
-        <section
-          aria-label="Kluczowe liczby z lekcji"
-          className="rounded-xl border border-primary/20 bg-primary/5 p-4"
-        >
-          <div className="flex items-center gap-2 text-xs md:text-sm font-medium text-muted-foreground mb-3">
-            <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
-            Ta lekcja w liczbach
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
-            {stats.map((stat) => (
-              <div
-                key={stat}
-                className="rounded-lg border border-border bg-background px-3 py-2.5 text-center"
-              >
-                <span className="block text-sm md:text-base font-semibold text-foreground">{stat}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      <LessonStatsChart stats={stats} />
 
       {headings.length > 1 && (
-        <nav aria-label="Spis treści lekcji" className="rounded-xl border border-border bg-muted/30 p-4">
+        <nav
+          aria-label="Spis treści lekcji"
+          className="rounded-xl border border-border bg-muted/30 p-4 md:sticky md:top-20 md:z-10 md:backdrop-blur"
+        >
           <div className="flex items-center gap-2 text-xs md:text-sm font-medium text-muted-foreground mb-2">
             <ListChecks className="h-4 w-4" aria-hidden="true" />
             W tej lekcji
           </div>
           <ul className="flex flex-wrap gap-2">
-            {headings.map((heading) => (
-              <li key={heading.id}>
-                <a
-                  href={`#${heading.id}`}
-                  className="inline-block rounded-full border border-border bg-background px-3 py-1.5 text-xs md:text-sm text-foreground hover:border-primary/50 transition-colors"
-                >
-                  {heading.text}
-                </a>
-              </li>
-            ))}
+            {headings.map((heading) => {
+              const isActive = activeId === heading.id;
+              return (
+                <li key={heading.id}>
+                  <button
+                    type="button"
+                    onClick={() => goToSection(heading.id)}
+                    aria-current={isActive ? "location" : undefined}
+                    className={`inline-block rounded-full border px-3 py-1.5 text-xs md:text-sm transition-colors ${
+                      isActive
+                        ? "border-primary bg-primary text-primary-foreground font-medium"
+                        : "border-border bg-background text-foreground hover:border-primary/50"
+                    }`}
+                  >
+                    {heading.text}
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         </nav>
       )}
+
 
       {isMarkdown ? (
         <div className="prose prose-slate dark:prose-invert max-w-none prose-headings:font-bold prose-h2:text-xl prose-a:text-primary">
