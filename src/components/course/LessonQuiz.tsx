@@ -286,9 +286,15 @@ export const LessonQuiz = ({ lessonId, completed, onPassed, onNext, nextLabel }:
           )}
         </Button>
       ) : (
-        <Button variant="outline" onClick={retry} className="w-full sm:w-auto">
-          Rozwiąż ponownie
+        <Button
+          variant="outline"
+          onClick={retry}
+          className="w-full sm:w-auto"
+          aria-label="Spróbuj ponownie — nowa próba quizu tej lekcji"
+        >
+          Spróbuj ponownie
         </Button>
+
       )}
     </div>
   );
