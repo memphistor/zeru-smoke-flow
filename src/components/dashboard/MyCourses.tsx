@@ -132,21 +132,37 @@ export function MyCourses({ userId }: MyCourseProps) {
       // Auto-enroll user in ZeroDymu if they have a completed purchase
       if (purchases && purchases.length > 0 && coursesData) {
         const zeroDymuCourse = coursesData.find(c => c.slug === "zerodymu");
-        if (zeroDymuCourse) {
+        const enrollKey = `${userId}:${zeroDymuCourse?.id}`;
+        if (zeroDymuCourse && !autoEnrollAttempts.has(enrollKey)) {
           const isEnrolled = userCoursesData?.some(uc => uc.course_id === zeroDymuCourse.id);
           if (!isEnrolled) {
-            await supabase.from("user_courses").insert({
-              user_id: userId,
+            // Guard: jednorazowa próba na sesję + ponowna weryfikacja w bazie,
+            // żeby nie tworzyć duplikatów przy równoległych renderach
+            autoEnrollAttempts.add(enrollKey);
+
+            const { data: existing } = await supabase
+              .from("user_courses")
+              .select("course_id")
+              .eq("user_id", userId)
+              .eq("course_id", zeroDymuCourse.id)
+              .maybeSingle();
+
+            if (!existing) {
+              await supabase.from("user_courses").insert({
+                user_id: userId,
+                course_id: zeroDymuCourse.id,
+              });
+            }
+
+            setUserCourses([...(userCoursesData || []), {
               course_id: zeroDymuCourse.id,
-            });
-            setUserCourses([...(userCoursesData || []), { 
-              course_id: zeroDymuCourse.id, 
               enrolled_at: new Date().toISOString(),
-              completed_at: null 
+              completed_at: null
             }]);
           }
         }
       }
+
     } catch (error) {
       console.error("Error fetching courses:", error);
     } finally {
