@@ -401,7 +401,7 @@ const CourseModule = () => {
                               ? "Lekcja zaliczona — możesz ją powtórzyć"
                               : "Otwórz lekcję i zalicz quiz na jej końcu"}
                           </span>
-                          {index === lessons.length - 1 && (
+                          {lesson.lesson_number === lessons.length && (
                             <span className="mt-1 inline-block text-[10px] md:text-xs font-medium text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded-full">
                               Ostatnia lekcja — po niej quiz modułowy odblokuje kolejny moduł
                             </span>
