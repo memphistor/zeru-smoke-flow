@@ -38,8 +38,10 @@ interface LessonQuizProps {
 }
 
 export const LessonQuiz = ({ lessonId, completed, onPassed, onNext, nextLabel }: LessonQuizProps) => {
+  const resultKey = `lesson:${lessonId}`;
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const { answers, setAnswers, reset: resetDraft } = useQuizDraft(`lesson:${lessonId}`);
+  const [summaryAnswers, setSummaryAnswers] = useState<Record<string, string> | null>(null);
   const [results, setResults] = useState<Record<string, boolean>>({});
   const [correctOptions, setCorrectOptions] = useState<Record<string, string>>({});
   const [explanations, setExplanations] = useState<Record<string, string>>({});
@@ -48,6 +50,19 @@ export const LessonQuiz = ({ lessonId, completed, onPassed, onNext, nextLabel }:
   const [checked, setChecked] = useState(false);
   const [lastScore, setLastScore] = useState<{ correct: number; total: number; passed: boolean } | null>(null);
   const { toast } = useToast();
+
+  // Przywróć ostatni stan próby po odświeżeniu strony
+  useEffect(() => {
+    const saved = loadQuizResult(resultKey);
+    if (!saved) return;
+    setSummaryAnswers(saved.answers);
+    setResults(saved.results);
+    setCorrectOptions(saved.correctOptions);
+    setExplanations(saved.explanations);
+    setLastScore({ correct: saved.correctCount, total: saved.totalCount, passed: saved.passed });
+    setChecked(true);
+  }, [resultKey]);
+
 
 
   useEffect(() => {
