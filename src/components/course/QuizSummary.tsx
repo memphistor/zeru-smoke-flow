@@ -1,5 +1,7 @@
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, XCircle, RotateCcw, ArrowRight } from "lucide-react";
+import { CheckCircle2, XCircle, RotateCcw, ArrowRight, ArrowUp, List } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { scrollToId } from "@/lib/motion";
 
 export interface SummaryQuestion {
   id: string;
