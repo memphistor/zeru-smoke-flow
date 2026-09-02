@@ -151,9 +151,9 @@ export const SmokeFreeTracker = ({ userId, onUpdate, refreshTrigger = 0 }: Smoke
         current_streak_days: trackerActive ? Math.max(0, diffDays) + 1 : 0,
       } as SmokeFreeData);
 
-
+      setLoadError(null);
     } catch (error: any) {
-      console.error("Error fetching smoke free data:", error);
+      setLoadError(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
