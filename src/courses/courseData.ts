@@ -58,7 +58,11 @@ const fetchCourseOverview = async (userId: string): Promise<CourseOverview> => {
   ]);
 
   const firstError =
-    modulesRes.error || lessonsRes.error || lessonProgressRes.error || purchaseRes.error;
+    modulesRes.error ||
+    lessonsRes.error ||
+    lessonProgressRes.error ||
+    quizRes.error ||
+    purchaseRes.error;
   if (firstError) throw firstError;
 
   return {
