@@ -166,8 +166,9 @@ export function MyCourses({ userId }: MyCourseProps) {
         }
       }
 
+      setLoadError(null);
     } catch (error) {
-      console.error("Error fetching courses:", error);
+      setLoadError(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -196,6 +197,22 @@ export function MyCourses({ userId }: MyCourseProps) {
       </div>
     );
   }
+
+  if (loadError) {
+    return (
+      <div
+        role="alert"
+        className="flex flex-col items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-6 text-center"
+      >
+        <AlertCircle className="h-8 w-8 text-destructive" aria-hidden="true" />
+        <p className="text-sm text-muted-foreground max-w-sm">{loadError}</p>
+        <Button size="sm" variant="outline" onClick={() => { setLoading(true); fetchCourses(); }}>
+          Spróbuj ponownie
+        </Button>
+      </div>
+    );
+  }
+
 
   return (
     <section className="space-y-6">
