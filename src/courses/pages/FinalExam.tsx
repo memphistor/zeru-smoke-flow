@@ -121,8 +121,20 @@ const FinalExam = () => {
       setCorrectOptions(validation.correct_options || {});
       setExplanations(validation.explanations || {});
       setLastScore({ correct: validation.correct_count, total: validation.total_count, passed: validation.passed });
+      setSummaryAnswers(answers);
       setAttemptsUsed((prev) => prev + 1);
       setSubmitted(true);
+
+      saveQuizResult(EXAM_RESULT_KEY, {
+        answers,
+        results: validation.results || {},
+        correctOptions: validation.correct_options || {},
+        explanations: validation.explanations || {},
+        correctCount: validation.correct_count,
+        totalCount: validation.total_count,
+        passed: validation.passed,
+      });
+
 
       if (validation.passed) {
         resetDraft();
