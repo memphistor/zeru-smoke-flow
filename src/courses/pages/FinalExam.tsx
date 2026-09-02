@@ -8,7 +8,9 @@ import { Label } from "@/components/ui/label";
 import { ArrowLeft, CheckCircle2, XCircle, Loader2, Trophy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { getErrorMessage } from "@/lib/errors";
-import { useQuizDraft } from "@/lib/quizDraft";
+import { useQuizDraft, saveQuizResult, loadQuizResult, clearQuizResult } from "@/lib/quizDraft";
+
+const EXAM_RESULT_KEY = "final-exam";
 import { QuizSummary } from "@/components/course/QuizSummary";
 
 interface ExamQuestion {
