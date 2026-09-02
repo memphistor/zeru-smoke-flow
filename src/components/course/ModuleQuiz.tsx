@@ -6,7 +6,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useQuizDraft } from "@/lib/quizDraft";
+import { useQuizDraft, saveQuizResult, loadQuizResult, clearQuizResult } from "@/lib/quizDraft";
 import { QuizSummary } from "@/components/course/QuizSummary";
 
 interface QuizQuestion {
@@ -38,8 +38,10 @@ interface ValidationResult {
 const MAX_ATTEMPTS = 5;
 
 export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps) => {
+  const resultKey = `module:${moduleId}:${userId}`;
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
-  const { answers, setAnswers, reset: resetDraft } = useQuizDraft(`module:${moduleId}:${userId}`);
+  const { answers, setAnswers, reset: resetDraft } = useQuizDraft(resultKey);
+  const [summaryAnswers, setSummaryAnswers] = useState<Record<string, string> | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -51,9 +53,22 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
   const [attemptsUsed, setAttemptsUsed] = useState(0);
   const { toast } = useToast();
 
+  // Przywróć ostatni stan próby po odświeżeniu strony
+  useEffect(() => {
+    const saved = loadQuizResult(resultKey);
+    if (!saved) return;
+    setSummaryAnswers(saved.answers);
+    setValidationResults(saved.results);
+    setCorrectOptions(saved.correctOptions);
+    setExplanations(saved.explanations);
+    setLastScore({ correct: saved.correctCount, total: saved.totalCount, passed: saved.passed });
+    setSubmitted(true);
+  }, [resultKey]);
+
   useEffect(() => {
     fetchQuizData();
   }, [moduleId, userId]);
+
 
   const fetchQuizData = async () => {
     try {
