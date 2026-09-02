@@ -63,6 +63,7 @@ export const SmokeFreeTracker = ({ userId, onUpdate, refreshTrigger = 0 }: Smoke
   const [data, setData] = useState<SmokeFreeData | null>(null);
   const [startDateStr, setStartDateStr] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [resetting, setResetting] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const [todayCigarettes, setTodayCigarettes] = useState<number | null>(null);
