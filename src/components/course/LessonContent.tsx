@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { scrollToId, headerOffset } from "@/lib/motion";
 import { LessonStatsChart, type LessonStat } from "@/components/course/LessonStatsChart";
+import { LessonInANutshell } from "@/components/course/LessonInANutshell";
 
 
 /**
@@ -258,6 +259,7 @@ export const LessonContent = ({ content, title }: LessonContentProps) => {
 
   const blocks = useMemo(() => (raw && !isMarkdown ? parsePlainText(raw) : []), [raw, isMarkdown]);
   const stats = useMemo(() => (raw ? extractStats(raw) : []), [raw]);
+  const nutshell = useMemo(() => buildNutshell(blocks), [blocks]);
 
   const headings = useMemo(
     () =>
