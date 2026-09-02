@@ -206,10 +206,28 @@ const Lesson = () => {
               </CardContent>
             </Card>
 
-            <nav className="flex items-center justify-between gap-2 pt-2">
-              <Button variant="ghost" onClick={backToModule} className="text-muted-foreground text-xs md:text-sm">
-                Lista lekcji
-              </Button>
+            <nav className="flex flex-wrap items-center justify-between gap-2 pt-2">
+              <div className="flex items-center gap-2">
+                {prevLesson && (
+                  <Button
+                    variant="outline"
+                    onClick={() =>
+                      navigate(lessonPath(moduleNumber!, prevLesson.lesson_number, courseSlug))
+                    }
+                    className="text-xs md:text-sm"
+                  >
+                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    Poprzednia
+                  </Button>
+                )}
+                <Button
+                  variant="ghost"
+                  onClick={() => navigate(lessonsListPath(moduleNumber!, courseSlug))}
+                  className="text-muted-foreground text-xs md:text-sm"
+                >
+                  Lista lekcji
+                </Button>
+              </div>
               {nextLesson ? (
                 <Button
                   onClick={() => navigate(lessonPath(moduleNumber!, nextLesson.lesson_number, courseSlug))}
@@ -226,6 +244,7 @@ const Lesson = () => {
                 </Button>
               )}
             </nav>
+
 
             {!isDone && (
               <p className="text-center text-xs md:text-sm text-muted-foreground">
