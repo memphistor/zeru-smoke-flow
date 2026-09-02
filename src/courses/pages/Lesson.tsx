@@ -7,6 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, Lock } from "lucide-react";
 import { LessonQuiz } from "@/components/course/LessonQuiz";
+import { LessonContent } from "@/components/course/LessonContent";
 import { logDailyActivity } from "@/lib/activity";
 import { getErrorMessage } from "@/lib/errors";
 import { modulePath, lessonPath, lessonsListPath } from "@/courses/paths";
@@ -180,9 +181,7 @@ const Lesson = () => {
           <>
             <Card>
               <CardContent className="py-6 md:py-8">
-                <div className="text-sm md:text-base text-foreground/90 whitespace-pre-line leading-relaxed">
-                  {lesson.content || "Treść tej lekcji pojawi się wkrótce."}
-                </div>
+                <LessonContent content={lesson.content} title={lesson.title} />
               </CardContent>
             </Card>
 
