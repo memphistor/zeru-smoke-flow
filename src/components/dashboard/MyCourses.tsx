@@ -4,7 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { BookOpen, Lock, ArrowRight, Cigarette, Heart, Dumbbell, Apple } from "lucide-react";
+import { BookOpen, Lock, ArrowRight, Cigarette, Heart, Dumbbell, Apple, AlertCircle } from "lucide-react";
+import { getErrorMessage } from "@/lib/errors";
 import { useToast } from "@/hooks/use-toast";
 import { BuyCourseCTA } from "@/components/dashboard/BuyCourseCTA";
 import { useCourseAccess } from "@/hooks/useCourseAccess";
@@ -54,6 +55,7 @@ export function MyCourses({ userId }: MyCourseProps) {
   const [userCourses, setUserCourses] = useState<UserCourse[]>([]);
   const [courseProgress, setCourseProgress] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchCourses();
