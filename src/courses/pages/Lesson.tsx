@@ -112,6 +112,7 @@ const Lesson = () => {
   const currentIndex = lessons.findIndex((l) => l.lesson_number === parseInt(lessonNumber!));
   const lesson = currentIndex >= 0 ? lessons[currentIndex] : null;
   const nextLesson = currentIndex >= 0 ? lessons[currentIndex + 1] : undefined;
+  const prevLesson = currentIndex > 0 ? lessons[currentIndex - 1] : undefined;
   const isDone = lesson ? completedIds.has(lesson.id) : false;
   const moduleDone = lessons.filter((l) => completedIds.has(l.id)).length;
 
@@ -132,8 +133,10 @@ const Lesson = () => {
 
   const handlePassed = async () => {
     setCompletedIds((prev) => new Set(prev).add(lesson.id));
+    invalidateCourseOverview();
     await logDailyActivity(userId || undefined);
   };
+
 
   return (
     <div className="min-h-screen bg-background">
