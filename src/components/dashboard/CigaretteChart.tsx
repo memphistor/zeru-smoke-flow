@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { TrendingDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { AlertCircle, TrendingDown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { getErrorMessage } from "@/lib/errors";
 import {
   LineChart,
   Line,
@@ -26,6 +28,7 @@ interface ChartDataPoint {
 export const CigaretteChart = ({ userId, refreshTrigger }: CigaretteChartProps) => {
   const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (userId) {
@@ -34,6 +37,7 @@ export const CigaretteChart = ({ userId, refreshTrigger }: CigaretteChartProps) 
   }, [userId, refreshTrigger]);
 
   const fetchChartData = async () => {
+    setLoading(true);
     try {
       // Get last 30 days of data
       const thirtyDaysAgo = new Date();
@@ -59,8 +63,9 @@ export const CigaretteChart = ({ userId, refreshTrigger }: CigaretteChartProps) 
       }));
 
       setChartData(formattedData);
-    } catch (error) {
-      console.error("Error fetching chart data:", error);
+      setError(null);
+    } catch (err) {
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -83,6 +88,29 @@ export const CigaretteChart = ({ userId, refreshTrigger }: CigaretteChartProps) 
       </Card>
     );
   }
+
+  if (error) {
+    return (
+      <Card className="border-border/50 shadow-lg">
+        <CardHeader className="p-4 md:p-6">
+          <CardTitle className="text-lg md:text-2xl font-black flex items-center gap-2">
+            <TrendingDown className="h-5 w-5 md:h-6 md:w-6 text-primary" />
+            Historia palenia
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-4 md:p-6 pt-0">
+          <div className="h-64 flex flex-col items-center justify-center gap-3 text-center" role="alert">
+            <AlertCircle className="h-8 w-8 text-destructive" aria-hidden="true" />
+            <p className="text-sm text-muted-foreground max-w-xs">{error}</p>
+            <Button size="sm" variant="outline" onClick={fetchChartData}>
+              Spróbuj ponownie
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
 
   if (chartData.length === 0) {
     return (

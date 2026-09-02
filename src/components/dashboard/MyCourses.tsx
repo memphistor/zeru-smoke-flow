@@ -4,7 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { BookOpen, Lock, ArrowRight, Cigarette, Heart, Dumbbell, Apple } from "lucide-react";
+import { BookOpen, Lock, ArrowRight, Cigarette, Heart, Dumbbell, Apple, AlertCircle } from "lucide-react";
+import { getErrorMessage } from "@/lib/errors";
 import { useToast } from "@/hooks/use-toast";
 import { BuyCourseCTA } from "@/components/dashboard/BuyCourseCTA";
 import { useCourseAccess } from "@/hooks/useCourseAccess";
@@ -54,6 +55,7 @@ export function MyCourses({ userId }: MyCourseProps) {
   const [userCourses, setUserCourses] = useState<UserCourse[]>([]);
   const [courseProgress, setCourseProgress] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchCourses();
@@ -67,6 +69,9 @@ export function MyCourses({ userId }: MyCourseProps) {
         supabase.from("user_courses").select("*").eq("user_id", userId),
         supabase.from("purchases").select("id").eq("user_id", userId).eq("status", "completed"),
       ]);
+
+      const firstError = coursesRes.error || userCoursesRes.error || purchasesRes.error;
+      if (firstError) throw firstError;
 
       const coursesData = coursesRes.data;
       const userCoursesData = userCoursesRes.data;
@@ -166,8 +171,9 @@ export function MyCourses({ userId }: MyCourseProps) {
         }
       }
 
+      setLoadError(null);
     } catch (error) {
-      console.error("Error fetching courses:", error);
+      setLoadError(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -196,6 +202,22 @@ export function MyCourses({ userId }: MyCourseProps) {
       </div>
     );
   }
+
+  if (loadError) {
+    return (
+      <div
+        role="alert"
+        className="flex flex-col items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-6 text-center"
+      >
+        <AlertCircle className="h-8 w-8 text-destructive" aria-hidden="true" />
+        <p className="text-sm text-muted-foreground max-w-sm">{loadError}</p>
+        <Button size="sm" variant="outline" onClick={() => { setLoading(true); fetchCourses(); }}>
+          Spróbuj ponownie
+        </Button>
+      </div>
+    );
+  }
+
 
   return (
     <section className="space-y-6">

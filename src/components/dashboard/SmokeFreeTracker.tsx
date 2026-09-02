@@ -63,6 +63,7 @@ export const SmokeFreeTracker = ({ userId, onUpdate, refreshTrigger = 0 }: Smoke
   const [data, setData] = useState<SmokeFreeData | null>(null);
   const [startDateStr, setStartDateStr] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [resetting, setResetting] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const [todayCigarettes, setTodayCigarettes] = useState<number | null>(null);
@@ -150,9 +151,9 @@ export const SmokeFreeTracker = ({ userId, onUpdate, refreshTrigger = 0 }: Smoke
         current_streak_days: trackerActive ? Math.max(0, diffDays) + 1 : 0,
       } as SmokeFreeData);
 
-
+      setLoadError(null);
     } catch (error: any) {
-      console.error("Error fetching smoke free data:", error);
+      setLoadError(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -309,6 +310,22 @@ export const SmokeFreeTracker = ({ userId, onUpdate, refreshTrigger = 0 }: Smoke
       </Card>
     );
   }
+
+  if (loadError) {
+    return (
+      <Card className="border-border/50 shadow-lg">
+        <CardContent className="p-6 flex flex-col items-center gap-3 text-center" role="alert">
+          <AlertTriangle className="h-8 w-8 text-destructive" aria-hidden="true" />
+          <p className="text-sm text-muted-foreground max-w-xs">{loadError}</p>
+          <Button size="sm" variant="outline" onClick={() => fetchData()}>
+            Spróbuj ponownie
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+
 
   const currentMilestone = getCurrentMilestone();
   const nextMilestone = getNextMilestone();
