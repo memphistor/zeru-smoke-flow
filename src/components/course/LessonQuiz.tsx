@@ -195,7 +195,7 @@ export const LessonQuiz = ({ lessonId, completed, onPassed, onNext, nextLabel }:
       {checked && lastScore && (
         <QuizSummary
           questions={questions}
-          answers={answers}
+          answers={summaryAnswers ?? answers}
           results={results}
           correctOptions={correctOptions}
           explanations={explanations}
