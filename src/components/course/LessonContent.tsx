@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import {
   BookOpen,
@@ -8,8 +8,10 @@ import {
   Quote,
   Clock,
   ListChecks,
-  Sparkles,
 } from "lucide-react";
+import { scrollToId, headerOffset } from "@/lib/motion";
+import { LessonStatsChart, type LessonStat } from "@/components/course/LessonStatsChart";
+
 
 /**
  * Renderer treści lekcji.
