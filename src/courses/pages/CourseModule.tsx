@@ -133,14 +133,24 @@ const CourseModule = () => {
       if (progressRes.error && progressRes.error.code !== "PGRST116") throw progressRes.error;
 
       if (!progressRes.data) {
-        const { data: newProgress, error: createError } = await supabase
+        // upsert zamiast insert — chroni przed duplikatem przy równoległych wejściach
+        const { error: createError } = await supabase
           .from("user_progress")
-          .insert([{ user_id: user.id, module_id: moduleData.id, completed: false }])
-          .select()
-          .single();
+          .upsert(
+            { user_id: user.id, module_id: moduleData.id, completed: false },
+            { onConflict: "user_id,module_id", ignoreDuplicates: true }
+          );
 
         if (createError) throw createError;
-        setProgress(newProgress);
+
+        const { data: ensured } = await supabase
+          .from("user_progress")
+          .select("*")
+          .eq("user_id", user.id)
+          .eq("module_id", moduleData.id)
+          .maybeSingle();
+
+        setProgress(ensured);
       } else {
         setProgress(progressRes.data);
       }
