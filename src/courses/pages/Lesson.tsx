@@ -9,8 +9,9 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, Lock } from "lucide-react
 import { LessonQuiz } from "@/components/course/LessonQuiz";
 import { logDailyActivity } from "@/lib/activity";
 import { getErrorMessage } from "@/lib/errors";
-import { modulePath, lessonPath } from "@/courses/paths";
+import { modulePath, lessonPath, lessonsListPath } from "@/courses/paths";
 import { useCourseSlug } from "@/courses/CourseApp";
+import { invalidateCourseOverview } from "@/courses/courseData";
 
 interface LessonRow {
   id: string;
