@@ -429,7 +429,10 @@ const CourseModule = () => {
               <ModuleQuiz
                 moduleId={module.id}
                 userId={user.id}
-                onQuizComplete={() => setModuleQuizPassed(true)}
+                onQuizComplete={() => {
+                  setModuleQuizPassed(true);
+                  invalidateCourseOverview();
+                }}
               />
               {isLastModule && moduleQuizPassed && (
                 <div className="mt-6 text-center">
