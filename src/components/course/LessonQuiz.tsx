@@ -117,7 +117,18 @@ export const LessonQuiz = ({ lessonId, completed, onPassed, onNext, nextLabel }:
       setCorrectOptions(validation.correct_options || {});
       setExplanations(validation.explanations || {});
       setLastScore({ correct: validation.correct_count, total: validation.total_count, passed: validation.passed });
+      setSummaryAnswers(answers);
       setChecked(true);
+
+      saveQuizResult(resultKey, {
+        answers,
+        results: validation.results || {},
+        correctOptions: validation.correct_options || {},
+        explanations: validation.explanations || {},
+        correctCount: validation.correct_count,
+        totalCount: validation.total_count,
+        passed: validation.passed,
+      });
 
       if (validation.passed) {
         resetDraft();
@@ -142,12 +153,15 @@ export const LessonQuiz = ({ lessonId, completed, onPassed, onNext, nextLabel }:
 
   const retry = () => {
     resetDraft();
+    clearQuizResult(resultKey);
+    setSummaryAnswers(null);
     setResults({});
     setCorrectOptions({});
     setExplanations({});
     setChecked(false);
     setLastScore(null);
   };
+
 
   if (loading) {
     return (
