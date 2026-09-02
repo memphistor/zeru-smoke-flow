@@ -70,6 +70,9 @@ export function MyCourses({ userId }: MyCourseProps) {
         supabase.from("purchases").select("id").eq("user_id", userId).eq("status", "completed"),
       ]);
 
+      const firstError = coursesRes.error || userCoursesRes.error || purchasesRes.error;
+      if (firstError) throw firstError;
+
       const coursesData = coursesRes.data;
       const userCoursesData = userCoursesRes.data;
       const purchases = purchasesRes.data;
