@@ -1,0 +1,343 @@
+import { useMemo } from "react";
+import ReactMarkdown from "react-markdown";
+import {
+  BookOpen,
+  Target,
+  Lightbulb,
+  Info,
+  Quote,
+  Clock,
+  ListChecks,
+  Sparkles,
+} from "lucide-react";
+
+/**
+ * Renderer treści lekcji.
+ * Treść w bazie jest zwykłym tekstem (nagłówek sekcji w osobnej linii,
+ * kroki numerowane, akapity). Ten komponent zamienia ją w czytelny,
+ * graficzny układ: nagłówki sekcji, oś kroków, boksy z akcentem i
+ * wyróżnione liczby.
+ */
+
+interface LessonContentProps {
+  content: string | null;
+  title: string;
+}
+
+type Block =
+  | { kind: "heading"; text: string }
+  | { kind: "steps"; items: string[] }
+  | { kind: "bullets"; items: string[] }
+  | { kind: "paragraph"; text: string };
+
+const HEADING_MAX_WORDS = 9;
+
+const isHeadingLine = (line: string) => {
+  const clean = line.trim();
+  if (!clean) return false;
+  if (clean.length > 70) return false;
+  if (/[.:;!?]$/.test(clean)) return false;
+  if (/^\d+[.)]/.test(clean)) return false;
+  if (/^[-•*]/.test(clean)) return false;
+  return clean.split(/\s+/).length <= HEADING_MAX_WORDS;
+};
+
+const parsePlainText = (raw: string): Block[] => {
+  const lines = raw.split("\n");
+  const blocks: Block[] = [];
+  let steps: string[] = [];
+  let bullets: string[] = [];
+  let paragraph: string[] = [];
+
+  const flushSteps = () => {
+    if (steps.length) blocks.push({ kind: "steps", items: steps });
+    steps = [];
+  };
+  const flushBullets = () => {
+    if (bullets.length) blocks.push({ kind: "bullets", items: bullets });
+    bullets = [];
+  };
+  const flushParagraph = () => {
+    if (paragraph.length) blocks.push({ kind: "paragraph", text: paragraph.join(" ") });
+    paragraph = [];
+  };
+  const flushAll = () => {
+    flushSteps();
+    flushBullets();
+    flushParagraph();
+  };
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+
+    if (!trimmed) {
+      flushAll();
+      continue;
+    }
+
+    const numbered = trimmed.match(/^\d+[.)]\s*(.+)$/);
+    if (numbered) {
+      flushBullets();
+      flushParagraph();
+      steps.push(numbered[1]);
+      continue;
+    }
+
+    const bulleted = trimmed.match(/^[-•*]\s*(.+)$/);
+    if (bulleted) {
+      flushSteps();
+      flushParagraph();
+      bullets.push(bulleted[1]);
+      continue;
+    }
+
+    if (isHeadingLine(trimmed)) {
+      flushAll();
+      blocks.push({ kind: "heading", text: trimmed });
+      continue;
+    }
+
+    flushSteps();
+    flushBullets();
+    paragraph.push(trimmed);
+  }
+
+  flushAll();
+  return blocks;
+};
+
+/** Boksy z akcentem dla powtarzalnych sekcji kursu. */
+const accentFor = (heading: string) => {
+  const key = heading.toLowerCase();
+  if (key.includes("zadanie")) {
+    return {
+      icon: Target,
+      className: "border-primary/30 bg-primary/5",
+      iconClass: "text-primary",
+      label: "Do zrobienia",
+    };
+  }
+  if (key.includes("zapamiętaj") || key.includes("podsumowanie")) {
+    return {
+      icon: Lightbulb,
+      className: "border-emerald-500/30 bg-emerald-500/5",
+      iconClass: "text-emerald-600",
+      label: "Klucz lekcji",
+    };
+  }
+  if (key.includes("dlaczego") || key.includes("ważne")) {
+    return {
+      icon: Info,
+      className: "border-border bg-muted/40",
+      iconClass: "text-primary",
+      label: "Kontekst",
+    };
+  }
+  return null;
+};
+
+/** Wyciąga do 4 wyrażeń liczbowych, żeby pokazać je jako grafikę „w liczbach”. */
+const extractStats = (raw: string) => {
+  const matches = raw.match(
+    /\b\d+(?:[-–]\d+)?\s?(?:sekund\w*|minut\w*|godzin\w*|dni|dzień|tygodn\w*|miesi\w*|lat\w*|%|zł|papieros\w*)/gi
+  );
+  if (!matches) return [];
+  const unique: string[] = [];
+  for (const match of matches) {
+    const value = match.replace(/\s+/g, " ").trim();
+    if (!unique.some((item) => item.toLowerCase() === value.toLowerCase())) unique.push(value);
+    if (unique.length === 4) break;
+  }
+  return unique.length >= 2 ? unique : [];
+};
+
+const readingTime = (raw: string) => Math.max(1, Math.round(raw.split(/\s+/).length / 180));
+
+const slugify = (text: string, index: number) =>
+  `sekcja-${index}-${text
+    .toLowerCase()
+    .replace(/[^a-z0-9ąćęłńóśźż]+/gi, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 40)}`;
+
+export const LessonContent = ({ content, title }: LessonContentProps) => {
+  const raw = (content || "").trim();
+  const isMarkdown = /(^|\n)\s{0,3}(#{1,6}\s|\|.+\||```)/.test(raw);
+
+  const blocks = useMemo(() => (raw && !isMarkdown ? parsePlainText(raw) : []), [raw, isMarkdown]);
+  const stats = useMemo(() => (raw ? extractStats(raw) : []), [raw]);
+
+  if (!raw) {
+    return <p className="text-muted-foreground">Treść tej lekcji pojawi się wkrótce.</p>;
+  }
+
+  const headings = blocks
+    .map((block, index) => (block.kind === "heading" ? { text: block.text, id: slugify(block.text, index) } : null))
+    .filter((item): item is { text: string; id: string } => Boolean(item));
+
+  return (
+    <article className="space-y-6 md:space-y-8">
+      <div className="flex flex-wrap items-center gap-2 text-xs md:text-sm text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-3 py-1">
+          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+          Materiał lekcji
+        </span>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-3 py-1">
+          <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+          {readingTime(raw)} min czytania
+        </span>
+      </div>
+
+      {stats.length > 0 && (
+        <section
+          aria-label="Kluczowe liczby z lekcji"
+          className="rounded-xl border border-primary/20 bg-primary/5 p-4"
+        >
+          <div className="flex items-center gap-2 text-xs md:text-sm font-medium text-muted-foreground mb-3">
+            <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
+            Ta lekcja w liczbach
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
+            {stats.map((stat) => (
+              <div
+                key={stat}
+                className="rounded-lg border border-border bg-background px-3 py-2.5 text-center"
+              >
+                <span className="block text-sm md:text-base font-semibold text-foreground">{stat}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {headings.length > 1 && (
+        <nav aria-label="Spis treści lekcji" className="rounded-xl border border-border bg-muted/30 p-4">
+          <div className="flex items-center gap-2 text-xs md:text-sm font-medium text-muted-foreground mb-2">
+            <ListChecks className="h-4 w-4" aria-hidden="true" />
+            W tej lekcji
+          </div>
+          <ul className="flex flex-wrap gap-2">
+            {headings.map((heading) => (
+              <li key={heading.id}>
+                <a
+                  href={`#${heading.id}`}
+                  className="inline-block rounded-full border border-border bg-background px-3 py-1.5 text-xs md:text-sm text-foreground hover:border-primary/50 transition-colors"
+                >
+                  {heading.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+      {isMarkdown ? (
+        <div className="prose prose-slate dark:prose-invert max-w-none prose-headings:font-bold prose-h2:text-xl prose-a:text-primary">
+          <ReactMarkdown>{raw}</ReactMarkdown>
+        </div>
+      ) : (
+        <div className="space-y-5 md:space-y-6">
+          {blocks.map((block, index) => {
+            if (block.kind === "heading") {
+              const accent = accentFor(block.text);
+              const Icon = accent?.icon ?? Quote;
+              return (
+                <h2
+                  key={`h-${index}`}
+                  id={slugify(block.text, index)}
+                  className="scroll-mt-24 flex items-center gap-3 pt-2 text-lg md:text-xl font-bold text-foreground"
+                >
+                  <span
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
+                      accent ? accent.className : "border-primary/25 bg-primary/5"
+                    }`}
+                    aria-hidden="true"
+                  >
+                    <Icon className={`h-4 w-4 ${accent ? accent.iconClass : "text-primary"}`} />
+                  </span>
+                  <span className="flex-1">{block.text}</span>
+                </h2>
+              );
+            }
+
+            if (block.kind === "steps") {
+              return (
+                <ol key={`s-${index}`} className="space-y-3">
+                  {block.items.map((item, stepIndex) => (
+                    <li
+                      key={`${index}-${stepIndex}`}
+                      className="flex items-start gap-3 rounded-xl border border-border bg-muted/30 p-3 md:p-4"
+                    >
+                      <span
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary"
+                        aria-hidden="true"
+                      >
+                        {stepIndex + 1}
+                      </span>
+                      <p className="flex-1 text-sm md:text-base leading-relaxed text-foreground/90">{item}</p>
+                    </li>
+                  ))}
+                </ol>
+              );
+            }
+
+            if (block.kind === "bullets") {
+              return (
+                <ul key={`b-${index}`} className="space-y-2">
+                  {block.items.map((item, bulletIndex) => (
+                    <li
+                      key={`${index}-${bulletIndex}`}
+                      className="flex items-start gap-3 text-sm md:text-base leading-relaxed text-foreground/90"
+                    >
+                      <span
+                        className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+                        aria-hidden="true"
+                      />
+                      <span className="flex-1">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              );
+            }
+
+            const previousHeading = [...blocks.slice(0, index)]
+              .reverse()
+              .find((item) => item.kind === "heading") as { kind: "heading"; text: string } | undefined;
+            const accent = previousHeading ? accentFor(previousHeading.text) : null;
+
+            if (accent) {
+              const Icon = accent.icon;
+              return (
+                <div
+                  key={`p-${index}`}
+                  className={`rounded-xl border p-4 md:p-5 ${accent.className}`}
+                >
+                  <div className="flex items-start gap-3">
+                    <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${accent.iconClass}`} aria-hidden="true" />
+                    <div className="flex-1 space-y-1">
+                      <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                        {accent.label}
+                      </span>
+                      <p className="text-sm md:text-base leading-relaxed text-foreground/90">{block.text}</p>
+                    </div>
+                  </div>
+                </div>
+              );
+            }
+
+            return (
+              <p
+                key={`p-${index}`}
+                className="text-sm md:text-base leading-relaxed text-foreground/90"
+              >
+                {block.text}
+              </p>
+            );
+          })}
+        </div>
+      )}
+
+      <p className="sr-only">Koniec materiału lekcji {title}.</p>
+    </article>
+  );
+};
