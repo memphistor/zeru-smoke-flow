@@ -325,6 +325,15 @@ export const LessonContent = ({ content, title }: LessonContentProps) => {
         </span>
       </div>
 
+      <LessonInANutshell
+        title={title}
+        keyTakeaway={nutshell.keyTakeaway}
+        points={nutshell.points}
+        task={nutshell.task}
+        stats={stats}
+        readingMinutes={readingTime(raw)}
+      />
+
       <LessonStatsChart stats={stats} />
 
       {headings.length > 1 && (
