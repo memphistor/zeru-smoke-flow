@@ -314,43 +314,33 @@ export default function Dashboard() {
       return;
     }
 
-    let current = 1;
-    let longest = 1;
-    let temp = 1;
-
-    const sorted = [...activities].sort((a, b) => 
-      new Date(b.activity_date).getTime() - new Date(a.activity_date).getTime()
+    const sorted = [...activities].sort(
+      (a, b) => new Date(b.activity_date).getTime() - new Date(a.activity_date).getTime()
     );
 
-    const today = new Date().toISOString().split('T')[0];
+    const today = new Date().toISOString().split("T")[0];
     const hasToday = sorted[0]?.activity_date === today;
 
-    if (!hasToday) {
-      current = 0;
-    } else {
-      for (let i = 0; i < sorted.length - 1; i++) {
-        const currentDate = new Date(sorted[i].activity_date);
-        const nextDate = new Date(sorted[i + 1].activity_date);
-        const diffDays = Math.floor((currentDate.getTime() - nextDate.getTime()) / (1000 * 60 * 60 * 24));
+    let temp = 1;
+    let longest = 1;
+    let current = hasToday ? 1 : 0;
+    let streakBroken = !hasToday;
 
-        if (diffDays === 1) {
-          current++;
-        } else {
-          break;
-        }
-      }
-    }
-
+    // Jeden przebieg liczy jednocześnie serię bieżącą i najdłuższą
     for (let i = 0; i < sorted.length - 1; i++) {
       const currentDate = new Date(sorted[i].activity_date);
       const nextDate = new Date(sorted[i + 1].activity_date);
-      const diffDays = Math.floor((currentDate.getTime() - nextDate.getTime()) / (1000 * 60 * 60 * 24));
+      const diffDays = Math.floor(
+        (currentDate.getTime() - nextDate.getTime()) / (1000 * 60 * 60 * 24)
+      );
 
       if (diffDays === 1) {
         temp++;
         longest = Math.max(longest, temp);
+        if (!streakBroken) current++;
       } else {
         temp = 1;
+        streakBroken = true;
       }
     }
 
@@ -364,9 +354,10 @@ export default function Dashboard() {
   };
 
   const handleCigaretteUpdate = () => {
-    fetchData();
-    setChartRefresh(prev => prev + 1);
+    void refreshTrackers();
+    setChartRefresh((prev) => prev + 1);
   };
+
 
   const completedModulesCount = progress.filter((p) => p.completed).length;
   const totalModules = modules.length;
