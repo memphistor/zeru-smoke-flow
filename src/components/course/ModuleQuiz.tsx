@@ -156,6 +156,18 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
       setCorrectOptions(validation.correct_options || {});
       setExplanations(validation.explanations || {});
       setLastScore({ correct: correctCount, total: validation.total_count, passed });
+      setSummaryAnswers(answers);
+
+      saveQuizResult(resultKey, {
+        answers,
+        results: validation.results || {},
+        correctOptions: validation.correct_options || {},
+        explanations: validation.explanations || {},
+        correctCount,
+        totalCount: validation.total_count,
+        passed,
+      });
+
 
       // Save attempt
       const newAttempts = attemptsUsed + 1;
