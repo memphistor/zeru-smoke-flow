@@ -11,6 +11,8 @@ import { logDailyActivity } from "@/lib/activity";
 import { getErrorMessage } from "@/lib/errors";
 import { modulePath, lessonPath, lessonsListPath, examPath } from "@/courses/paths";
 import { useCourseSlug } from "@/courses/CourseApp";
+import { buildLessonItems } from "@/courses/progress";
+import { invalidateCourseOverview } from "@/courses/courseData";
 
 interface Module {
   id: string;
@@ -347,10 +349,9 @@ const CourseModule = () => {
             </p>
           ) : (
             <ul className="space-y-3">
-              {lessons.map((lesson, index) => {
-                const isDone = completedLessonIds.has(lesson.id);
-                const prev = lessons[index - 1];
-                const isUnlocked = index === 0 || (prev ? completedLessonIds.has(prev.id) : false);
+              {buildLessonItems(lessons, completedLessonIds).map(({ lesson, isDone, isUnlocked }) => {
+
+
 
                 return (
                   <li key={lesson.id}>

@@ -29,6 +29,9 @@ interface MyCourseProps {
   userId: string;
 }
 
+// Zapamiętane próby auto-zapisu (per sesja przeglądarki), chronią przed duplikatami
+const autoEnrollAttempts = new Set<string>();
+
 // Icons for different course types
 const courseIcons: Record<string, typeof BookOpen> = {
   zerodymu: Cigarette,
