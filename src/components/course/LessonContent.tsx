@@ -137,19 +137,61 @@ const accentFor = (heading: string) => {
 };
 
 /** Wyciąga do 4 wyrażeń liczbowych, żeby pokazać je jako grafikę „w liczbach”. */
-const extractStats = (raw: string) => {
-  const matches = raw.match(
-    /\b\d+(?:[-–]\d+)?\s?(?:sekund\w*|minut\w*|godzin\w*|dni|dzień|tygodn\w*|miesi\w*|lat\w*|%|zł|papieros\w*)/gi
-  );
-  if (!matches) return [];
-  const unique: string[] = [];
-  for (const match of matches) {
-    const value = match.replace(/\s+/g, " ").trim();
-    if (!unique.some((item) => item.toLowerCase() === value.toLowerCase())) unique.push(value);
-    if (unique.length === 4) break;
-  }
-  return unique.length >= 2 ? unique : [];
+const STAT_REGEX =
+  /\b(\d+)(?:\s?[-–]\s?(\d+))?\s?(sekund\w*|minut\w*|godzin\w*|dni|dzień|tygodn\w*|miesi\w*|lat\w*|%|zł|papieros\w*)/gi;
+
+const normalizeUnit = (unit: string) => {
+  const key = unit.toLowerCase();
+  if (key.startsWith("sekund")) return "sekundy";
+  if (key.startsWith("minut")) return "minuty";
+  if (key.startsWith("godzin")) return "godziny";
+  if (key.startsWith("dni") || key.startsWith("dzień")) return "dni";
+  if (key.startsWith("tygodn")) return "tygodnie";
+  if (key.startsWith("miesi")) return "miesiące";
+  if (key.startsWith("lat")) return "lata";
+  if (key.startsWith("papieros")) return "papierosy";
+  return key;
 };
+
+/** Wyciąga do 4 wyrażeń liczbowych wraz z kontekstem, do wykresu „w liczbach”. */
+const extractStats = (raw: string): LessonStat[] => {
+  const sentences = raw
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map((sentence) => sentence.trim())
+    .filter(Boolean);
+
+  const found: Omit<LessonStat, "scale">[] = [];
+
+  for (const sentence of sentences) {
+    STAT_REGEX.lastIndex = 0;
+    let match: RegExpExecArray | null;
+    while ((match = STAT_REGEX.exec(sentence)) !== null) {
+      const from = parseInt(match[1], 10);
+      const to = match[2] ? parseInt(match[2], 10) : null;
+      const unit = normalizeUnit(match[3]);
+      const label = match[0].replace(/\s+/g, " ").trim();
+      if (found.some((item) => item.label.toLowerCase() === label.toLowerCase())) continue;
+      found.push({
+        label,
+        value: to ? (from + to) / 2 : from,
+        unit,
+        context: sentence.length > 220 ? `${sentence.slice(0, 217)}…` : sentence,
+      });
+      if (found.length === 4) break;
+    }
+    if (found.length === 4) break;
+  }
+
+  if (found.length < 2) return [];
+
+  // Długość słupka liczona względem największej wartości w tej samej jednostce,
+  // żeby porównanie było uczciwe mimo różnych jednostek.
+  return found.map((stat) => {
+    const max = Math.max(...found.filter((item) => item.unit === stat.unit).map((item) => item.value));
+    return { ...stat, scale: max > 0 ? Math.max(12, Math.round((stat.value / max) * 100)) : 100 };
+  });
+};
+
 
 const readingTime = (raw: string) => Math.max(1, Math.round(raw.split(/\s+/).length / 180));
 
