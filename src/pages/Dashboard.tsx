@@ -131,10 +131,15 @@ export default function Dashboard() {
       const uid = user?.id;
       const today = new Date().toISOString().split("T")[0];
 
-      // Wszystkie zapytania równolegle zamiast jedno po drugim
+      // Moduły najpierw — dzięki temu pobieramy tylko lekcje z tego kursu
+      const modulesRes = await supabase.from("course_modules").select("*").order("module_number");
+      if (modulesRes.error) throw modulesRes.error;
+
+      const modulesData = (modulesRes.data || []) as Module[];
+      const moduleIds = modulesData.map((m) => m.id);
+
       const [
         purchaseRes,
-        modulesRes,
         progressRes,
         lessonsRes,
         completedLessonsRes,
@@ -151,9 +156,13 @@ export default function Dashboard() {
           .order("purchased_at", { ascending: true })
           .limit(1)
           .maybeSingle(),
-        supabase.from("course_modules").select("*").order("module_number"),
         supabase.from("user_progress").select("*").eq("user_id", uid),
-        supabase.from("lessons").select("id, module_id, lesson_number, title"),
+        moduleIds.length
+          ? supabase
+              .from("lessons")
+              .select("id, module_id, lesson_number, title")
+              .in("module_id", moduleIds)
+          : Promise.resolve({ data: [] as any[], error: null }),
         supabase
           .from("user_lesson_progress")
           .select("lesson_id, completed")
@@ -183,7 +192,6 @@ export default function Dashboard() {
           .order("earned_at", { ascending: false }),
       ]);
 
-      if (modulesRes.error) throw modulesRes.error;
       if (progressRes.error) throw progressRes.error;
 
       const purchasedAt = purchaseRes.data?.purchased_at;
@@ -204,7 +212,6 @@ export default function Dashboard() {
       );
 
       // Aktualny moduł = pierwszy moduł z nieukończonymi lekcjami (lub ostatni, gdy wszystko gotowe)
-      const modulesData = (modulesRes.data || []) as Module[];
       let activeModule: Module | null = null;
       let activeDone = 0;
       let activeTotal = 0;
@@ -251,8 +258,54 @@ export default function Dashboard() {
       });
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   };
+
+  /**
+   * Lekkie odświeżenie po interakcji z trackerami — pobiera tylko dane dnia,
+   * nawyki i aktywności zamiast całego zestawu zapytań panelu.
+   */
+  const refreshTrackers = async () => {
+    const uid = user?.id;
+    if (!uid) return;
+    setRefreshing(true);
+    try {
+      const today = new Date().toISOString().split("T")[0];
+      const [todayLogRes, activitiesRes, habitsRes] = await Promise.all([
+        supabase
+          .from("cigarette_logs")
+          .select("*")
+          .eq("user_id", uid)
+          .eq("log_date", today)
+          .maybeSingle(),
+        supabase
+          .from("daily_activities")
+          .select("activity_date")
+          .eq("user_id", uid)
+          .order("activity_date", { ascending: false }),
+        supabase
+          .from("user_habits")
+          .select("*")
+          .eq("user_id", uid)
+          .eq("is_active", true)
+          .order("created_at", { ascending: false }),
+      ]);
+
+      setTodayLog(todayLogRes.data);
+      calculateStreak(activitiesRes.data || []);
+      setHabits(habitsRes.data || []);
+    } catch (error: any) {
+      toast({
+        title: "Błąd",
+        description: getErrorMessage(error),
+        variant: "destructive",
+      });
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
 
   const calculateStreak = (activities: any[]) => {
     if (activities.length === 0) {
