@@ -10,6 +10,7 @@ import { ArrowLeft, ArrowRight, Check, Circle, Loader2, Lock, Search } from "luc
 import { getErrorMessage } from "@/lib/errors";
 import { modulePath, lessonPath } from "@/courses/paths";
 import { useCourseSlug } from "@/courses/CourseApp";
+import { buildLessonItems } from "@/courses/progress";
 
 interface LessonRow {
   id: string;
@@ -92,15 +93,10 @@ const LessonList = () => {
   }, [moduleNumber, navigate, toast]);
 
   const items = useMemo(
-    () =>
-      lessons.map((lesson, index) => {
-        const isDone = completedIds.has(lesson.id);
-        const prev = lessons[index - 1];
-        const isUnlocked = index === 0 || isDone || (prev ? completedIds.has(prev.id) : false);
-        return { lesson, isDone, isUnlocked };
-      }),
+    () => buildLessonItems(lessons, completedIds),
     [lessons, completedIds]
   );
+
 
   const visible = items.filter(({ lesson, isDone }) => {
     if (filter === "done" && !isDone) return false;

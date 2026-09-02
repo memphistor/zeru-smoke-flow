@@ -9,8 +9,9 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, Lock } from "lucide-react
 import { LessonQuiz } from "@/components/course/LessonQuiz";
 import { logDailyActivity } from "@/lib/activity";
 import { getErrorMessage } from "@/lib/errors";
-import { modulePath, lessonPath } from "@/courses/paths";
+import { modulePath, lessonPath, lessonsListPath } from "@/courses/paths";
 import { useCourseSlug } from "@/courses/CourseApp";
+import { invalidateCourseOverview } from "@/courses/courseData";
 
 interface LessonRow {
   id: string;
@@ -112,6 +113,7 @@ const Lesson = () => {
   const currentIndex = lessons.findIndex((l) => l.lesson_number === parseInt(lessonNumber!));
   const lesson = currentIndex >= 0 ? lessons[currentIndex] : null;
   const nextLesson = currentIndex >= 0 ? lessons[currentIndex + 1] : undefined;
+  const prevLesson = currentIndex > 0 ? lessons[currentIndex - 1] : undefined;
   const isDone = lesson ? completedIds.has(lesson.id) : false;
   const moduleDone = lessons.filter((l) => completedIds.has(l.id)).length;
 
@@ -132,8 +134,10 @@ const Lesson = () => {
 
   const handlePassed = async () => {
     setCompletedIds((prev) => new Set(prev).add(lesson.id));
+    invalidateCourseOverview();
     await logDailyActivity(userId || undefined);
   };
+
 
   return (
     <div className="min-h-screen bg-background">
@@ -206,10 +210,28 @@ const Lesson = () => {
               </CardContent>
             </Card>
 
-            <nav className="flex items-center justify-between gap-2 pt-2">
-              <Button variant="ghost" onClick={backToModule} className="text-muted-foreground text-xs md:text-sm">
-                Lista lekcji
-              </Button>
+            <nav className="flex flex-wrap items-center justify-between gap-2 pt-2">
+              <div className="flex items-center gap-2">
+                {prevLesson && (
+                  <Button
+                    variant="outline"
+                    onClick={() =>
+                      navigate(lessonPath(moduleNumber!, prevLesson.lesson_number, courseSlug))
+                    }
+                    className="text-xs md:text-sm"
+                  >
+                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    Poprzednia
+                  </Button>
+                )}
+                <Button
+                  variant="ghost"
+                  onClick={() => navigate(lessonsListPath(moduleNumber!, courseSlug))}
+                  className="text-muted-foreground text-xs md:text-sm"
+                >
+                  Lista lekcji
+                </Button>
+              </div>
               {nextLesson ? (
                 <Button
                   onClick={() => navigate(lessonPath(moduleNumber!, nextLesson.lesson_number, courseSlug))}
@@ -226,6 +248,7 @@ const Lesson = () => {
                 </Button>
               )}
             </nav>
+
 
             {!isDone && (
               <p className="text-center text-xs md:text-sm text-muted-foreground">

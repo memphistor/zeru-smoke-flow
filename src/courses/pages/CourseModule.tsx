@@ -11,6 +11,8 @@ import { logDailyActivity } from "@/lib/activity";
 import { getErrorMessage } from "@/lib/errors";
 import { modulePath, lessonPath, lessonsListPath, examPath } from "@/courses/paths";
 import { useCourseSlug } from "@/courses/CourseApp";
+import { buildLessonItems } from "@/courses/progress";
+import { invalidateCourseOverview } from "@/courses/courseData";
 
 interface Module {
   id: string;
@@ -133,14 +135,24 @@ const CourseModule = () => {
       if (progressRes.error && progressRes.error.code !== "PGRST116") throw progressRes.error;
 
       if (!progressRes.data) {
-        const { data: newProgress, error: createError } = await supabase
+        // upsert zamiast insert — chroni przed duplikatem przy równoległych wejściach
+        const { error: createError } = await supabase
           .from("user_progress")
-          .insert([{ user_id: user.id, module_id: moduleData.id, completed: false }])
-          .select()
-          .single();
+          .upsert(
+            { user_id: user.id, module_id: moduleData.id, completed: false },
+            { onConflict: "user_id,module_id", ignoreDuplicates: true }
+          );
 
         if (createError) throw createError;
-        setProgress(newProgress);
+
+        const { data: ensured } = await supabase
+          .from("user_progress")
+          .select("*")
+          .eq("user_id", user.id)
+          .eq("module_id", moduleData.id)
+          .maybeSingle();
+
+        setProgress(ensured);
       } else {
         setProgress(progressRes.data);
       }
@@ -337,10 +349,9 @@ const CourseModule = () => {
             </p>
           ) : (
             <ul className="space-y-3">
-              {lessons.map((lesson, index) => {
-                const isDone = completedLessonIds.has(lesson.id);
-                const prev = lessons[index - 1];
-                const isUnlocked = index === 0 || (prev ? completedLessonIds.has(prev.id) : false);
+              {buildLessonItems(lessons, completedLessonIds).map(({ lesson, isDone, isUnlocked }) => {
+
+
 
                 return (
                   <li key={lesson.id}>
@@ -390,7 +401,7 @@ const CourseModule = () => {
                               ? "Lekcja zaliczona — możesz ją powtórzyć"
                               : "Otwórz lekcję i zalicz quiz na jej końcu"}
                           </span>
-                          {index === lessons.length - 1 && (
+                          {lesson.lesson_number === lessons.length && (
                             <span className="mt-1 inline-block text-[10px] md:text-xs font-medium text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded-full">
                               Ostatnia lekcja — po niej quiz modułowy odblokuje kolejny moduł
                             </span>
@@ -418,7 +429,10 @@ const CourseModule = () => {
               <ModuleQuiz
                 moduleId={module.id}
                 userId={user.id}
-                onQuizComplete={() => setModuleQuizPassed(true)}
+                onQuizComplete={() => {
+                  setModuleQuizPassed(true);
+                  invalidateCourseOverview();
+                }}
               />
               {isLastModule && moduleQuizPassed && (
                 <div className="mt-6 text-center">

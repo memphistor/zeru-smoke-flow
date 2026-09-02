@@ -38,7 +38,7 @@ import { ModuleUnlockStatus } from "@/components/dashboard/ModuleUnlockStatus";
 import { MyCourses } from "@/components/dashboard/MyCourses";
 import { SmokeFreeTracker } from "@/components/dashboard/SmokeFreeTracker";
 import { NextLessonCard } from "@/components/dashboard/NextLessonCard";
-import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
+import { DashboardSidebar, DashboardMobileNav } from "@/components/dashboard/DashboardSidebar";
 import { CollapsibleSection } from "@/components/dashboard/CollapsibleSection";
 import { getErrorMessage } from "@/lib/errors";
 import { AlertCircle } from "lucide-react";
@@ -91,6 +91,7 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
   const { isAdmin } = useAdminRole();
 
   useEffect(() => {
@@ -131,10 +132,15 @@ export default function Dashboard() {
       const uid = user?.id;
       const today = new Date().toISOString().split("T")[0];
 
-      // Wszystkie zapytania równolegle zamiast jedno po drugim
+      // Moduły najpierw — dzięki temu pobieramy tylko lekcje z tego kursu
+      const modulesRes = await supabase.from("course_modules").select("*").order("module_number");
+      if (modulesRes.error) throw modulesRes.error;
+
+      const modulesData = (modulesRes.data || []) as Module[];
+      const moduleIds = modulesData.map((m) => m.id);
+
       const [
         purchaseRes,
-        modulesRes,
         progressRes,
         lessonsRes,
         completedLessonsRes,
@@ -151,9 +157,13 @@ export default function Dashboard() {
           .order("purchased_at", { ascending: true })
           .limit(1)
           .maybeSingle(),
-        supabase.from("course_modules").select("*").order("module_number"),
         supabase.from("user_progress").select("*").eq("user_id", uid),
-        supabase.from("lessons").select("id, module_id, lesson_number, title"),
+        moduleIds.length
+          ? supabase
+              .from("lessons")
+              .select("id, module_id, lesson_number, title")
+              .in("module_id", moduleIds)
+          : Promise.resolve({ data: [] as any[], error: null }),
         supabase
           .from("user_lesson_progress")
           .select("lesson_id, completed")
@@ -183,7 +193,6 @@ export default function Dashboard() {
           .order("earned_at", { ascending: false }),
       ]);
 
-      if (modulesRes.error) throw modulesRes.error;
       if (progressRes.error) throw progressRes.error;
 
       const purchasedAt = purchaseRes.data?.purchased_at;
@@ -204,7 +213,6 @@ export default function Dashboard() {
       );
 
       // Aktualny moduł = pierwszy moduł z nieukończonymi lekcjami (lub ostatni, gdy wszystko gotowe)
-      const modulesData = (modulesRes.data || []) as Module[];
       let activeModule: Module | null = null;
       let activeDone = 0;
       let activeTotal = 0;
@@ -251,8 +259,54 @@ export default function Dashboard() {
       });
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   };
+
+  /**
+   * Lekkie odświeżenie po interakcji z trackerami — pobiera tylko dane dnia,
+   * nawyki i aktywności zamiast całego zestawu zapytań panelu.
+   */
+  const refreshTrackers = async () => {
+    const uid = user?.id;
+    if (!uid) return;
+    setRefreshing(true);
+    try {
+      const today = new Date().toISOString().split("T")[0];
+      const [todayLogRes, activitiesRes, habitsRes] = await Promise.all([
+        supabase
+          .from("cigarette_logs")
+          .select("*")
+          .eq("user_id", uid)
+          .eq("log_date", today)
+          .maybeSingle(),
+        supabase
+          .from("daily_activities")
+          .select("activity_date")
+          .eq("user_id", uid)
+          .order("activity_date", { ascending: false }),
+        supabase
+          .from("user_habits")
+          .select("*")
+          .eq("user_id", uid)
+          .eq("is_active", true)
+          .order("created_at", { ascending: false }),
+      ]);
+
+      setTodayLog(todayLogRes.data);
+      calculateStreak(activitiesRes.data || []);
+      setHabits(habitsRes.data || []);
+    } catch (error: any) {
+      toast({
+        title: "Błąd",
+        description: getErrorMessage(error),
+        variant: "destructive",
+      });
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
 
   const calculateStreak = (activities: any[]) => {
     if (activities.length === 0) {
@@ -261,43 +315,33 @@ export default function Dashboard() {
       return;
     }
 
-    let current = 1;
-    let longest = 1;
-    let temp = 1;
-
-    const sorted = [...activities].sort((a, b) => 
-      new Date(b.activity_date).getTime() - new Date(a.activity_date).getTime()
+    const sorted = [...activities].sort(
+      (a, b) => new Date(b.activity_date).getTime() - new Date(a.activity_date).getTime()
     );
 
-    const today = new Date().toISOString().split('T')[0];
+    const today = new Date().toISOString().split("T")[0];
     const hasToday = sorted[0]?.activity_date === today;
 
-    if (!hasToday) {
-      current = 0;
-    } else {
-      for (let i = 0; i < sorted.length - 1; i++) {
-        const currentDate = new Date(sorted[i].activity_date);
-        const nextDate = new Date(sorted[i + 1].activity_date);
-        const diffDays = Math.floor((currentDate.getTime() - nextDate.getTime()) / (1000 * 60 * 60 * 24));
+    let temp = 1;
+    let longest = 1;
+    let current = hasToday ? 1 : 0;
+    let streakBroken = !hasToday;
 
-        if (diffDays === 1) {
-          current++;
-        } else {
-          break;
-        }
-      }
-    }
-
+    // Jeden przebieg liczy jednocześnie serię bieżącą i najdłuższą
     for (let i = 0; i < sorted.length - 1; i++) {
       const currentDate = new Date(sorted[i].activity_date);
       const nextDate = new Date(sorted[i + 1].activity_date);
-      const diffDays = Math.floor((currentDate.getTime() - nextDate.getTime()) / (1000 * 60 * 60 * 24));
+      const diffDays = Math.floor(
+        (currentDate.getTime() - nextDate.getTime()) / (1000 * 60 * 60 * 24)
+      );
 
       if (diffDays === 1) {
         temp++;
         longest = Math.max(longest, temp);
+        if (!streakBroken) current++;
       } else {
         temp = 1;
+        streakBroken = true;
       }
     }
 
@@ -311,9 +355,10 @@ export default function Dashboard() {
   };
 
   const handleCigaretteUpdate = () => {
-    fetchData();
-    setChartRefresh(prev => prev + 1);
+    void refreshTrackers();
+    setChartRefresh((prev) => prev + 1);
   };
+
 
   const completedModulesCount = progress.filter((p) => p.completed).length;
   const totalModules = modules.length;
@@ -402,14 +447,22 @@ export default function Dashboard() {
           {/* Main Content */}
           <main className="flex-1 min-w-0">
             {/* Welcome Section */}
-            <div className="mb-6 md:mb-8">
+            <div className="mb-4 md:mb-6">
               <h2 className="text-2xl md:text-4xl font-black mb-1 md:mb-2">
                 Witaj z powrotem! 👋
               </h2>
               <p className="text-muted-foreground text-sm md:text-lg">
                 Kontynuuj swoją podróż do życia bez dymu
               </p>
+              {refreshing && (
+                <p className="mt-2 text-xs text-muted-foreground" aria-live="polite">
+                  Aktualizuję dane...
+                </p>
+              )}
             </div>
+
+            <DashboardMobileNav />
+
 
             {loadError && (
               <div
@@ -564,7 +617,7 @@ export default function Dashboard() {
                 <p className="text-xs md:text-sm text-muted-foreground mb-4">
                   Każdy moduł odblokowuje się po ukończeniu quizu z poprzedniego modułu
                 </p>
-                <ModuleUnlockStatus />
+                <ModuleUnlockStatus userId={user?.id} />
               </CollapsibleSection>
             </div>
 
@@ -601,7 +654,7 @@ export default function Dashboard() {
                 <HabitsTracker
                   userId={user?.id!}
                   habits={habits}
-                  onUpdate={fetchData}
+                  onUpdate={refreshTrackers}
                 />
               </CollapsibleSection>
             </div>
@@ -628,7 +681,7 @@ export default function Dashboard() {
               >
                 <SmokeFreeTracker
                   userId={user?.id!}
-                  onUpdate={fetchData}
+                  onUpdate={refreshTrackers}
                   refreshTrigger={chartRefresh}
                 />
               </CollapsibleSection>

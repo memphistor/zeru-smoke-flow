@@ -1,109 +1,32 @@
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { PlayCircle, BookOpen, ChevronRight } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { PlayCircle, BookOpen, ChevronRight, AlertCircle, RefreshCw } from "lucide-react";
 import { BuyCourseCTA } from "@/components/dashboard/BuyCourseCTA";
 import { lessonPath } from "@/courses/paths";
+import { useCourseOverview } from "@/courses/courseData";
+import { computeModuleStates, findNextLesson } from "@/courses/progress";
 
 interface NextLessonCardProps {
   userId: string;
 }
 
-interface NextLesson {
-  id: string;
-  title: string;
-  description: string | null;
-  lesson_number: number;
-  module_id: string;
-  module_number: number;
-  module_title: string;
-}
-
 export const NextLessonCard = ({ userId }: NextLessonCardProps) => {
-  const [nextLesson, setNextLesson] = useState<NextLesson | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [hasPurchase, setHasPurchase] = useState(false);
   const navigate = useNavigate();
+  const { data, loading, error, reload } = useCourseOverview(userId);
 
-  useEffect(() => {
-    if (userId) {
-      fetchNextLesson();
-    }
-  }, [userId]);
-
-  const fetchNextLesson = async () => {
-    try {
-      // Check if user has purchase
-      const { data: purchaseData } = await supabase
-        .from("purchases")
-        .select("id")
-        .eq("user_id", userId)
-        .eq("status", "completed")
-        .limit(1)
-        .maybeSingle();
-
-      setHasPurchase(!!purchaseData);
-
-      if (!purchaseData) {
-        setLoading(false);
-        return;
-      }
-
-      // Get all lessons with module info
-      const { data: lessons, error: lessonsError } = await supabase
-        .from("lessons")
-        .select(`
-          id,
-          title,
-          description,
-          lesson_number,
-          module_id,
-          course_modules!inner(module_number, title)
-        `)
-        .order("lesson_number", { ascending: true });
-
-      if (lessonsError) throw lessonsError;
-
-      // Get user's completed lessons
-      const { data: completedLessons } = await supabase
-        .from("user_lesson_progress")
-        .select("lesson_id")
-        .eq("user_id", userId)
-        .eq("completed", true);
-
-      const completedIds = new Set(completedLessons?.map((l) => l.lesson_id) || []);
-
-      // Sort lessons by module_number then lesson_number
-      const sortedLessons = (lessons || []).sort((a: any, b: any) => {
-        const moduleA = a.course_modules?.module_number || 0;
-        const moduleB = b.course_modules?.module_number || 0;
-        if (moduleA !== moduleB) return moduleA - moduleB;
-        return a.lesson_number - b.lesson_number;
-      });
-
-      // Find first uncompleted lesson
-      const next = sortedLessons.find((l: any) => !completedIds.has(l.id));
-
-      if (next) {
-        const moduleInfo = (next as any).course_modules;
-        setNextLesson({
-          id: next.id,
-          title: next.title,
-          description: next.description,
-          lesson_number: next.lesson_number,
-          module_id: next.module_id,
-          module_number: moduleInfo?.module_number || 1,
-          module_title: moduleInfo?.title || "",
-        });
-      }
-    } catch (error) {
-      console.error("Error fetching next lesson:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const next = useMemo(() => {
+    if (!data) return null;
+    const states = computeModuleStates(
+      data.modules,
+      data.lessons,
+      data.completedLessonIds,
+      data.passedQuizModuleIds,
+      data.hasPurchase
+    );
+    return findNextLesson(states, data.lessons, data.completedLessonIds);
+  }, [data]);
 
   if (loading) {
     return (
@@ -115,7 +38,24 @@ export const NextLessonCard = ({ userId }: NextLessonCardProps) => {
     );
   }
 
-  if (!hasPurchase) {
+  if (error) {
+    return (
+      <Card className="border-destructive/40">
+        <CardContent className="p-4 md:p-6 flex flex-col sm:flex-row sm:items-center gap-3">
+          <AlertCircle className="w-5 h-5 text-destructive shrink-0" />
+          <p className="flex-1 text-sm text-muted-foreground">
+            Nie udało się wczytać kolejnej lekcji.
+          </p>
+          <Button variant="outline" size="sm" onClick={reload} className="gap-2">
+            <RefreshCw className="w-4 h-4" />
+            Spróbuj ponownie
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (!data?.hasPurchase) {
     return (
       <Card className="border-border/50 bg-gradient-to-br from-muted/30 to-muted/50 shadow-lg">
         <CardContent className="p-6">
@@ -124,9 +64,7 @@ export const NextLessonCard = ({ userId }: NextLessonCardProps) => {
               <BookOpen className="w-7 h-7 text-muted-foreground" />
             </div>
             <div className="flex-1">
-              <p className="text-muted-foreground mb-2">
-                Kup kurs, aby rozpocząć naukę
-              </p>
+              <p className="text-muted-foreground mb-2">Kup kurs, aby rozpocząć naukę</p>
               <BuyCourseCTA size="sm" inline />
             </div>
           </div>
@@ -135,7 +73,7 @@ export const NextLessonCard = ({ userId }: NextLessonCardProps) => {
     );
   }
 
-  if (!nextLesson) {
+  if (!next) {
     return (
       <Card className="border-primary/30 bg-gradient-to-br from-primary/5 to-primary/10 shadow-lg">
         <CardContent className="p-6">
@@ -144,11 +82,9 @@ export const NextLessonCard = ({ userId }: NextLessonCardProps) => {
               <BookOpen className="w-7 h-7 text-primary" />
             </div>
             <div className="flex-1">
-              <h3 className="text-xl font-black text-primary mb-1">
-                🎉 Gratulacje!
-              </h3>
+              <h3 className="text-xl font-black text-primary mb-1">🎉 Gratulacje!</h3>
               <p className="text-muted-foreground">
-                Ukończyłeś wszystkie lekcje kursu
+                Ukończyłeś wszystkie dostępne lekcje — zalicz quiz modułowy, aby ruszyć dalej.
               </p>
             </div>
           </div>
@@ -166,19 +102,21 @@ export const NextLessonCard = ({ userId }: NextLessonCardProps) => {
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-xs md:text-sm text-muted-foreground mb-1">
-              Moduł {nextLesson.module_number}: {nextLesson.module_title}
+              Moduł {next.module.module_number}: {next.module.title}
             </p>
             <h3 className="text-lg md:text-xl font-black truncate">
-              Lekcja {nextLesson.lesson_number}: {nextLesson.title}
+              Lekcja {next.lesson.lesson_number}: {next.lesson.title}
             </h3>
-            {nextLesson.description && (
+            {next.lesson.description && (
               <p className="text-sm text-muted-foreground line-clamp-1 hidden md:block">
-                {nextLesson.description}
+                {next.lesson.description}
               </p>
             )}
           </div>
           <Button
-            onClick={() => navigate(lessonPath(nextLesson.module_number, nextLesson.lesson_number))}
+            onClick={() =>
+              navigate(lessonPath(next.module.module_number, next.lesson.lesson_number))
+            }
             className="w-full md:w-auto gap-2"
           >
             Kontynuuj naukę
