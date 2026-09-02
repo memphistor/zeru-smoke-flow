@@ -8,7 +8,9 @@ import { Label } from "@/components/ui/label";
 import { ArrowLeft, CheckCircle2, XCircle, Loader2, Trophy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { getErrorMessage } from "@/lib/errors";
-import { useQuizDraft } from "@/lib/quizDraft";
+import { useQuizDraft, saveQuizResult, loadQuizResult, clearQuizResult } from "@/lib/quizDraft";
+
+const EXAM_RESULT_KEY = "final-exam";
 import { QuizSummary } from "@/components/course/QuizSummary";
 
 interface ExamQuestion {
@@ -47,6 +49,21 @@ const FinalExam = () => {
   const [lastScore, setLastScore] = useState<{ correct: number; total: number; passed: boolean } | null>(null);
   const [attemptsUsed, setAttemptsUsed] = useState(0);
   const [bestAttempt, setBestAttempt] = useState<{ score: number; total_questions: number } | null>(null);
+  const [summaryAnswers, setSummaryAnswers] = useState<Record<string, string> | null>(null);
+
+  // Przywróć ostatni stan próby po odświeżeniu strony
+  useEffect(() => {
+    const saved = loadQuizResult(EXAM_RESULT_KEY);
+    if (!saved) return;
+    setSummaryAnswers(saved.answers);
+    setValidationResults(saved.results);
+    setCorrectOptions(saved.correctOptions);
+    setExplanations(saved.explanations);
+    setLastScore({ correct: saved.correctCount, total: saved.totalCount, passed: saved.passed });
+    setSubmitted(true);
+  }, []);
+
+
 
   useEffect(() => {
     const init = async () => {
@@ -121,8 +138,20 @@ const FinalExam = () => {
       setCorrectOptions(validation.correct_options || {});
       setExplanations(validation.explanations || {});
       setLastScore({ correct: validation.correct_count, total: validation.total_count, passed: validation.passed });
+      setSummaryAnswers(answers);
       setAttemptsUsed((prev) => prev + 1);
       setSubmitted(true);
+
+      saveQuizResult(EXAM_RESULT_KEY, {
+        answers,
+        results: validation.results || {},
+        correctOptions: validation.correct_options || {},
+        explanations: validation.explanations || {},
+        correctCount: validation.correct_count,
+        totalCount: validation.total_count,
+        passed: validation.passed,
+      });
+
 
       if (validation.passed) {
         resetDraft();
@@ -192,7 +221,7 @@ const FinalExam = () => {
             <QuizSummary
               title={lastScore.passed ? "Egzamin zaliczony!" : "Egzamin niezaliczony"}
               questions={questions}
-              answers={answers}
+              answers={summaryAnswers ?? answers}
               results={validationResults}
               correctOptions={correctOptions}
               explanations={explanations}
@@ -204,6 +233,8 @@ const FinalExam = () => {
                   ? () => {
                       setSubmitted(false);
                       setAnswers({});
+                      clearQuizResult(EXAM_RESULT_KEY);
+                      setSummaryAnswers(null);
                       setValidationResults({});
                       setCorrectOptions({});
                       setExplanations({});
@@ -212,6 +243,7 @@ const FinalExam = () => {
                     }
                   : undefined
               }
+
               onNext={lastScore.passed ? () => navigate("/dashboard") : undefined}
               nextLabel="Wróć do panelu"
             />

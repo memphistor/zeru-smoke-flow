@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, XCircle, RotateCcw, ArrowRight, ArrowUp, List } from "lucide-react";
+import { CheckCircle2, XCircle, RotateCcw, ArrowRight, ArrowUp, List, Target, Lightbulb } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { scrollToId } from "@/lib/motion";
 
@@ -182,26 +182,52 @@ export const QuizSummary = ({
                 </p>
               </div>
 
-              <div className="space-y-1 pl-10">
-                {!isOk && (
-                  <p className="text-sm text-muted-foreground">
-                    <span className="font-semibold text-foreground">Twoja odpowiedź: </span>
-                    {userAnswer ? `${userAnswer}. ${optionText(question, userAnswer)}` : "brak"}
+              <div className="space-y-2 pl-10">
+                <div
+                  className={`flex items-start gap-2 rounded-lg border p-3 text-sm ${
+                    isOk
+                      ? "border-emerald-500/40 bg-emerald-500/10"
+                      : "border-destructive/40 bg-destructive/10"
+                  }`}
+                >
+                  {isOk ? (
+                    <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-emerald-600" aria-hidden="true" />
+                  ) : (
+                    <XCircle className="h-4 w-4 mt-0.5 shrink-0 text-destructive" aria-hidden="true" />
+                  )}
+                  <p className="flex-1 text-foreground">
+                    <span
+                      className={`font-semibold ${isOk ? "text-emerald-700 dark:text-emerald-400" : "text-destructive"}`}
+                    >
+                      Twoja odpowiedź:{" "}
+                    </span>
+                    {userAnswer ? `${userAnswer}. ${optionText(question, userAnswer)}` : "brak odpowiedzi"}
                   </p>
-                )}
+                </div>
 
-                <p className="text-sm text-muted-foreground">
-                  <span className="font-semibold text-emerald-600">Poprawna odpowiedź: </span>
-                  {correct ? `${correct}. ${optionText(question, correct)}` : "—"}
-                </p>
+                {!isOk && (
+                  <div className="flex items-start gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm">
+                    <Target className="h-4 w-4 mt-0.5 shrink-0 text-emerald-600" aria-hidden="true" />
+                    <p className="flex-1 text-foreground">
+                      <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                        Poprawna odpowiedź:{" "}
+                      </span>
+                      {correct ? `${correct}. ${optionText(question, correct)}` : "—"}
+                    </p>
+                  </div>
+                )}
 
                 {explanations[question.id] && (
-                  <p className="text-sm text-muted-foreground pt-1">
-                    <span className="font-semibold text-foreground">Wyjaśnienie: </span>
-                    {explanations[question.id]}
-                  </p>
+                  <div className="flex items-start gap-2 rounded-lg border border-primary/25 bg-primary/5 p-3 text-sm">
+                    <Lightbulb className="h-4 w-4 mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+                    <p className="flex-1 text-muted-foreground">
+                      <span className="font-semibold text-foreground">Wyjaśnienie: </span>
+                      {explanations[question.id]}
+                    </p>
+                  </div>
                 )}
               </div>
+
             </li>
           );
         })}

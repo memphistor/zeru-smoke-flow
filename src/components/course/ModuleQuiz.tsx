@@ -6,7 +6,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useQuizDraft } from "@/lib/quizDraft";
+import { useQuizDraft, saveQuizResult, loadQuizResult, clearQuizResult } from "@/lib/quizDraft";
 import { QuizSummary } from "@/components/course/QuizSummary";
 
 interface QuizQuestion {
@@ -38,8 +38,10 @@ interface ValidationResult {
 const MAX_ATTEMPTS = 5;
 
 export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps) => {
+  const resultKey = `module:${moduleId}:${userId}`;
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
-  const { answers, setAnswers, reset: resetDraft } = useQuizDraft(`module:${moduleId}:${userId}`);
+  const { answers, setAnswers, reset: resetDraft } = useQuizDraft(resultKey);
+  const [summaryAnswers, setSummaryAnswers] = useState<Record<string, string> | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -51,9 +53,22 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
   const [attemptsUsed, setAttemptsUsed] = useState(0);
   const { toast } = useToast();
 
+  // Przywróć ostatni stan próby po odświeżeniu strony
+  useEffect(() => {
+    const saved = loadQuizResult(resultKey);
+    if (!saved) return;
+    setSummaryAnswers(saved.answers);
+    setValidationResults(saved.results);
+    setCorrectOptions(saved.correctOptions);
+    setExplanations(saved.explanations);
+    setLastScore({ correct: saved.correctCount, total: saved.totalCount, passed: saved.passed });
+    setSubmitted(true);
+  }, [resultKey]);
+
   useEffect(() => {
     fetchQuizData();
   }, [moduleId, userId]);
+
 
   const fetchQuizData = async () => {
     try {
@@ -141,6 +156,18 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
       setCorrectOptions(validation.correct_options || {});
       setExplanations(validation.explanations || {});
       setLastScore({ correct: correctCount, total: validation.total_count, passed });
+      setSummaryAnswers(answers);
+
+      saveQuizResult(resultKey, {
+        answers,
+        results: validation.results || {},
+        correctOptions: validation.correct_options || {},
+        explanations: validation.explanations || {},
+        correctCount,
+        totalCount: validation.total_count,
+        passed,
+      });
+
 
       // Save attempt
       const newAttempts = attemptsUsed + 1;
@@ -234,7 +261,7 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
           <QuizSummary
             title={lastScore.passed ? "Quiz zaliczony!" : "Quiz niezaliczony"}
             questions={questions}
-            answers={answers}
+            answers={summaryAnswers ?? answers}
             results={validationResults}
             correctOptions={correctOptions}
             explanations={explanations}
@@ -246,6 +273,8 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
                 ? () => {
                     setSubmitted(false);
                     resetDraft();
+                    clearQuizResult(resultKey);
+                    setSummaryAnswers(null);
                     setValidationResults({});
                     setCorrectOptions({});
                     setExplanations({});
@@ -253,6 +282,7 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
                   }
                 : undefined
             }
+
             onNext={lastScore.passed ? onQuizComplete : undefined}
             nextLabel="Przejdź dalej"
           />

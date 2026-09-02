@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { getErrorMessage } from "@/lib/errors";
-import { useQuizDraft } from "@/lib/quizDraft";
+import { useQuizDraft, saveQuizResult, loadQuizResult, clearQuizResult } from "@/lib/quizDraft";
 import { QuizSummary } from "@/components/course/QuizSummary";
 
 interface QuizQuestion {
@@ -38,8 +38,10 @@ interface LessonQuizProps {
 }
 
 export const LessonQuiz = ({ lessonId, completed, onPassed, onNext, nextLabel }: LessonQuizProps) => {
+  const resultKey = `lesson:${lessonId}`;
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const { answers, setAnswers, reset: resetDraft } = useQuizDraft(`lesson:${lessonId}`);
+  const [summaryAnswers, setSummaryAnswers] = useState<Record<string, string> | null>(null);
   const [results, setResults] = useState<Record<string, boolean>>({});
   const [correctOptions, setCorrectOptions] = useState<Record<string, string>>({});
   const [explanations, setExplanations] = useState<Record<string, string>>({});
@@ -48,6 +50,19 @@ export const LessonQuiz = ({ lessonId, completed, onPassed, onNext, nextLabel }:
   const [checked, setChecked] = useState(false);
   const [lastScore, setLastScore] = useState<{ correct: number; total: number; passed: boolean } | null>(null);
   const { toast } = useToast();
+
+  // Przywróć ostatni stan próby po odświeżeniu strony
+  useEffect(() => {
+    const saved = loadQuizResult(resultKey);
+    if (!saved) return;
+    setSummaryAnswers(saved.answers);
+    setResults(saved.results);
+    setCorrectOptions(saved.correctOptions);
+    setExplanations(saved.explanations);
+    setLastScore({ correct: saved.correctCount, total: saved.totalCount, passed: saved.passed });
+    setChecked(true);
+  }, [resultKey]);
+
 
 
   useEffect(() => {
@@ -102,7 +117,18 @@ export const LessonQuiz = ({ lessonId, completed, onPassed, onNext, nextLabel }:
       setCorrectOptions(validation.correct_options || {});
       setExplanations(validation.explanations || {});
       setLastScore({ correct: validation.correct_count, total: validation.total_count, passed: validation.passed });
+      setSummaryAnswers(answers);
       setChecked(true);
+
+      saveQuizResult(resultKey, {
+        answers,
+        results: validation.results || {},
+        correctOptions: validation.correct_options || {},
+        explanations: validation.explanations || {},
+        correctCount: validation.correct_count,
+        totalCount: validation.total_count,
+        passed: validation.passed,
+      });
 
       if (validation.passed) {
         resetDraft();
@@ -127,12 +153,15 @@ export const LessonQuiz = ({ lessonId, completed, onPassed, onNext, nextLabel }:
 
   const retry = () => {
     resetDraft();
+    clearQuizResult(resultKey);
+    setSummaryAnswers(null);
     setResults({});
     setCorrectOptions({});
     setExplanations({});
     setChecked(false);
     setLastScore(null);
   };
+
 
   if (loading) {
     return (
@@ -166,7 +195,7 @@ export const LessonQuiz = ({ lessonId, completed, onPassed, onNext, nextLabel }:
       {checked && lastScore && (
         <QuizSummary
           questions={questions}
-          answers={answers}
+          answers={summaryAnswers ?? answers}
           results={results}
           correctOptions={correctOptions}
           explanations={explanations}
