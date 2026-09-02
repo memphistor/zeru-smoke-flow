@@ -43,7 +43,7 @@ export const QuizSummary = ({
   totalCount,
   passed,
   onRetry,
-  retryLabel = "Powtórz tę próbę",
+  retryLabel = "Spróbuj ponownie",
   onNext,
   nextLabel = "Przejdź dalej",
   title = "Podsumowanie quizu",
@@ -61,8 +61,21 @@ export const QuizSummary = ({
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Zarządzanie fokusem: po pokazaniu podsumowania (także po odświeżeniu strony)
+  // przenosimy fokus na nagłówek, aby czytnik ekranu ogłosił wynik.
+  useEffect(() => {
+    const node = topRef.current;
+    if (!node) return;
+    const timer = window.setTimeout(() => {
+      node.focus({ preventScroll: true });
+      node.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const scrollToTop = () => {
     if (topRef.current) {
+      topRef.current.focus({ preventScroll: true });
       topRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
     } else {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -76,40 +89,60 @@ export const QuizSummary = ({
   return (
     <div
       ref={topRef}
-      className={`rounded-xl border-2 p-4 md:p-6 space-y-5 ${
+      tabIndex={-1}
+      role="region"
+      aria-labelledby="quiz-summary-title"
+      aria-describedby="quiz-summary-score"
+      className={`rounded-xl border-2 p-4 md:p-6 space-y-5 outline-none ${
         passed
           ? "border-emerald-500 bg-emerald-500/5"
           : "border-destructive bg-destructive/5"
       }`}
     >
       <div className="space-y-2 text-center">
-        <h4 className="text-lg md:text-xl font-bold text-foreground">{title}</h4>
-        <p className="text-3xl font-bold text-foreground" aria-live="polite">
+        <h4 id="quiz-summary-title" className="text-lg md:text-xl font-bold text-foreground">
+          {title}
+        </h4>
+        <p
+          id="quiz-summary-score"
+          className="text-3xl font-bold text-foreground"
+          role="status"
+          aria-live="polite"
+          aria-label={`Wynik: ${correctCount} na ${totalCount} poprawnych odpowiedzi. ${
+            passed ? "Quiz zaliczony." : "Quiz niezaliczony."
+          }`}
+        >
           {correctCount} / {totalCount}
         </p>
         <p className="text-sm text-muted-foreground">
           {passed
             ? "Wszystkie odpowiedzi poprawne — możesz przejść dalej."
-            : "Poniżej znajdziesz poprawne odpowiedzi i krótkie wyjaśnienia."}
+            : "Poniżej znajdziesz poprawne odpowiedzi i krótkie uzasadnienia."}
         </p>
       </div>
 
       {(onRetry || onNext) && (
         <div className="flex flex-col sm:flex-row gap-3">
           {onRetry && (
-            <Button variant="outline" onClick={onRetry} className="w-full sm:w-auto h-11">
-              <RotateCcw className="mr-2 h-4 w-4" />
+            <Button
+              variant="outline"
+              onClick={onRetry}
+              className="w-full sm:w-auto h-11"
+              aria-label={`${retryLabel} — rozpocznij nową próbę tego quizu`}
+            >
+              <RotateCcw className="mr-2 h-4 w-4" aria-hidden="true" />
               {retryLabel}
             </Button>
           )}
           {onNext && (
             <Button onClick={onNext} className="w-full sm:w-auto h-11">
               {nextLabel}
-              <ArrowRight className="ml-2 h-4 w-4" />
+              <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
             </Button>
           )}
         </div>
       )}
+
 
       {questions.length > 0 && (
         <nav
@@ -149,7 +182,7 @@ export const QuizSummary = ({
         </nav>
       )}
 
-      <ol ref={listRef} className="space-y-4 md:space-y-5">
+      <ol ref={listRef} className="space-y-4 md:space-y-5" aria-label="Lista pytań z odpowiedziami">
         {questions.map((question, index) => {
           const userAnswer = answers[question.id];
           const correct = correctOptions[question.id];
@@ -160,6 +193,9 @@ export const QuizSummary = ({
               key={question.id}
               id={`quiz-question-${question.id}`}
               className="scroll-mt-28 rounded-lg border border-border bg-background p-4 md:p-5 space-y-3"
+              aria-label={`Pytanie ${index + 1} z ${questions.length} — ${
+                isOk ? "odpowiedź poprawna" : "odpowiedź błędna"
+              }`}
             >
               <div className="flex items-start gap-3">
                 <span
@@ -182,7 +218,7 @@ export const QuizSummary = ({
                 </p>
               </div>
 
-              <div className="space-y-2 pl-10">
+              <div className="grid gap-2 md:grid-cols-2 md:pl-10 pl-0">
                 <div
                   className={`flex items-start gap-2 rounded-lg border p-3 text-sm ${
                     isOk
@@ -201,32 +237,37 @@ export const QuizSummary = ({
                     >
                       Twoja odpowiedź:{" "}
                     </span>
-                    {userAnswer ? `${userAnswer}. ${optionText(question, userAnswer)}` : "brak odpowiedzi"}
+                    {userAnswer
+                      ? `Opcja ${userAnswer} — ${optionText(question, userAnswer)}`
+                      : "brak odpowiedzi"}
                   </p>
                 </div>
 
-                {!isOk && (
-                  <div className="flex items-start gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm">
-                    <Target className="h-4 w-4 mt-0.5 shrink-0 text-emerald-600" aria-hidden="true" />
-                    <p className="flex-1 text-foreground">
-                      <span className="font-semibold text-emerald-700 dark:text-emerald-400">
-                        Poprawna odpowiedź:{" "}
-                      </span>
-                      {correct ? `${correct}. ${optionText(question, correct)}` : "—"}
-                    </p>
-                  </div>
-                )}
+                <div className="space-y-2">
+                  {!isOk && (
+                    <div className="flex items-start gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm">
+                      <Target className="h-4 w-4 mt-0.5 shrink-0 text-emerald-600" aria-hidden="true" />
+                      <p className="flex-1 text-foreground">
+                        <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                          Poprawna odpowiedź:{" "}
+                        </span>
+                        {correct ? `Opcja ${correct} — ${optionText(question, correct)}` : "—"}
+                      </p>
+                    </div>
+                  )}
 
-                {explanations[question.id] && (
-                  <div className="flex items-start gap-2 rounded-lg border border-primary/25 bg-primary/5 p-3 text-sm">
-                    <Lightbulb className="h-4 w-4 mt-0.5 shrink-0 text-primary" aria-hidden="true" />
-                    <p className="flex-1 text-muted-foreground">
-                      <span className="font-semibold text-foreground">Wyjaśnienie: </span>
-                      {explanations[question.id]}
-                    </p>
-                  </div>
-                )}
+                  {explanations[question.id] && (
+                    <div className="flex items-start gap-2 rounded-lg border border-primary/25 bg-primary/5 p-3 text-sm">
+                      <Lightbulb className="h-4 w-4 mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+                      <p className="flex-1 text-muted-foreground">
+                        <span className="font-semibold text-foreground">Dlaczego tak: </span>
+                        {explanations[question.id]}
+                      </p>
+                    </div>
+                  )}
+                </div>
               </div>
+
 
             </li>
           );

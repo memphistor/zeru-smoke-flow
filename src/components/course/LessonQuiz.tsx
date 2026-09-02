@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { getErrorMessage } from "@/lib/errors";
 import { useQuizDraft, saveQuizResult, loadQuizResult, clearQuizResult } from "@/lib/quizDraft";
 import { QuizSummary } from "@/components/course/QuizSummary";
+import { scrollToId } from "@/lib/motion";
 
 interface QuizQuestion {
   id: string;
@@ -160,7 +161,10 @@ export const LessonQuiz = ({ lessonId, completed, onPassed, onNext, nextLabel }:
     setExplanations({});
     setChecked(false);
     setLastScore(null);
+    // Nowa próba tej samej lekcji — przewiń do pierwszego pytania
+    requestAnimationFrame(() => scrollToId(`lesson-quiz-${lessonId}`));
   };
+
 
 
   if (loading) {
@@ -180,8 +184,9 @@ export const LessonQuiz = ({ lessonId, completed, onPassed, onNext, nextLabel }:
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" id={`lesson-quiz-${lessonId}`}>
       <div>
+
         <h4 className="text-sm md:text-base font-semibold text-foreground">
           Szybki quiz (3 pytania)
         </h4>
@@ -281,9 +286,15 @@ export const LessonQuiz = ({ lessonId, completed, onPassed, onNext, nextLabel }:
           )}
         </Button>
       ) : (
-        <Button variant="outline" onClick={retry} className="w-full sm:w-auto">
-          Rozwiąż ponownie
+        <Button
+          variant="outline"
+          onClick={retry}
+          className="w-full sm:w-auto"
+          aria-label="Spróbuj ponownie — nowa próba quizu tej lekcji"
+        >
+          Spróbuj ponownie
         </Button>
+
       )}
     </div>
   );
