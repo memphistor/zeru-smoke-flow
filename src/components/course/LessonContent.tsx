@@ -197,6 +197,54 @@ const extractStats = (raw: string): LessonStat[] => {
 
 const readingTime = (raw: string) => Math.max(1, Math.round(raw.split(/\s+/).length / 180));
 
+const firstSentence = (text: string, max = 200) => {
+  const sentence = text.split(/(?<=[.!?])\s+/)[0] || text;
+  return sentence.length > max ? `${sentence.slice(0, max - 1)}…` : sentence;
+};
+
+/** Wyciąga najważniejsze informacje do infografiki „Lekcja w pigułce”. */
+const buildNutshell = (blocks: Block[]) => {
+  const sections: { heading: string; texts: string[] }[] = [];
+  let current: { heading: string; texts: string[] } | null = null;
+
+  for (const block of blocks) {
+    if (block.kind === "heading") {
+      current = { heading: block.text, texts: [] };
+      sections.push(current);
+      continue;
+    }
+    if (!current) {
+      current = { heading: "", texts: [] };
+      sections.push(current);
+    }
+    if (block.kind === "paragraph") current.texts.push(block.text);
+    if (block.kind === "steps" || block.kind === "bullets") current.texts.push(...block.items);
+  }
+
+  const find = (needle: string) =>
+    sections.find((section) => section.heading.toLowerCase().includes(needle));
+
+  const takeawaySection = find("zapamiętaj") || find("podsumowanie");
+  const taskSection = find("zadanie");
+
+  const skip = ["zapamiętaj", "podsumowanie", "zadanie", "przykład", "co robisz"];
+  const points = sections
+    .filter(
+      (section) =>
+        section.heading &&
+        section.texts.length &&
+        !skip.some((word) => section.heading.toLowerCase().includes(word))
+    )
+    .slice(0, 3)
+    .map((section) => firstSentence(section.texts[0]));
+
+  return {
+    keyTakeaway: takeawaySection?.texts[0] ? firstSentence(takeawaySection.texts[0], 260) : null,
+    points,
+    task: taskSection?.texts[0] ? firstSentence(taskSection.texts[0], 220) : null,
+  };
+};
+
 const slugify = (text: string, index: number) =>
   `sekcja-${index}-${text
     .toLowerCase()
