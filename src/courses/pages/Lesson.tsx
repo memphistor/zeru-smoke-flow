@@ -6,11 +6,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, Lock } from "lucide-react";
-import { LessonQuiz } from "@/components/course/LessonQuiz";
 import { LessonContent } from "@/components/course/LessonContent";
 import { logDailyActivity } from "@/lib/activity";
 import { getErrorMessage } from "@/lib/errors";
-import { modulePath, lessonPath, lessonsListPath } from "@/courses/paths";
+import { modulePath, lessonPath, lessonsListPath, lessonQuizPath } from "@/courses/paths";
 import { useCourseSlug } from "@/courses/CourseApp";
 import { invalidateCourseOverview } from "@/courses/courseData";
 
@@ -192,20 +191,25 @@ const Lesson = () => {
               </div>
             )}
 
-            <Card>
-              <CardContent className="py-6 md:py-8">
-                <LessonQuiz
-                  lessonId={lesson.id}
-                  completed={isDone}
-                  onPassed={handlePassed}
-                  nextLabel={nextLesson ? "Następna lekcja" : "Przejdź do quizu modułu"}
-                  onNext={() =>
-                    nextLesson
-                      ? navigate(lessonPath(moduleNumber!, nextLesson.lesson_number, courseSlug))
-                      : backToModule()
+            <Card className="border-primary/30 bg-primary/5">
+              <CardContent className="py-6 md:py-8 space-y-3 text-center">
+                <h2 className="text-lg md:text-xl font-semibold text-foreground">
+                  {isDone ? "Powtórz quiz tej lekcji" : "Gotowy na quiz?"}
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  {isDone
+                    ? "Lekcja jest już zaliczona — możesz rozwiązać quiz ponownie dla utrwalenia."
+                    : "Quiz (3 pytania) otworzy się na osobnej stronie. Zalicz go, aby odblokować kolejną lekcję."}
+                </p>
+                <Button
+                  size="lg"
+                  onClick={() =>
+                    navigate(lessonQuizPath(moduleNumber!, lesson.lesson_number, courseSlug))
                   }
-                />
-
+                >
+                  {isDone ? "Powtórz quiz" : "Przejdź do quizu"}
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
               </CardContent>
             </Card>
 

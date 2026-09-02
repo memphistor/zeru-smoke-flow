@@ -17,4 +17,10 @@ export const lessonPath = (
   slug: string = DEFAULT_COURSE_SLUG
 ) => `${modulePath(moduleNumber, slug)}/lekcja/${lessonNumber}`;
 
+export const lessonQuizPath = (
+  moduleNumber: number | string,
+  lessonNumber: number | string,
+  slug: string = DEFAULT_COURSE_SLUG
+) => `${lessonPath(moduleNumber, lessonNumber, slug)}/quiz`;
+
 export const examPath = (slug: string = DEFAULT_COURSE_SLUG) => `${coursePath(slug)}/egzamin`;
