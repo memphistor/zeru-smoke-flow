@@ -204,7 +204,7 @@ const FinalExam = () => {
             <QuizSummary
               title={lastScore.passed ? "Egzamin zaliczony!" : "Egzamin niezaliczony"}
               questions={questions}
-              answers={answers}
+              answers={summaryAnswers ?? answers}
               results={validationResults}
               correctOptions={correctOptions}
               explanations={explanations}
@@ -216,6 +216,8 @@ const FinalExam = () => {
                   ? () => {
                       setSubmitted(false);
                       setAnswers({});
+                      clearQuizResult(EXAM_RESULT_KEY);
+                      setSummaryAnswers(null);
                       setValidationResults({});
                       setCorrectOptions({});
                       setExplanations({});
@@ -224,6 +226,7 @@ const FinalExam = () => {
                     }
                   : undefined
               }
+
               onNext={lastScore.passed ? () => navigate("/dashboard") : undefined}
               nextLabel="Wróć do panelu"
             />
