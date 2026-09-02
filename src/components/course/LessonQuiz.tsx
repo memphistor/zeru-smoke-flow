@@ -160,7 +160,10 @@ export const LessonQuiz = ({ lessonId, completed, onPassed, onNext, nextLabel }:
     setExplanations({});
     setChecked(false);
     setLastScore(null);
+    // Nowa próba tej samej lekcji — przewiń do pierwszego pytania
+    requestAnimationFrame(() => scrollToId(`lesson-quiz-${lessonId}`));
   };
+
 
 
   if (loading) {
