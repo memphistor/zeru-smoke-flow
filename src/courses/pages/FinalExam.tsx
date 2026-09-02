@@ -47,6 +47,21 @@ const FinalExam = () => {
   const [lastScore, setLastScore] = useState<{ correct: number; total: number; passed: boolean } | null>(null);
   const [attemptsUsed, setAttemptsUsed] = useState(0);
   const [bestAttempt, setBestAttempt] = useState<{ score: number; total_questions: number } | null>(null);
+  const [summaryAnswers, setSummaryAnswers] = useState<Record<string, string> | null>(null);
+
+  // Przywróć ostatni stan próby po odświeżeniu strony
+  useEffect(() => {
+    const saved = loadQuizResult(EXAM_RESULT_KEY);
+    if (!saved) return;
+    setSummaryAnswers(saved.answers);
+    setValidationResults(saved.results);
+    setCorrectOptions(saved.correctOptions);
+    setExplanations(saved.explanations);
+    setLastScore({ correct: saved.correctCount, total: saved.totalCount, passed: saved.passed });
+    setSubmitted(true);
+  }, []);
+
+
 
   useEffect(() => {
     const init = async () => {
