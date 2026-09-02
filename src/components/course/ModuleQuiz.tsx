@@ -261,7 +261,7 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
           <QuizSummary
             title={lastScore.passed ? "Quiz zaliczony!" : "Quiz niezaliczony"}
             questions={questions}
-            answers={answers}
+            answers={summaryAnswers ?? answers}
             results={validationResults}
             correctOptions={correctOptions}
             explanations={explanations}
@@ -273,6 +273,8 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
                 ? () => {
                     setSubmitted(false);
                     resetDraft();
+                    clearQuizResult(resultKey);
+                    setSummaryAnswers(null);
                     setValidationResults({});
                     setCorrectOptions({});
                     setExplanations({});
@@ -280,6 +282,7 @@ export const ModuleQuiz = ({ moduleId, userId, onQuizComplete }: ModuleQuizProps
                   }
                 : undefined
             }
+
             onNext={lastScore.passed ? onQuizComplete : undefined}
             nextLabel="Przejdź dalej"
           />
