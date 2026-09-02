@@ -38,7 +38,7 @@ import { ModuleUnlockStatus } from "@/components/dashboard/ModuleUnlockStatus";
 import { MyCourses } from "@/components/dashboard/MyCourses";
 import { SmokeFreeTracker } from "@/components/dashboard/SmokeFreeTracker";
 import { NextLessonCard } from "@/components/dashboard/NextLessonCard";
-import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
+import { DashboardSidebar, DashboardMobileNav } from "@/components/dashboard/DashboardSidebar";
 import { CollapsibleSection } from "@/components/dashboard/CollapsibleSection";
 import { getErrorMessage } from "@/lib/errors";
 import { AlertCircle } from "lucide-react";
