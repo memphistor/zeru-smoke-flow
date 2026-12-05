@@ -25,7 +25,7 @@ const Terms = () => {
             <h2 className="text-xl md:text-2xl font-bold text-foreground mb-3">§1. Postanowienia ogólne</h2>
             <p>
               Niniejszy Regulamin określa zasady sprzedaży i korzystania z kursu online „ZeroDymu”, dostępnego
-              pod adresem zeru-smoke-flow.lovable.app (dalej: „Serwis”). Złożenie zamówienia oznacza akceptację Regulaminu.
+              pod adresem memphistor.github.io/zeru-smoke-flow (dalej: „Serwis”). Złożenie zamówienia oznacza akceptację Regulaminu.
             </p>
           </section>
 

@@ -54,7 +54,7 @@ const App = () => (
     <TooltipProvider delayDuration={0}>
       <Toaster />
       <Sonner />
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>
         <Routes>
           {/* Main page - eagerly loaded for instant first paint */}
           <Route path="/" element={<Index />} />

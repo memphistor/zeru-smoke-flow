@@ -4,8 +4,10 @@ import path from "path";
 import { componentTagger } from "lovable-tagger";
 
 // https://vitejs.dev/config/
+const pagesBase = process.env.PAGES_BASE || "/";
+
 export default defineConfig(({ mode }) => ({
-  base: "/",
+  base: pagesBase,
   server: {
     host: "::",
     port: 8080,
