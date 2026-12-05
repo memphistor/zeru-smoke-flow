@@ -44,6 +44,18 @@ Dopasuj do ścieżek zdefiniowanych w kodzie funkcji.
 1. Ustaw `VITE_SUPABASE_URL` i `VITE_SUPABASE_PUBLISHABLE_KEY` w GitHub Secrets.
 2. Uruchom workflow Deploy GitHub Pages lub push na `main`.
 
+## Stan na 2026-12-05
+
+Schemat jest w `supabase/migrations`. Funkcje `create-payment` i `verify-payment` czytają sekrety tylko ze środowiska Supabase (`STRIPE_SECRET_KEY`, `RESEND_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`). Tych wartości nie ma w repozytorium i nie da się ich skopiować z Lovable Cloud bez panelu.
+
+Nowy projekt Supabase nie został założony: na tym komputerze nie ma CLI ani `SUPABASE_ACCESS_TOKEN`.
+
+Liczby wierszy w Lovable Cloud: kurs 1, moduły 6, lekcje 96, pytania 331, wpisy na blogu 6, konta auth 6, zakup 1 (status completed, 9700 groszy). Treść kursu (lekcje i quiz) jest zapisana lokalnie w `~/FP-DEV/zerodymu-backup/`. Bucket `ebooks` istnieje i jest publiczny; lista obiektów wróciła pusta.
+
+Aplikacja mobilna `memphistor/ZeroDymu` nie zawiera w drzewie `main` plików Supabase. Nie przekierowuj jej na nowy projekt, dopóki nie sprawdzisz konfiguracji EAS poza repo.
+
+Anulowanie Lovable przed nowym projektem, importem i podmianą sekretów CI wyłączy logowanie i płatności.
+
 ## 7. Weryfikacja
 
 - Rejestracja / logowanie
