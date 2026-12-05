@@ -112,7 +112,7 @@ async function sendConfirmationEmail(email: string, productName: string, amount:
                 </ol>
                 
                 <div style="text-align: center; margin-top: 30px;">
-                  <a href="https://zerodymu.lovable.app/dashboard" style="display: inline-block; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 8px; font-weight: 600; font-size: 16px;">
+                  <a href="https://memphistor.github.io/zeru-smoke-flow/dashboard" style="display: inline-block; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 8px; font-weight: 600; font-size: 16px;">
                     Przejdź do kursu →
                   </a>
                 </div>

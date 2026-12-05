@@ -26,6 +26,7 @@ jobs:
       - run: npm install
       - run: npm run build
         env:
+          PAGES_BASE: /zeru-smoke-flow/
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
       - run: cp dist/index.html dist/404.html
