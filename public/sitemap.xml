@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://zeru-smoke-flow.lovable.app/</loc>
+    <loc>https://memphistor.github.io/zeru-smoke-flow/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://zeru-smoke-flow.lovable.app/blog</loc>
+    <loc>https://memphistor.github.io/zeru-smoke-flow/blog</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://zeru-smoke-flow.lovable.app/darmowy-ebook</loc>
+    <loc>https://memphistor.github.io/zeru-smoke-flow/darmowy-ebook</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://zeru-smoke-flow.lovable.app/pomoc</loc>
+    <loc>https://memphistor.github.io/zeru-smoke-flow/pomoc</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://zeru-smoke-flow.lovable.app/regulamin</loc>
+    <loc>https://memphistor.github.io/zeru-smoke-flow/regulamin</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://zeru-smoke-flow.lovable.app/polityka-prywatnosci</loc>
+    <loc>https://memphistor.github.io/zeru-smoke-flow/polityka-prywatnosci</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
